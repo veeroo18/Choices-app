@@ -1,8 +1,9 @@
-import { strings } from '../content/strings';
 import { Icon } from './icons';
+import { useText } from './text';
 import { TABS, type Tab } from './useRoute';
 
 export function Nav({ current }: { current: Tab }) {
+  const { strings } = useText();
   return (
     <nav aria-label={strings.main}>
       {TABS.map((tab) => (
@@ -16,9 +17,10 @@ export function Nav({ current }: { current: Tab }) {
 }
 
 export function Footer() {
+  const { strings } = useText();
   return (
     <p className="footer">
-      {strings.testVersion} · <a href="privacy.html">{strings.privacy}</a>
+      {strings.testVersion} · <a href={strings.privacyPage}>{strings.privacy}</a>
     </p>
   );
 }

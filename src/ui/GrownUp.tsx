@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { strings } from '../content/strings';
 import { FocusedHeading } from './FocusedHeading';
+import { useText } from './text';
 
 const between = (low: number, high: number) => low + Math.floor(Math.random() * (high - low + 1));
 const newSum = () => ({ a: between(13, 19), b: between(6, 9) });
 
 /** Asked when a device moves from an age under 18 to an adult one. Nothing typed here is kept. */
 export function GrownUp({ onPass, onBack }: { onPass: () => void; onBack: () => void }) {
+  const { strings } = useText();
   const [sum, setSum] = useState(newSum);
   const [answer, setAnswer] = useState('');
   const [missed, setMissed] = useState(false);

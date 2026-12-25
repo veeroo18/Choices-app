@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { AgeSet } from '../content/problems';
-import { byAge, strings } from '../content/strings';
 import {
   ALL_SUBJECTS,
   INCLUDED_SUBJECT,
@@ -13,6 +12,7 @@ import type { Action, Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { SubjectIcon, SubjectPicture } from './Picture';
+import { useText } from './text';
 import { useSounds } from './useSounds';
 
 interface Props {
@@ -24,6 +24,7 @@ interface Props {
 }
 
 export function Subjects({ age, player, dispatch, first = false }: Props) {
+  const { byAge, strings } = useText();
   const [picks, setPicks] = useState<SubjectId[]>(player.picks);
   const names = byAge[age].subjects;
   const needed = picksNeeded(age);

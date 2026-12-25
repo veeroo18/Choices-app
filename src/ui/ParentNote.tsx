@@ -1,9 +1,10 @@
-import { strings } from '../content/strings';
 import type { Action } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
+import { useText } from './text';
 
 export function ParentNote({ dispatch }: { dispatch: (action: Action) => void }) {
+  const { strings } = useText();
   return (
     <div className="page">
       <FocusedHeading>{strings.parentTitle}</FocusedHeading>
@@ -16,7 +17,7 @@ export function ParentNote({ dispatch }: { dispatch: (action: Action) => void })
         ))}
       </ul>
       <p className="small">
-        <a href="privacy.html">{strings.privacy}</a>
+        <a href={strings.privacyPage}>{strings.privacy}</a>
       </p>
       <div className="bottom">
         <button className="main" onClick={() => dispatch({ type: 'agree' })}>

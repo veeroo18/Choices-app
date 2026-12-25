@@ -1,11 +1,12 @@
 import type { AgeSet, Problem } from '../content/problems';
-import { byAge, strings } from '../content/strings';
+import { storyIn } from '../content/subjects';
 import { unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { WeekMarks } from './Lens';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
+import { useText } from './text';
 import { go } from './useRoute';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function Week({ age, player, today, dispatch }: Props) {
+  const { byAge, strings } = useText();
   const text = byAge[age];
   const { week, stories, done, saved, finishedBefore, moreWritten } = weekView(player, age, today);
   const allDone = stories.length > 0 && done === stories.length;
@@ -94,6 +96,8 @@ interface ItemProps {
 }
 
 function StoryItem({ age, story, endings, now, started, until, onOpen }: ItemProps) {
+  const { byAge, strings, language } = useText();
+  const shown = storyIn(story, language);
   const text = byAge[age];
   const done = endings > 0;
   const total = Object.keys(story.endings).length;
@@ -110,8 +114,9 @@ function StoryItem({ age, story, endings, now, started, until, onOpen }: ItemPro
         </span>
         <span className="story-text">
           <span className="small">{text.subjects[story.subject]}</span>
-          <strong>{story.title}</strong>
+          <strong lang={shown ? undefined : 'en'}>{(shown ?? story).title}</strong>
           <span className="small">{started ? strings.partWay : done ? strings.endingsFound(endings, total) : until ? strings.hereUntil(until) : strings.storyLength}</span>
+          {!shown && <span className="small">{strings.onlyEnglish}</span>}
         </span>
         {now && (
           <span className="main story-start">

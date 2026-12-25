@@ -1,10 +1,11 @@
 import { useState, type ChangeEvent } from 'react';
 import type { AgeSet } from '../content/problems';
-import { byAge, strings } from '../content/strings';
 import { parseBackup, type Action, type Player, type Progress } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
+import { LanguagePicker } from './LanguagePicker';
 import { Footer } from './Nav';
 import { canSpeak } from './speech';
+import { useText } from './text';
 import { go } from './useRoute';
 import { VoiceSetting } from './VoiceSetting';
 
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function Settings({ age, player, progress, dispatch }: Props) {
+  const { byAge, strings } = useText();
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
 
@@ -42,6 +44,10 @@ export function Settings({ age, player, progress, dispatch }: Props) {
     <div className="page">
       <FocusedHeading>{strings.settingsTitle}</FocusedHeading>
       <section className="panel settings">
+        <div className="setting language">
+          <strong>{strings.languageTitle}</strong>
+          <LanguagePicker language={progress.language} dispatch={dispatch} />
+        </div>
         <div className="setting">
           <span>
             <strong>{strings.ageSetting}</strong>

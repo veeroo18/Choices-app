@@ -1,25 +1,31 @@
 import { useState } from 'react';
+import type { Language } from '../content/languages';
 import { AGE_SETS, type AgeSet } from '../content/problems';
-import { byAge, strings } from '../content/strings';
 import { storiesOf } from '../content/subjects';
-import { needsParent } from '../game/progress';
+import { needsParent, type Action } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { GrownUp } from './GrownUp';
+import { LanguagePicker } from './LanguagePicker';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
+import { useText } from './text';
 
 interface Props {
   /** The age that was played just before, if any. */
   lastAge: AgeSet | null;
   onPick: (age: AgeSet) => void;
+  language: Language;
+  dispatch: (action: Action) => void;
 }
 
-export function AgePicker({ lastAge, onPick }: Props) {
+export function AgePicker({ lastAge, onPick, language, dispatch }: Props) {
+  const { byAge, strings } = useText();
   const [asking, setAsking] = useState<AgeSet | null>(null);
   if (asking) return <GrownUp onPass={() => onPick(asking)} onBack={() => setAsking(null)} />;
   const pick = (age: AgeSet) => (lastAge && needsParent(lastAge) && !needsParent(age) ? setAsking(age) : onPick(age));
   return (
     <div className="page ages">
+      <LanguagePicker language={language} dispatch={dispatch} />
       <FocusedHeading>{strings.ageTitle}</FocusedHeading>
       <p>{strings.ageSubtitle}</p>
       {AGE_SETS.map((age) => {

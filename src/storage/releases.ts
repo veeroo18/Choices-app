@@ -1,6 +1,7 @@
 import { openDB, type DBSchema } from 'idb';
 import { isPlayable } from '../content/playable';
 import type { Problem } from '../content/problems';
+import type { Translations } from '../content/translations';
 
 /** Signed-off stories from the review site. */
 export interface Release {
@@ -8,6 +9,8 @@ export interface Release {
   stories: Problem[];
   /** Ids of stories that were taken out after a release. */
   withdrawn: string[];
+  /** Each one is checked when it is shown, so a broken one only sends its own story back to English. */
+  translations?: Translations;
 }
 
 interface Schema extends DBSchema {
@@ -43,9 +46,10 @@ export async function fetchRelease(current?: Release, from = RELEASES): Promise<
     if (!/^[\w-]+\.json$/.test(latest.file)) return undefined;
     const body = await download(from + latest.file);
     if ((await sha256(body)) !== latest.sha256) return undefined;
-    const { format, number, stories, withdrawn } = JSON.parse(body);
+    const { format, number, stories, withdrawn, translations } = JSON.parse(body);
     if (format !== 1 || number !== latest.number || !Array.isArray(stories) || !Array.isArray(withdrawn)) return undefined;
     const release: Release = { number, stories: stories.filter(isPlayable), withdrawn };
+    if (translations && typeof translations === 'object') release.translations = translations;
     await withStore((db) => db.put('releases', release, KEY));
     return release;
   } catch {

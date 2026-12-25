@@ -1,11 +1,12 @@
 import { SKILLS, type AgeSet } from '../content/problems';
-import { badges, skills, strings } from '../content/strings';
 import { BADGES, earnedBadges, MAX_LEVEL, skillLevels, weekView, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { Lens, WeekMarks } from './Lens';
+import { useText } from './text';
 
 export function Growth({ age, player, today }: { age: AgeSet; player: Player; today: string }) {
+  const { badges, skills, strings } = useText();
   const levels = skillLevels(player.stories);
   const earned = earnedBadges(player, age);
   const { done, stories } = weekView(player, age, today);
