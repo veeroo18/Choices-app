@@ -38,7 +38,7 @@ final class Store
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         try {
-            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'lock'")->fetch();
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'translations'")->fetch();
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -111,7 +111,7 @@ final class Store
         return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
-    /** The first visit makes the tables, the admin and the first month. */
+    /** The first visit makes the tables, the admin and the first month. A later one adds what is new. */
     private function install(): void
     {
         foreach (self::TABLES as $sql) {
@@ -119,13 +119,36 @@ final class Store
         }
         $this->run("INSERT IGNORE INTO meta (k) VALUES ('lock')");
         $this->locked(function () {
-            if ($this->run('SELECT 1 FROM events LIMIT 1')->fetch()) {
-                return;
+            if (!$this->run('SELECT 1 FROM events LIMIT 1')->fetch()) {
+                $this->addFirstMonth();
             }
-            $admin = ['id' => 'admin', 'name' => $this->config['admin'], 'role' => 'admin'];
-            $stories = json_decode(file_get_contents(dirname(__DIR__) . '/first-month.json'), true, 32, JSON_THROW_ON_ERROR);
-            $state = $this->add(Rules::EMPTY, ['type' => 'addPerson', 'person' => $admin], Rules::SITE);
-            $this->add($state, Input::action(['type' => 'addStories', 'stories' => $stories], $state), Rules::SITE);
+            // The first translations came later than the site, so they are added to a record that is in use.
+            if ($this->run("INSERT IGNORE INTO meta (k) VALUES ('translations')")->rowCount()) {
+                $this->addFirstTranslations();
+            }
         });
+    }
+
+    private function addFirstMonth(): void
+    {
+        $admin = ['id' => 'admin', 'name' => $this->config['admin'], 'role' => 'admin'];
+        $stories = self::file('first-month');
+        $state = $this->add(Rules::EMPTY, ['type' => 'addPerson', 'person' => $admin], Rules::SITE);
+        $this->add($state, Input::action(['type' => 'addStories', 'stories' => $stories], $state), Rules::SITE);
+    }
+
+    private function addFirstTranslations(): void
+    {
+        foreach (self::file('first-translations') as $language => $translations) {
+            $state = $this->state();
+            $action = ['type' => 'addTranslations', 'language' => $language, 'translations' => $translations];
+            $this->add($state, Input::action($action, $state), Rules::SITE);
+        }
+    }
+
+    /** A file that came with the site. */
+    private static function file(string $name): array
+    {
+        return json_decode(file_get_contents(dirname(__DIR__) . "/$name.json"), true, 32, JSON_THROW_ON_ERROR);
     }
 }

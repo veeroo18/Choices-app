@@ -1,6 +1,9 @@
+import type { Translated } from '../../src/content/languages';
 import type { Card, Problem } from '../../src/content/problems';
+import type { Translation } from '../../src/content/translations';
 
-export type Role = 'admin' | 'child-psychologist' | 'psychologist' | 'counsellor';
+/** A language checker approves translations, and never whether a story is right for its age. */
+export type Role = 'admin' | 'child-psychologist' | 'psychologist' | 'counsellor' | 'language-checker';
 
 export interface Person {
   id: string;
@@ -60,6 +63,24 @@ export interface Recording {
   heardBy?: string;
 }
 
+/** The words of a story in another language. The first one is version 1. */
+export type Texts = Omit<Translation, 'version'>;
+
+export interface TranslationReview {
+  language: Translated;
+  storyId: string;
+  version: number;
+  by: string;
+  verdict: Review['verdict'];
+  /** What has to change. */
+  comment?: string;
+  at: string;
+}
+
+export const TRANSLATED = ['mr', 'hi'] as const satisfies readonly Translated[];
+export const LANGUAGE: Record<Translated, string> = { mr: 'Marathi', hi: 'Hindi' };
+type ByLanguage<T> = Partial<Record<Translated, Record<string, T>>>;
+
 export interface Entry {
   at: string;
   by: string;
@@ -86,6 +107,11 @@ export interface State {
   comments: Comment[];
   /** What people think of the app itself. */
   feedback: AppFeedback[];
+  /** Every version of each translation, oldest first. */
+  translations: ByLanguage<Texts[]>;
+  translationReviews: TranslationReview[];
+  /** The version of each translation that was released last. */
+  liveTranslations: ByLanguage<number>;
   recordings: Record<string, Recording>;
   /** The version of each story that the app has. */
   live: Record<string, number>;
@@ -116,6 +142,9 @@ export function verdicts(state: State, id: string): Review[] {
   for (const r of state.reviews) if (r.storyId === id && r.version === version) latest.set(r.by, r);
   return [...latest.values()];
 }
+
+/** Can approve a story. */
+export const isExpert = (person: Person) => person.role !== 'admin' && person.role !== 'language-checker';
 
 const roleOf = (state: State, id: string) => state.people.find((p) => p.id === id)?.role;
 
@@ -152,7 +181,7 @@ export function canGoLive(state: State, story: Problem): boolean {
 
 /** True when this person's review is what the story is waiting for. */
 export function waitsFor(state: State, story: Problem, person: Person): boolean {
-  if (person.role === 'admin' || statusOf(state, story) !== 'review') return false;
+  if (!isExpert(person) || statusOf(state, story) !== 'review') return false;
   if (verdicts(state, story.id).some((r) => r.by === person.id)) return false;
   const { given, needed, childExpertMissing } = approvals(state, story);
   // The last free place on a story for under 18s is kept for a child psychologist.
@@ -187,6 +216,49 @@ export function toSend(state: State): Problem[] {
   return send;
 }
 
+/** Where a translation is on its way to the app. An old one was made from an earlier English text. */
+export type TranslationStatus = 'missing' | 'old' | 'review' | 'changes' | 'ready';
+
+export function translationOf(state: State, language: Translated, id: string) {
+  const all = state.translations[language]?.[id] ?? [];
+  return all.length ? { ...all[all.length - 1], version: all.length } : undefined;
+}
+
+/** The latest word of each person on the translation as it is now. */
+export function translationVerdicts(state: State, language: Translated, id: string): TranslationReview[] {
+  const version = translationOf(state, language, id)?.version;
+  const latest = new Map<string, TranslationReview>();
+  for (const r of state.translationReviews)
+    if (r.language === language && r.storyId === id && r.version === version) latest.set(r.by, r);
+  return [...latest.values()];
+}
+
+/** One person who reads the language well is enough, because experts have approved what the story says. */
+export function translationStatus(state: State, language: Translated, id: string): TranslationStatus {
+  const now = translationOf(state, language, id);
+  if (!now) return 'missing';
+  if (now.of !== versionOf(state, id)) return 'old';
+  const latest = translationVerdicts(state, language, id);
+  if (latest.some((r) => r.verdict === 'changes')) return 'changes';
+  return latest.length ? 'ready' : 'review';
+}
+
+/**
+ * The approved translations that the next release adds or replaces. A translation never holds a story
+ * up, because the app shows English until there is one.
+ */
+export function translationsToSend(state: State): { language: Translated; id: string; version: number }[] {
+  const going = toSend(state).map((s) => s.id);
+  return TRANSLATED.flatMap((language) =>
+    state.stories.flatMap(({ id }) => {
+      if (translationStatus(state, language, id) !== 'ready') return [];
+      if (!going.includes(id) && state.live[id] !== versionOf(state, id)) return [];
+      const { version } = translationOf(state, language, id)!;
+      return state.liveTranslations[language]?.[id] === version ? [] : [{ language, id, version }];
+    }),
+  );
+}
+
 export const LIMITS = {
   title: 40,
   opening: 175,
@@ -207,7 +279,9 @@ export interface Field {
   max: number;
 }
 
-export function fieldsOf(story: Problem, part: string): Field[] {
+/** Works for a story and for a translation, which has its texts at the same places. */
+export function fieldsOf(texts: Problem | Texts, part: string): Field[] {
+  const story = texts as Problem;
   const field = (name: string, value: string, max: number, ...path: string[]): Field => ({ name, value, max, path });
   if (part === 'opening')
     return [
@@ -235,7 +309,7 @@ export function fieldsOf(story: Problem, part: string): Field[] {
 }
 
 /** A copy of the story with some of its texts replaced. */
-export function withText(story: Problem, changes: { path: string[]; value: string }[]): Problem {
+export function withText<T extends Problem | Texts>(story: T, changes: { path: string[]; value: string }[]): T {
   const copy = structuredClone(story);
   for (const { path, value } of changes) {
     let place = copy as unknown as Record<string, unknown>;
@@ -267,6 +341,16 @@ export type Action =
   | { type: 'feedback'; answers: AppAnswers }
   | { type: 'solve'; id: string; done: boolean }
   | { type: 'edit'; storyId: string; version: number; changes: { path: string[]; value: string }[] }
+  | { type: 'addTranslations'; language: Translated; translations: Record<string, Texts> }
+  | { type: 'translate'; language: Translated; storyId: string; version: number; changes: { path: string[]; value: string }[] }
+  | {
+      type: 'reviewTranslation';
+      language: Translated;
+      storyId: string;
+      version: number;
+      verdict: Review['verdict'];
+      comment?: string;
+    }
   | { type: 'record'; storyIds: string[] }
   | { type: 'heard'; storyId: string; recordedAt: string }
   | { type: 'release' }
@@ -296,6 +380,9 @@ export const EMPTY: State = {
   reviews: [],
   comments: [],
   feedback: [],
+  translations: {},
+  translationReviews: [],
+  liveTranslations: {},
   recordings: {},
   live: {},
   audio: {},
@@ -334,7 +421,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
     }
     case 'review': {
       const { storyId, version, verdict } = action;
-      if (!expert || version !== versionOf(state, storyId)) return refuse;
+      if (!isExpert(me) || version !== versionOf(state, storyId)) return refuse;
       return logged(
         {
           reviews: [...state.reviews, { storyId, version, by: me.id, verdict, at }],
@@ -388,6 +475,46 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       const edits = { ...state.edits, [storyId]: [...(state.edits[storyId] ?? []), changed] };
       return logged({ edits }, `Changed the text. Version ${version + 1} needs review`, storyId);
     }
+    case 'addTranslations': {
+      const { language } = action;
+      const added = Object.entries(action.translations);
+      const known = ([id, { of }]: [string, Texts]) =>
+        state.stories.some((s) => s.id === id) && of >= 1 && of <= versionOf(state, id);
+      if (expert || !added.length || !added.every(known)) return refuse;
+      const before = state.translations[language] ?? {};
+      const now = { ...before };
+      for (const [id, texts] of added) now[id] = [...(before[id] ?? []), texts];
+      return logged(
+        { translations: { ...state.translations, [language]: now } },
+        `Added ${added.length} ${LANGUAGE[language]} ${added.length === 1 ? 'translation' : 'translations'}`,
+      );
+    }
+    case 'translate': {
+      const { language, storyId, version, changes } = action;
+      const now = translationOf(state, language, storyId);
+      const of = versionOf(state, storyId);
+      if (isExpert(me) || version !== now?.version) return refuse;
+      // Saving without a change says that the translation also fits the new English text.
+      if (!changes.length && now.of === of) return refuse;
+      const all = state.translations[language]!;
+      const next = [...all[storyId], { ...withText(all[storyId][version - 1], changes), of }];
+      return logged(
+        { translations: { ...state.translations, [language]: { ...all, [storyId]: next } } },
+        `Changed the ${LANGUAGE[language]} text. Version ${version + 1} needs a check`,
+        storyId,
+      );
+    }
+    case 'reviewTranslation': {
+      const { language, storyId, version, verdict, comment } = action;
+      const now = translationOf(state, language, storyId);
+      if (!expert || version !== now?.version || now.of !== versionOf(state, storyId)) return refuse;
+      const review: TranslationReview = { language, storyId, version, by: me.id, verdict, at, ...(comment && { comment }) };
+      return logged(
+        { translationReviews: [...state.translationReviews, review] },
+        `${verdict === 'approve' ? 'Approved' : 'Asked for changes to'} ${LANGUAGE[language]} version ${version}`,
+        storyId,
+      );
+    }
     case 'record': {
       const { storyIds } = action;
       const approved = (id: string) => {
@@ -405,6 +532,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       const { storyId } = action;
       const recording = state.recordings[storyId];
       // Only the recording that was played can be accepted, not one that replaced it meanwhile.
+      if (me.role === 'language-checker') return refuse;
       if (recording?.version !== versionOf(state, storyId) || recording.at !== action.recordedAt) return refuse;
       return logged(
         { recordings: { ...state.recordings, [storyId]: { ...recording, heardBy: me.id } } },
@@ -414,7 +542,11 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
     }
     case 'release': {
       const sent = toSend(state);
-      if (expert || !sent.length) return refuse;
+      const translated = translationsToSend(state);
+      if (expert || !(sent.length + translated.length)) return refuse;
+      const liveTranslations = { ...state.liveTranslations };
+      for (const { language, id, version } of translated)
+        liveTranslations[language] = { ...liveTranslations[language], [id]: version };
       const live = { ...state.live };
       const audio = { ...state.audio };
       const withdrawn = { ...state.withdrawn };
@@ -426,8 +558,8 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
         delete withdrawn[s.id];
       }
       return logged(
-        { live, audio, withdrawn, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
-        `Signed off and released ${sent.length} ${sent.length === 1 ? 'story' : 'stories'}`,
+        { live, audio, withdrawn, liveTranslations, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
+        `Signed off and released ${sizeOf(sent.length, translated.length)}`,
       );
     }
     case 'withdraw': {
@@ -475,6 +607,15 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
     }
   }
 }
+
+/** What a release holds, in words. */
+export const sizeOf = (stories: number, translations: number) =>
+  [
+    stories && `${stories} ${stories === 1 ? 'story' : 'stories'}`,
+    translations && `${translations} ${translations === 1 ? 'translation' : 'translations'}`,
+  ]
+    .filter(Boolean)
+    .join(' and ');
 
 const newComment = (
   state: State,

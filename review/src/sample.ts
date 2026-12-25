@@ -1,15 +1,17 @@
 import { PROBLEMS } from '../../src/content/problems';
+import { TRANSLATIONS } from '../../src/content/translations';
 import { approvals, EMPTY, reduce, statusOf, versionOf, waitsFor, type Action, type Person, type State } from './rules';
 
 const ADMIN: Person = { id: 'admin', name: 'veer', role: 'admin' };
 const CHILD: Person = { id: 'example-child', name: 'Example child psychologist', role: 'child-psychologist' };
 const PSYCH: Person = { id: 'example-psych', name: 'Example psychologist', role: 'psychologist' };
+const LANGUAGE_CHECK: Person = { id: 'example-language', name: 'Example Marathi checker', role: 'language-checker' };
 const COUNSEL: Person = { id: 'example-counsel', name: 'Example counsellor', role: 'counsellor' };
 
 /** The 48 stories of the first month, as they are in the app. */
 const START_STATE: State = {
   ...EMPTY,
-  people: [ADMIN, CHILD, PSYCH, COUNSEL],
+  people: [ADMIN, CHILD, PSYCH, COUNSEL, LANGUAGE_CHECK],
   stories: PROBLEMS,
   months: [PROBLEMS.map((p) => p.id)],
 };
@@ -18,6 +20,8 @@ const yes = (storyId: string, version = 1): Action => ({ type: 'review', storyId
 
 /** Example reviews, so that every step of the month can be seen at once. None of them is real. */
 const STEPS: [Person, Action][] = [
+  [ADMIN, { type: 'addTranslations', language: 'mr', translations: TRANSLATIONS.mr! }],
+  [ADMIN, { type: 'addTranslations', language: 'hi', translations: TRANSLATIONS.hi! }],
   [CHILD, yes('8-12-finances-dragon-kite')],
   [COUNSEL, yes('8-12-finances-dragon-kite')],
   [CHILD, yes('8-12-relations-new-kid')],

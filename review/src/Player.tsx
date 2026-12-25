@@ -15,8 +15,8 @@ interface Props {
   onSeen: (ending: string) => void;
   /** The card or ending on screen, so that the page beside it can point at it. */
   onAt: (part: string) => void;
-  /** Opens the place for a review once a story is over. */
-  onNotes: () => void;
+  /** Opens the place for a review once a story is over. A translation has its own form instead. */
+  onNotes?: () => void;
 }
 
 /** The story as a player gets it, with the app's own pictures, colours and swipes. */
@@ -102,10 +102,12 @@ export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
             <p className="phone-takeaway">{story.takeaway}</p>
           </div>
           <div className="phone-end">
-            <button className="phone-main" onClick={onNotes}>
-              Write your review
-              <Icon name="right" />
-            </button>
+            {onNotes && (
+              <button className="phone-main" onClick={onNotes}>
+                Write your review
+                <Icon name="right" />
+              </button>
+            )}
             <button className="phone-second" onClick={() => setPage('path')}>
               How you got here
             </button>
@@ -130,10 +132,12 @@ export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
             ))}
           </ol>
           <div className="phone-end">
-            <button className="phone-main" onClick={onNotes}>
-              Write your review
-              <Icon name="right" />
-            </button>
+            {onNotes && (
+              <button className="phone-main" onClick={onNotes}>
+                Write your review
+                <Icon name="right" />
+              </button>
+            )}
             <button className="phone-second" onClick={() => go(more ?? [])}>
               {more ? 'Find another ending' : 'Play again'}
             </button>

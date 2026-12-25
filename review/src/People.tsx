@@ -10,6 +10,7 @@ const CAN: Record<Role, string> = {
   'child-psychologist': 'Reviews every story. Stories for under 18s need at least one of them.',
   psychologist: 'Reviews every story, and listens to recordings.',
   counsellor: 'Reviews every story, and listens to recordings.',
+  'language-checker': 'Corrects and approves the Marathi or Hindi. Does not approve the stories themselves.',
 };
 
 export function People({ state, dispatch }: { state: State; dispatch: Dispatch }) {
@@ -29,7 +30,7 @@ export function People({ state, dispatch }: { state: State; dispatch: Dispatch }
                 {ROLE[p.role]}. {p.closed ? 'Can’t log in any more. Earlier approvals still count.' : CAN[p.role]}
               </p>
             </div>
-            <span>{state.reviews.filter((r) => r.by === p.id).length} reviews</span>
+            <span>{[...state.reviews, ...state.translationReviews].filter((r) => r.by === p.id).length} reviews</span>
             {server && !p.closed && <LoginLink id={p.id} name={p.name} />}
             {p.role !== 'admin' &&
               (state.log.some((e) => e.by === p.id) ? (

@@ -17,6 +17,9 @@ final class Rules
         'reviews' => [],
         'comments' => [],
         'feedback' => [],
+        'translations' => [],
+        'translationReviews' => [],
+        'liveTranslations' => [],
         'recordings' => [],
         'live' => [],
         'audio' => [],
@@ -25,6 +28,8 @@ final class Rules
         'log' => [],
         'settings' => ['under18' => 2, 'adults' => 1, 'waitForAudio' => true],
     ];
+
+    public const LANGUAGES = ['mr' => 'Marathi', 'hi' => 'Hindi'];
 
     /** The letters that fit on a phone in the app. */
     public const LIMITS = [
@@ -125,6 +130,65 @@ final class Rules
         return $send;
     }
 
+    /** The newest version of a translation, with its number, or null. */
+    public static function translationOf(array $state, string $language, string $id): ?array
+    {
+        $all = $state['translations'][$language][$id] ?? [];
+        return $all ? ['version' => count($all)] + $all[count($all) - 1] : null;
+    }
+
+    public static function translationStatus(array $state, string $language, string $id): string
+    {
+        $now = self::translationOf($state, $language, $id);
+        if (!$now) {
+            return 'missing';
+        }
+        if ($now['of'] !== self::versionOf($state, $id)) {
+            return 'old';
+        }
+        $latest = [];
+        foreach ($state['translationReviews'] as $r) {
+            if ($r['language'] === $language && $r['storyId'] === $id && $r['version'] === $now['version']) {
+                $latest[$r['by']] = $r['verdict'];
+            }
+        }
+        return in_array('changes', $latest, true) ? 'changes' : ($latest ? 'ready' : 'review');
+    }
+
+    /** The approved translations that the next release adds or replaces. */
+    public static function translationsToSend(array $state): array
+    {
+        $going = self::toSend($state);
+        $send = [];
+        foreach (array_keys(self::LANGUAGES) as $language) {
+            foreach (array_column($state['stories'], 'id') as $id) {
+                $out = in_array($id, $going, true) || ($state['live'][$id] ?? null) === self::versionOf($state, $id);
+                if (!$out || self::translationStatus($state, $language, $id) !== 'ready') {
+                    continue;
+                }
+                $version = self::translationOf($state, $language, $id)['version'];
+                if (($state['liveTranslations'][$language][$id] ?? null) !== $version) {
+                    $send[] = ['language' => $language, 'id' => $id, 'version' => $version];
+                }
+            }
+        }
+        return $send;
+    }
+
+    /** Puts new texts in a story or a translation. */
+    private static function withText(array $texts, array $changes): array
+    {
+        foreach ($changes as $change) {
+            $place = &$texts;
+            foreach ($change['path'] as $key) {
+                $place = &$place[$key];
+            }
+            $place = $change['value'];
+            unset($place);
+        }
+        return $texts;
+    }
+
     /** Returns the new state, or null when the step is not allowed. */
     public static function reduce(array $state, array $action, array $me, string $at): ?array
     {
@@ -132,6 +196,8 @@ final class Rules
             return null;
         }
         $expert = $me['role'] !== 'admin';
+        $checker = $me['role'] === 'language-checker';
+        $language = $action['language'] ?? '';
         $id = $action['storyId'] ?? null;
         if ($id !== null && !self::story($state, $id)) {
             return null;
@@ -154,7 +220,7 @@ final class Rules
                 return $log($state, 'Added ' . self::count($ids));
 
             case 'review':
-                if (!$expert || $action['version'] !== $version) {
+                if (!$expert || $checker || $action['version'] !== $version) {
                     return null;
                 }
                 $verdict = $action['verdict'];
@@ -204,17 +270,49 @@ final class Rules
                 if ($expert || !$action['changes'] || $action['version'] !== $version) {
                     return null;
                 }
-                $story = self::textOf($state, $id);
-                foreach ($action['changes'] as $change) {
-                    $place = &$story;
-                    foreach ($change['path'] as $key) {
-                        $place = &$place[$key];
-                    }
-                    $place = $change['value'];
-                    unset($place);
-                }
-                $state['edits'][$id][] = $story;
+                $state['edits'][$id][] = self::withText(self::textOf($state, $id), $action['changes']);
                 return $log($state, 'Changed the text. Version ' . ($version + 1) . ' needs review', $id);
+
+            case 'addTranslations':
+                $added = $action['translations'];
+                if ($expert || !$added) {
+                    return null;
+                }
+                foreach ($added as $one => $texts) {
+                    if (!self::story($state, $one) || $texts['of'] < 1 || $texts['of'] > self::versionOf($state, $one)) {
+                        return null;
+                    }
+                }
+                foreach ($added as $one => $texts) {
+                    $state['translations'][$language][$one][] = $texts;
+                }
+                return $log($state, 'Added ' . count($added) . ' ' . self::LANGUAGES[$language] . (count($added) === 1 ? ' translation' : ' translations'));
+
+            case 'translate':
+                $now = self::translationOf($state, $language, $id);
+                if (($expert && !$checker) || !$now || $action['version'] !== $now['version']) {
+                    return null;
+                }
+                // Saving without a change says that the translation also fits the new English text.
+                if (!$action['changes'] && $now['of'] === $version) {
+                    return null;
+                }
+                $texts = $state['translations'][$language][$id][$now['version'] - 1];
+                $state['translations'][$language][$id][] = ['of' => $version] + self::withText($texts, $action['changes']);
+                return $log($state, 'Changed the ' . self::LANGUAGES[$language] . ' text. Version ' . ($now['version'] + 1) . ' needs a check', $id);
+
+            case 'reviewTranslation':
+                $now = self::translationOf($state, $language, $id);
+                if (!$expert || !$now || $action['version'] !== $now['version'] || $now['of'] !== $version) {
+                    return null;
+                }
+                $verdict = $action['verdict'];
+                $state['translationReviews'][] = [
+                    'language' => $language, 'storyId' => $id, 'version' => $now['version'],
+                    'by' => $me['id'], 'verdict' => $verdict, 'at' => $at,
+                ] + (($action['comment'] ?? '') === '' ? [] : ['comment' => $action['comment']]);
+                $did = $verdict === 'approve' ? 'Approved' : 'Asked for changes to';
+                return $log($state, "$did " . self::LANGUAGES[$language] . " version {$now['version']}", $id);
 
             case 'record':
                 $ids = $action['storyIds'];
@@ -236,7 +334,7 @@ final class Rules
 
             case 'heard':
                 $recording = $state['recordings'][$id] ?? null;
-                if (($recording['version'] ?? null) !== $version || $recording['at'] !== $action['recordedAt']) {
+                if ($checker || ($recording['version'] ?? null) !== $version || $recording['at'] !== $action['recordedAt']) {
                     return null;
                 }
                 $state['recordings'][$id]['heardBy'] = $me['id'];
@@ -244,8 +342,12 @@ final class Rules
 
             case 'release':
                 $sent = self::toSend($state);
-                if ($expert || !$sent) {
+                $translated = self::translationsToSend($state);
+                if ($expert || !($sent || $translated)) {
                     return null;
+                }
+                foreach ($translated as $one) {
+                    $state['liveTranslations'][$one['language']][$one['id']] = $one['version'];
                 }
                 foreach ($sent as $one) {
                     $accepted = self::acceptedAudio($state, $one);
@@ -258,7 +360,11 @@ final class Rules
                     unset($state['withdrawn'][$one]);
                 }
                 $state['releases'][] = ['at' => $at, 'by' => $me['id'], 'stories' => count($sent)];
-                return $log($state, 'Signed off and released ' . self::count($sent));
+                $size = array_filter([
+                    $sent ? self::count($sent) : '',
+                    $translated ? count($translated) . (count($translated) === 1 ? ' translation' : ' translations') : '',
+                ]);
+                return $log($state, 'Signed off and released ' . implode(' and ', $size));
 
             case 'withdraw':
                 $out = $state['live'][$id] ?? null;

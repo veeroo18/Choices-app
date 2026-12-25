@@ -5,7 +5,7 @@ import { finishReviews, hearAll, sampleState } from './sample';
 import type { Dispatch } from './server';
 
 /** The click-through version keeps everything in the browser. The real site keeps it on the server. */
-const KEY = 'story-review-demo-3';
+const KEY = 'story-review-demo-4';
 
 interface Saved {
   state: State;

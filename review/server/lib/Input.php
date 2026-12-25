@@ -13,7 +13,7 @@ final class Refused extends RuntimeException
 /** Turns what a browser sent into a step of a known shape. Nothing else gets into the record. */
 final class Input
 {
-    private const ROLES = ['child-psychologist', 'psychologist', 'counsellor'];
+    private const ROLES = ['child-psychologist', 'psychologist', 'counsellor', 'language-checker'];
     private const SUBJECTS = ['cyber-security', 'finances', 'relations'];
     private const AGES = ['8-12', '13-17', '18-40', '41-75'];
     private const SKILLS = ['notice', 'widen', 'weigh', 'check'];
@@ -73,6 +73,23 @@ final class Input
                 }
                 $changes = self::changes($raw['changes'] ?? null, Rules::textOf($state, $id));
                 return ['type' => $type, 'storyId' => $id, 'version' => self::number($raw, 'version'), 'changes' => $changes];
+            case 'addTranslations':
+                return ['type' => $type, 'language' => self::language($raw), 'translations' => self::translations($raw, $state)];
+            case 'translate':
+                $id = $storyId();
+                $story = Rules::story($state, $id) ?? throw new Refused('That story does not exist.');
+                // An empty list says that the translation still fits a new English text.
+                $changes = ($raw['changes'] ?? null) === [] ? [] : self::changes($raw['changes'] ?? null, $story);
+                return [
+                    'type' => $type, 'language' => self::language($raw), 'storyId' => $id,
+                    'version' => self::number($raw, 'version'), 'changes' => $changes,
+                ];
+            case 'reviewTranslation':
+                $approve = ($raw['verdict'] ?? null) === 'approve';
+                return [
+                    'type' => $type, 'language' => self::language($raw), 'storyId' => $storyId(),
+                    'version' => self::number($raw, 'version'), 'verdict' => $approve ? 'approve' : 'changes',
+                ] + ($approve ? [] : ['comment' => self::text($raw, 'comment', 2000)]);
             case 'record':
                 $ids = $raw['storyIds'] ?? null;
                 if (!is_array($ids) || array_filter($ids, fn ($id) => !is_string($id))) {
@@ -190,6 +207,50 @@ final class Input
             $changes[] = ['path' => array_values($path), 'value' => self::text($change, 'value', $limits[$key])];
         }
         return $changes;
+    }
+
+    private static function language(array $from): string
+    {
+        $language = $from['language'] ?? null;
+        return is_string($language) && isset(Rules::LANGUAGES[$language]) ? $language : throw new Refused('That language is not known.');
+    }
+
+    /** Only the texts are taken from the file, each at the place it has in the English story. */
+    private static function translations(array $from, array $state): array
+    {
+        $raw = $from['translations'] ?? null;
+        if (!is_array($raw) || !$raw || count($raw) > 100) {
+            throw new Refused('The file has to hold 1 to 100 translations, by the id of the story.');
+        }
+        $all = [];
+        foreach ($raw as $id => $sent) {
+            $id = (string) $id;
+            $story = Rules::story($state, $id) ?? throw new Refused("There is no story with the id “{$id}”.");
+            $sent = is_array($sent) ? $sent : [];
+            $texts = ['of' => self::number($sent, 'of')];
+            if ($texts['of'] < 1 || $texts['of'] > Rules::versionOf($state, $id)) {
+                throw new Refused("“{$id}” was made from an English version that does not exist.");
+            }
+            foreach (self::limits($story) as $key => $max) {
+                $path = explode('/', $key);
+                $last = array_pop($path);
+                $source = $sent;
+                $place = &$texts;
+                foreach ($path as $step) {
+                    $source = is_array($source[$step] ?? null) ? $source[$step] : [];
+                    $place[$step] ??= [];
+                    $place = &$place[$step];
+                }
+                try {
+                    $place[$last] = self::text($source, $last, $max);
+                } catch (Refused $e) {
+                    throw new Refused("$id, $key: {$e->getMessage()}");
+                }
+                unset($place);
+            }
+            $all[$id] = $texts;
+        }
+        return $all;
     }
 
     /** Every text of a story by its path, with the letters it can have. */

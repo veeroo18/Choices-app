@@ -14,3 +14,8 @@ const stories = ['8-12', '13-17', '18-40', '41-75'].flatMap((age) =>
 );
 mkdirSync(`${to}/server`, { recursive: true });
 writeFileSync(`${to}/server/first-month.json`, JSON.stringify(stories));
+const translations = ['mr', 'hi'].map((language) => [
+  language,
+  JSON.parse(readFileSync(`${from}/../../src/content/translations/${language}.json`, 'utf8')),
+]);
+writeFileSync(`${to}/server/first-translations.json`, JSON.stringify(Object.fromEntries(translations)));

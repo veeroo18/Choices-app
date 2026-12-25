@@ -77,7 +77,7 @@ test('lets the admin in once with the first link, and only with a second step', 
 });
 
 test('invites reviewers with links that work once', async () => {
-  for (const [name, role] of [['Child', 'child-psychologist'], ['Psych', 'psychologist']]) {
+  for (const [name, role] of [['Child', 'child-psychologist'], ['Psych', 'psychologist'], ['Lang', 'language-checker']]) {
     const [added] = (await admin.act({ type: 'addPerson', person: { id: 'admin', name, role } }, 0)).body.slice(-1);
     const id = added.action.person.id;
     assert.notEqual(id, 'admin');
@@ -222,6 +222,41 @@ test('takes in a recording, and lets nobody accept one that was replaced', async
   assert.equal((await heard(second)).status, 200);
 });
 
+test('checks a translation by itself, and leaves the stories to the experts', async () => {
+  const { Lang, Psych } = experts;
+  const seeded = (await admin.get('/api/events')).body.filter((e) => e.action.type === 'addTranslations');
+  assert.deepEqual(seeded.map((e) => [e.by, e.action.language, Object.keys(e.action.translations).length]), [['site', 'mr', 12], ['site', 'hi', 12]]);
+  const mr = { language: 'mr', storyId: kid };
+  const yes = (version, more = mr) => ({ type: 'reviewTranslation', ...more, version, verdict: 'approve' });
+  const fix = { type: 'translate', ...mr, version: 1, changes: [{ path: ['title'], value: 'नवीन नाव' }] };
+  assert.equal((await Lang.act(approve(kid))).status, 409);
+  assert.equal((await Psych.act(fix)).status, 409);
+  assert.equal((await admin.act(yes(1))).status, 409);
+  assert.equal((await Lang.act(fix)).status, 200);
+  assert.equal((await Lang.act(yes(1))).status, 409, 'the text has changed');
+  assert.equal((await Lang.act(yes(2))).status, 200);
+  assert.equal((await Lang.act(yes(1, { language: 'hi', storyId: grown }))).status, 409, 'made from an older English text');
+
+  const file = seeded[0].action.translations[kid];
+  const add = (translations, language = 'mr') => admin.act({ type: 'addTranslations', language, translations });
+  const { cards, ...rest } = file;
+  for (const [translations, language] of [
+    [{ 'no-such-story': file }],
+    [{ [kid]: { ...file, of: 9 } }],
+    [{ [kid]: { ...file, title: '' } }],
+    [{ [kid]: { ...file, title: 'म'.repeat(41) } }],
+    [{ [kid]: rest }],
+    [{ [kid]: { ...file, cards: 'x' } }],
+    [{}],
+    [{ [kid]: file }, 'xx'],
+  ])
+    assert.equal((await add(translations, language)).status, 422);
+  const sent = { ...file, extra: 'x', cards: { ...cards, 1: { ...cards[1], left: { ...cards[1].left, next: 'ending-1' } } } };
+  const [event] = (await admin.act({ type: 'addTranslations', language: 'hi', translations: { [kid]: sent } }, 0)).body.slice(-1);
+  const { version, ...texts } = file;
+  assert.deepEqual(event.action.translations[kid], texts, 'only texts are taken from a file');
+});
+
 test('releases only what is approved, without names, comments or drafts', async () => {
   const { Child, Psych } = experts;
   assert.equal((await admin.act({ type: 'release' })).status, 409);
@@ -240,6 +275,11 @@ test('releases only what is approved, without names, comments or drafts', async 
   assert.deepEqual(release.stories.map((s) => s.id), month.map((s) => s.id), 'in play order, without month 2');
   assert.deepEqual(release.stories.find((s) => s.id === kid), { ...month.find((s) => s.id === kid), version: 1 });
   assert.equal(release.stories.find((s) => s.id === grown).title, 'Changed <b>');
+  assert.deepEqual(Object.keys(release.translations), ['mr']);
+  assert.deepEqual(Object.keys(release.translations.mr), [kid]);
+  const { of, version, title, cards } = release.translations.mr[kid];
+  assert.deepEqual([of, version, title], [1, 2, 'नवीन नाव']);
+  assert.ok(cards['1'].left.label);
   assert.doesNotMatch(text, /private note|Kind and clear|zebra|Psych|Child"|Test admin/);
   const sound = `${site}/release/audio/${release.audio[kid].opening}.mp3`;
   assert.equal(await (await fetch(sound)).text(), 'ID3better');
@@ -250,6 +290,7 @@ test('releases only what is approved, without names, comments or drafts', async 
   const after = (await nobody.get('/release/latest.json')).body;
   const next = (await nobody.get(`/release/${after.file}`)).body;
   assert.deepEqual([next.number, next.withdrawn, next.stories.length], [2, [kid], 47]);
+  assert.deepEqual(next.translations, {});
   assert.equal((await fetch(`${site}/release/${latest.file}`)).status, 404);
   assert.equal((await fetch(sound)).status, 404);
 });

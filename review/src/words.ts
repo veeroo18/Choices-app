@@ -1,5 +1,5 @@
 import type { AgeSet, Subject } from '../../src/content/problems';
-import type { AppAnswers, NoteKind, Role, Status } from './rules';
+import type { AppAnswers, NoteKind, Role, Status, TranslationStatus } from './rules';
 
 export const AGE: Record<AgeSet, string> = {
   '8-12': 'Ages 8 to 12',
@@ -19,6 +19,7 @@ export const ROLE: Record<Role, string> = {
   'child-psychologist': 'Child psychologist',
   psychologist: 'Psychologist',
   counsellor: 'Counsellor',
+  'language-checker': 'Language checker',
 };
 
 export const STATUS: Record<Status, string> = {
@@ -27,6 +28,14 @@ export const STATUS: Record<Status, string> = {
   record: 'Needs a recording',
   listen: 'Needs a listen',
   ready: 'Ready',
+};
+
+export const TRANSLATION_STATUS: Record<TranslationStatus, string> = {
+  missing: 'Not translated',
+  old: 'English has changed',
+  review: 'Needs a check',
+  changes: 'Changes asked',
+  ready: 'Approved',
 };
 
 export const NOTE: Record<NoteKind, string> = { review: 'Review', suggestion: 'Suggestion', correction: 'Correction' };

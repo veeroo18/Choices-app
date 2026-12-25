@@ -3,7 +3,8 @@ import { AGE_SETS, type AgeSet } from '../../src/content/problems';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import { Picture } from '../../src/ui/Picture';
-import { approvals, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
+import { LanguageLinks } from './Languages';
+import { approvals, isExpert, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
 import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, STATUS, SUBJECT } from './words';
@@ -25,7 +26,8 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
   const server = useContext(Server);
   const month = Math.min(picked ?? Infinity, state.months.length - 1);
   const STORIES = state.stories.filter((s) => state.months[month].includes(s.id));
-  const expert = me.role !== 'admin';
+  const expert = isExpert(me);
+  const admin = me.role === 'admin';
   const mine = state.stories.filter((s) => waitsFor(state, s, me));
   const ready = STORIES.filter((s) => statusOf(state, s) === 'ready').length;
   const shown = STORIES.filter(
@@ -40,13 +42,16 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
   return (
     <main>
       <div className="page top">
+        <LanguageLinks now="en" />
         <h1>{state.months.length > 1 ? `Month ${month + 1}` : 'First month'}</h1>
         <p className="lead">
           {expert
             ? mine.length
               ? `${mine.length} ${mine.length === 1 ? 'story is' : 'stories are'} waiting for your review.`
               : 'Nothing is waiting for you.'
-            : `${ready} of ${STORIES.length} stories are ready for release.`}
+            : !admin
+              ? 'These are the English stories. Choose the language that you check above.'
+              : `${ready} of ${STORIES.length} stories are ready for release.`}
         </p>
         <div className="row">
           {expert && mine[0] && (
@@ -55,7 +60,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
               <Icon name="right" />
             </a>
           )}
-          {!expert && (
+          {admin && (
             <a className="main" href="#release">
               Go to release
               <Icon name="right" />
@@ -131,7 +136,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
           </div>
         </section>
       ))}
-      {server && !expert && <AddMonth dispatch={dispatch} month={state.months.length + 1} />}
+      {server && admin && <AddMonth dispatch={dispatch} month={state.months.length + 1} />}
     </main>
   );
 }
