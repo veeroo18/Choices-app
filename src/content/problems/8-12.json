@@ -1,0 +1,353 @@
+[
+  {
+    "id": "8-12-cyber-security-secret-level",
+    "ageSet": "8-12",
+    "subject": "cyber-security",
+    "title": "The secret level",
+    "opening": "You and your cousin Nia play a building game called Block Harbor. A player called CometCat says there is a secret level.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "CometCat has been fun all week. Now CometCat asks, \"What school do you go to?\"",
+        "left": {
+          "label": "Say it's private",
+          "result": "You kept your school private. CometCat could not find out where you spend your days.",
+          "next": "2a",
+          "safer": true
+        },
+        "right": {
+          "label": "Tell CometCat",
+          "result": "You named your school. That told a person you have never met where to find you.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "CometCat says, \"Okay! Type your password on this page and the secret level opens.\" The page has the game's logo.",
+        "left": {
+          "label": "Type it in",
+          "result": "The page was a copy. For a day, someone else could play as you, until an adult helped you change the password.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Close the page",
+          "result": "You closed a page that wanted your password. Your account stayed yours.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "CometCat says, \"I know that school! Send me a photo of you in front of it.\"",
+        "left": {
+          "label": "Don't send one",
+          "result": "You did not send a photo. CometCat never learned what you look like.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Send a photo",
+          "result": "You sent a photo. You can't get it back, so an adult helped you report it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "notice",
+        "text": "CometCat writes, \"Let's talk in another app. Don't tell your parents. It's our secret.\"",
+        "left": {
+          "label": "Go to the other app",
+          "result": "In the other app, nobody else could see what CometCat wrote to you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Stop and tell an adult",
+          "result": "You told an adult about the secret. That was the strongest move in the whole game.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "The new app is quiet. CometCat asks for your address \"to send you a prize\". Your tummy feels strange.",
+        "pause": "What is the strange feeling trying to tell you?",
+        "left": {
+          "label": "Tell an adult now",
+          "result": "You listened to the strange feeling. It is never too late to tell.",
+          "next": "ending-1",
+          "safer": true
+        },
+        "right": {
+          "label": "Ask what the prize is",
+          "result": "You kept chatting. CometCat asked for your address three more times.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Your mum helps you block CometCat. She is not cross. You still want to find the secret level.",
+        "pause": "What did you like about the game before CometCat came?",
+        "left": {
+          "label": "Look for it with Nia",
+          "result": "You found a safe way to get what you wanted: a player you know in real life.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Take a break from the game",
+          "result": "You took a break. The game was still there when you came back.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A grown-up steps in",
+        "text": "You show the chat at home. Nobody is cross with you. Together you block CometCat and report the account. On Sunday, you and Nia find the secret level behind a waterfall."
+      },
+      "ending-2": {
+        "title": "The prize that never came",
+        "text": "There is no prize. Nia sees the messages and says, \"This is weird. Let's show your mum.\" You do. CometCat is blocked, and you feel lighter."
+      },
+      "ending-3": {
+        "title": "Back to the harbor",
+        "text": "You and Nia build a bridge behind the waterfall. There is the secret level! It was there all along, and you never needed CometCat to open it."
+      },
+      "ending-4": {
+        "title": "A quiet weekend",
+        "text": "You draw, ride your bike and forget about CometCat. On Sunday, Nia calls: \"I found the level! Come and see.\" This time you play with someone you know."
+      }
+    },
+    "takeaway": "If someone says \"don't tell your parents\", it is time to tell them.",
+    "source": {
+      "title": "FTC, Net Cetera: Chatting with Kids About Being Online",
+      "url": "https://consumer.ftc.gov/sites/default/files/articles/pdf/netcetera_2018.pdf"
+    }
+  },
+  {
+    "id": "8-12-finances-dragon-kite",
+    "ageSet": "8-12",
+    "subject": "finances",
+    "title": "The dragon kite",
+    "opening": "You want the red dragon kite for the kite fair on Saturday. You have half the money in a jar. Ada is your big sister.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "On the way home, you pass the sweet shop. Your favourite sweets are in the window.",
+        "left": {
+          "label": "Buy the sweets",
+          "result": "The sweets were gone by dinner. Your jar went down a bit.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Walk past",
+          "result": "You walked past the sweets. It was hard for one minute, and your jar stayed as it was.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "The sweets were great. Now everyone in class has a spinning toy, and you want one too.",
+        "left": {
+          "label": "Buy the toy",
+          "result": "You bought the toy. You played with it for two days.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Wait a few days",
+          "result": "You waited. By Friday, you had stopped thinking about the toy.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "An advert says, \"Best kite in the world! Only today!\" It costs more than the dragon kite.",
+        "left": {
+          "label": "Ask Ada about it",
+          "result": "You and Ada saw the same \"only today\" advert the next day too.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Ask to buy it now",
+          "result": "You asked for it right away. Your dad said, \"Let's look tomorrow.\" The offer was still there.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "It is Thursday. There is not enough in the jar for the kite.",
+        "left": {
+          "label": "Borrow from Ada",
+          "result": "You borrowed from Ada. You promised her your pocket money for four weeks.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Look for another way",
+          "result": "You looked for a third way. You found two: earn some money, or make a kite.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "It is Friday. You have the money from Ada in your hand. Ben asks if you want to share one kite and pay half each.",
+        "pause": "What will be nice on Saturday? What will be nice in three weeks?",
+        "left": {
+          "label": "Share with Ben",
+          "result": "You shared the kite. You gave half the money back to Ada the same day.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Buy your own",
+          "result": "You bought your own kite. For four weeks, your pocket money went to Ada.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "It is Friday. You can wash the car for some money, or build a kite with Ada from sticks and paper.",
+        "pause": "Do you want to own the red kite, or do you want to fly a kite on Saturday?",
+        "left": {
+          "label": "Wash the car",
+          "result": "You washed the car. The money you earned stayed in the jar for the next fair.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Build a kite",
+          "result": "You built a kite. You used three sticks, old paper and a lot of tape.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Two on one string",
+        "text": "You and Ben take turns with the dragon kite all day. When you hold the string, Ben runs. You owe Ada a little, and you have a friend to fly with."
+      },
+      "ending-2": {
+        "title": "The red dragon flies",
+        "text": "The dragon kite is yours, and it flies higher than the trees. In week three, Ada gets your pocket money again. You think about whether it was worth it. Maybe it was!"
+      },
+      "ending-3": {
+        "title": "Not this Saturday",
+        "text": "You go to the fair and hold Ben's kite for a while. Two weeks later, your jar is full. You buy the red dragon with your own money."
+      },
+      "ending-4": {
+        "title": "The paper bird",
+        "text": "Your kite is a bit wobbly. It falls down four times. The fifth time, it flies, and three kids ask you how you made it. The money in your jar is still there."
+      }
+    },
+    "takeaway": "Between \"buy it now\" and \"give up\" there is often a third way."
+  },
+  {
+    "id": "8-12-relations-new-kid",
+    "ageSet": "8-12",
+    "subject": "relations",
+    "title": "The new kid",
+    "opening": "Theo is new in your class. Milo is funny and loud. Zuri is your best friend, and she always sits next to you.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "Milo gives Theo a silly nickname. Everyone laughs. Theo smiles, but he looks at the floor.",
+        "left": {
+          "label": "Laugh too",
+          "result": "You laughed. Theo thought you liked the nickname.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Use his real name",
+          "result": "You used Theo's real name. He knew one friendly person in class.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "At lunch, Theo sits alone by the door. Zuri says, \"I think he's sad.\"",
+        "left": {
+          "label": "Go and sit with him",
+          "result": "You sat down with Theo. It felt strange at first, and then he told you about his comics.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Wave from your table",
+          "result": "You waved. Theo waved back, and he ate alone.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "At lunch, Theo looks for a place. There is one seat left at your table, and it is Zuri's.",
+        "left": {
+          "label": "Save it for Zuri",
+          "result": "You saved the seat for Zuri. She was happy, and Theo found a place by the door.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Squeeze in a chair",
+          "result": "You made room for one more. It was tight, and nobody had to be left out.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "Milo says, \"Theo got thrown out of his old school.\" Two kids have already passed it on.",
+        "left": {
+          "label": "Pass it on",
+          "result": "You passed the story on. It got bigger each time someone told it.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask how he knows",
+          "result": "You asked Milo how he knew. \"Someone told me,\" he said, and the story got smaller.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "Theo has heard the story. He says, \"I only moved house.\" He looks at you.",
+        "pause": "What does Theo already know? What do you want him to think of you tomorrow?",
+        "left": {
+          "label": "Say sorry",
+          "result": "You said sorry. That took more courage than telling the story did.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Say it was Milo",
+          "result": "You said it was Milo. That was partly true, and Theo knew the other part.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Football at break. Your team needs one more. Theo says he is not very good. Milo wants to win.",
+        "pause": "What does Theo want? What does Milo want? What do you want?",
+        "left": {
+          "label": "Pick Theo",
+          "result": "You picked Theo. You lost by one goal, and he asked to play again.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Make him the scorekeeper",
+          "result": "You gave Theo the score to keep. He was part of the game, but not on the pitch.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A second start",
+        "text": "Theo says, \"It's okay.\" It isn't quite okay yet. The next day, you tell the others what is true. On Friday, Theo sits down next to you."
+      },
+      "ending-2": {
+        "title": "A quiet week",
+        "text": "Theo and Milo don't talk to each other, and Theo doesn't talk much to you. You still know what is true. You can still tell the others, and you can start today."
+      },
+      "ending-3": {
+        "title": "The worst goal ever",
+        "text": "Theo kicks the ball into a tree. Everyone laughs, and this time he laughs too. Milo climbs on a bench to look for it. The nickname is gone."
+      },
+      "ending-4": {
+        "title": "Two to one",
+        "text": "Theo keeps the score and does funny voices for each goal. Milo loves it. Next week, he asks Theo if he wants to play too."
+      }
+    },
+    "takeaway": "A smile does not always mean someone is happy. Look again."
+  }
+]

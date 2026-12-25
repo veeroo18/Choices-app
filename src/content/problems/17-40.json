@@ -1,0 +1,353 @@
+[
+  {
+    "id": "17-40-cyber-security-message-from-jo",
+    "ageSet": "17-40",
+    "subject": "cyber-security",
+    "title": "A message from Jo",
+    "opening": "Jo is your oldest friend. It is Tuesday, you are at work, and a message from Jo pops up.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"Hey, are you there? I'm in trouble. Can you help me quickly?\" Jo never writes like this.",
+        "left": {
+          "label": "Call Jo",
+          "result": "You called. Jo didn't pick up, and you had started to check.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"Sure, what's up?\"",
+          "result": "You answered as a good friend would. The person writing now knew that you were online.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "No answer. A new message comes: \"Can't talk, my phone is broken. Just write here.\"",
+        "left": {
+          "label": "Ask something only Jo knows",
+          "result": "You asked for the name of Jo's first dog. \"No time!\" was not the name of the dog.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Keep writing",
+          "result": "You kept writing. A broken phone that can still send messages is odd.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "\"I'm locked out of my bank and I need to pay rent today. Can you send me some money? I'll pay you back tonight.\"",
+        "left": {
+          "label": "Send a little",
+          "result": "You sent a small amount. It went to an account that you had never seen before, and you didn't get it back.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Say you'll call first",
+          "result": "You said that you would call first. The messages got more urgent straight away.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "\"Just one thing. I'm sending you a code by text so I can log in. Read it to me?\" The code arrives on your phone.",
+        "left": {
+          "label": "Send the code",
+          "result": "The code was for your own account. Anyone who has it can try to log in as you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Keep it, reach Jo another way",
+          "result": "You kept the code and tried Jo's work number. Codes that come to you are only for you.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "Two minutes later, you are logged out. A colleague asks, \"Why are you asking me for money?\"",
+        "pause": "What is your account doing while you look for your password?",
+        "left": {
+          "label": "Warn people, then recover it",
+          "result": "You told people first. Nobody sent any money after your warning.",
+          "next": "ending-1",
+          "safer": true
+        },
+        "right": {
+          "label": "Try to fix it alone first",
+          "result": "You spent an hour on passwords. In that hour, your account wrote to 40 people.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Jo picks up at work. \"I'm fine! I've been locked out since this morning. I'm so embarrassed.\"",
+        "pause": "Who else might be reading a message from \"Jo\" right now?",
+        "left": {
+          "label": "Tell Jo it will be fine",
+          "result": "You calmed Jo down. The false messages went on until the evening.",
+          "next": "ending-4"
+        },
+        "right": {
+          "label": "Help Jo warn everyone",
+          "result": "You wrote to your friends together. Two of them had been about to pay.",
+          "next": "ending-3",
+          "safer": true
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Back by dinner",
+        "text": "Your account is yours again by the evening, with a new password and a second lock on it. Your colleague buys you a coffee. \"It would have got me too,\" she says."
+      },
+      "ending-2": {
+        "title": "A long evening",
+        "text": "You get the account back at eleven at night. One friend paid. You call them, and then you both call the bank. The next morning, you write the warning that you wish you had read."
+      },
+      "ending-3": {
+        "title": "The group call",
+        "text": "By the evening, everyone knows, and Jo's account is back. Someone suggests a family-and-friends rule: if it's about money, we call. All of you agree."
+      },
+      "ending-4": {
+        "title": "One more message",
+        "text": "Jo gets the account back at night. A cousin had sent money at five o'clock. Jo says, \"I should have told people.\" You think the same about yourself."
+      }
+    },
+    "takeaway": "When a message asks for money or a code, use another way to reach the person.",
+    "source": {
+      "title": "FTC, What's a verification code and why would someone ask me for it?",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it"
+    }
+  },
+  {
+    "id": "17-40-finances-just-in-case",
+    "ageSet": "17-40",
+    "subject": "finances",
+    "title": "Just in case",
+    "opening": "Your savings have finally reached the amount you call \"just in case\". Your friends have just found a cheap house by the sea for ten days.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "The trip costs almost exactly what you have saved. They need to know tonight.",
+        "left": {
+          "label": "\"I'm in!\"",
+          "result": "You said yes in four seconds. It felt great, and you hadn't looked at the numbers yet.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Ask for a day",
+          "result": "You asked for a day. They grumbled, and they gave it to you.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Now they are booking extras: a boat, a dinner, bikes. Each one is \"only a bit more\".",
+        "left": {
+          "label": "Join in for everything",
+          "result": "You said yes to every extra. Together they cost as much as the bed you slept in.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Pick the one you want",
+          "result": "You picked the boat. Nobody minded that you skipped the bikes.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "You open your bank app to see what you can spend. You notice three subscriptions that you had forgotten.",
+        "left": {
+          "label": "Cancel two of them",
+          "result": "You cancelled two subscriptions. It took five minutes, and it pays off every month.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Look at them later",
+          "result": "You left them for later. They took their money on the first of the month, as always.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Your laptop starts making a noise. You need it for work. It might last a year, or a week.",
+        "left": {
+          "label": "Go for all ten days",
+          "result": "You went for all ten days. You heard the laptop in your dreams once or twice.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Go for three days",
+          "result": "You went for the last three days. You kept most of your cushion.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "You are back, with a tan. The laptop dies on Monday. Your savings are nearly gone.",
+        "pause": "What would happen if one more thing broke next month?",
+        "left": {
+          "label": "Buy a new one now",
+          "result": "You bought a new laptop with the last of your savings. For a while, there was no \"just in case\".",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Borrow one, save again",
+          "result": "You borrowed an old one from your friend Noor. It was slow, and it cost you nothing.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "weigh",
+        "text": "You are back, and you missed some good jokes. The laptop dies on Monday. You have the money for a new one.",
+        "pause": "What does the laptop have to be able to do?",
+        "left": {
+          "label": "Buy the best one",
+          "result": "You bought the best one. The cushion was gone, and the work got done quickly.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Buy a used one",
+          "result": "You bought a used one with a guarantee. Half of your cushion was still there.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Worth it, and back to zero",
+        "text": "You have a photo of the sea on your wall and a laptop that works. It takes until autumn to fill the cushion again. You would do the trip again, and next time you would think about the laptop first."
+      },
+      "ending-2": {
+        "title": "The slow machine",
+        "text": "For three months, you make tea while the laptop starts. Then you have saved enough for your own. Noor gets her old one back, with a cake on top."
+      },
+      "ending-3": {
+        "title": "Starting from zero, calmly",
+        "text": "You have a fast laptop and an empty cushion. You set up a small transfer for each payday. By spring, \"just in case\" is back."
+      },
+      "ending-4": {
+        "title": "Three good days",
+        "text": "You have a working laptop, half a cushion and a sunburnt nose. In the group chat, someone asks who is in for next year. You already know your number."
+      }
+    },
+    "takeaway": "Look for the choice between all and nothing, and give \"just in case\" a number."
+  },
+  {
+    "id": "17-40-relations-the-joke",
+    "ageSet": "17-40",
+    "subject": "relations",
+    "title": "The joke",
+    "opening": "You and Jo have been friends since you were seven. Jo makes everyone laugh. Lately, some of the jokes are about you.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "At dinner, Jo jokes about how little you earn. Everyone laughs. \"You know I don't mean it,\" says Jo.",
+        "left": {
+          "label": "Laugh along",
+          "result": "You laughed. As far as Jo could tell, the joke was fine.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Say \"ouch\" with a smile",
+          "result": "You said \"ouch\". It was small, and one person at the table noticed.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "On the way home, you are still thinking about it. Alex asks, \"Are you okay?\"",
+        "left": {
+          "label": "\"I'm fine\"",
+          "result": "You said you were fine. The thought went to bed with you.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"That joke hurt\"",
+          "result": "You said it out loud for the first time. It got clearer once you had heard yourself say it.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "Later, your friend Sam says quietly, \"That was a bit much. Do you want me to say something?\"",
+        "left": {
+          "label": "Yes, please",
+          "result": "You let Sam speak to Jo. Jo wondered why you hadn't said it yourself.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Thanks, I'll do it",
+          "result": "You kept it between you and Jo. It also meant that you now had to do it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Jo writes, \"Dinner on Friday? Same people!\" It would be easy to say nothing.",
+        "left": {
+          "label": "Say nothing and go",
+          "result": "You went and said nothing. You laughed a little later than the others.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Meet Jo alone first",
+          "result": "You asked Jo for a walk before Friday. That gave you both a chance without an audience.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "On Friday, the joke comes back, with a new ending. All eyes are on you.",
+        "pause": "What do you want Jo to do next time?",
+        "left": {
+          "label": "Joke back, harder",
+          "result": "You hit back. It was funny, and Jo's face changed for a second.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "\"Not that one, please\"",
+          "result": "You said four calm words. The table was quiet for a moment, and then someone passed the bread.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "check",
+        "text": "On the walk, you tell Jo. Jo says, \"Come on, you joke about me too.\" You think about it.",
+        "pause": "Can two things be true at once?",
+        "left": {
+          "label": "\"When did I?\"",
+          "result": "You asked for an example. Jo had one, and it was fair.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "\"This is about me now\"",
+          "result": "You stayed with your point. Jo heard it, and felt that Jo's own point was still waiting.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "One all",
+        "text": "Everyone says how funny you two are. On the way out, neither of you is laughing. Jo writes at midnight: \"Are we okay?\" Now you have a good reason to talk."
+      },
+      "ending-2": {
+        "title": "Four words",
+        "text": "Jo stops, and looks at you properly. Later, by the coats, Jo says, \"I didn't know it hurt like that.\" You say, \"I know. That's why I told you.\""
+      },
+      "ending-3": {
+        "title": "Both ways",
+        "text": "You both say sorry, for different jokes. You walk for another hour. On Friday, Jo starts a joke, looks at you and turns it into one about the weather."
+      },
+      "ending-4": {
+        "title": "An odd week",
+        "text": "Jo is a bit stiff on Friday, and the jokes are gone. A week later, Jo calls about something else, and you ask, \"What did I joke about?\" The rest gets said then."
+      }
+    },
+    "takeaway": "People can't respect a line they can't see."
+  }
+]

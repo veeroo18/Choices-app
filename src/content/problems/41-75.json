@@ -1,0 +1,368 @@
+[
+  {
+    "id": "41-75-cyber-security-ringing-phone",
+    "ageSet": "41-75",
+    "subject": "cyber-security",
+    "title": "The ringing phone",
+    "opening": "It is a normal Tuesday. The kettle is on. The phone rings, and a calm voice knows your name.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"This is your bank's security team. Someone is trying to take money from your account right now.\"",
+        "left": {
+          "label": "\"Who is this, please?\"",
+          "result": "You asked who he was. He had a name and a number ready, and neither of them proved anything.",
+          "next": "2b"
+        },
+        "right": {
+          "label": "\"Oh no. What do I do?\"",
+          "result": "You stayed on the line. The caller had what he needed most: your worry.",
+          "next": "2a"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "\"Don't worry, I'll help. Please don't hang up, and don't talk to anyone. It could be someone in the bank.\"",
+        "left": {
+          "label": "Hang up anyway",
+          "result": "You hung up in the middle of his sentence. That was not rude. It was careful.",
+          "next": "3b",
+          "safer": true
+        },
+        "right": {
+          "label": "Stay on the line",
+          "result": "You stayed on, and you were alone with him. Keeping you alone was part of the trick.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "He reads out your address and the end of your card number. \"You see? I really am from the bank.\"",
+        "left": {
+          "label": "That sounds right",
+          "result": "You believed the details. Details like these can be stolen and sold.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Anyone could have that",
+          "result": "You saw that knowing things about you does not make him your bank.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "Your mobile lights up with a code. The voice on the phone says, \"Read me that code, and I can stop the payment.\"",
+        "left": {
+          "label": "Read him the code",
+          "result": "The code let him into your account. A code that is sent to you is only for you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Hang up, call the bank",
+          "result": "You used the number on your card. The bank had not called you.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "3b": {
+        "skill": "check",
+        "text": "The phone rings again. \"We were cut off,\" says the same calm voice. Your mobile lights up with a code. \"Read it to me, and I can stop the payment.\"",
+        "left": {
+          "label": "Read him the code",
+          "result": "The code let him into your account. A code that is sent to you is only for you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Hang up, call the bank",
+          "result": "You used the number on your card. The bank had not called you.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "He thanks you and hangs up. The kitchen is very quiet. Something doesn't feel right.",
+        "pause": "What does your feeling tell you? What would you lose by checking?",
+        "left": {
+          "label": "Wait for his call",
+          "result": "You waited for two hours. He had promised to call back.",
+          "next": "ending-2"
+        },
+        "right": {
+          "label": "Call the bank now",
+          "result": "You called the bank within minutes. The sooner a bank knows, the more it can try to do.",
+          "next": "ending-1",
+          "safer": true
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "The bank says that your money is safe. You feel shaky, and a bit foolish. Your brother Tom has the same bank.",
+        "pause": "What would you want Tom to do if it had happened to him?",
+        "left": {
+          "label": "Call Tom",
+          "result": "You told Tom. He had missed a call from the same number that morning.",
+          "next": "ending-3",
+          "safer": true
+        },
+        "right": {
+          "label": "Keep it to yourself",
+          "result": "You kept it to yourself. It was an understandable choice, and Tom didn't get a warning.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A fast call",
+        "text": "The bank blocks your account and starts to look into it. One payment has gone out, and they are trying to get it back. The woman at the bank says, \"You called quickly. That helps.\""
+      },
+      "ending-2": {
+        "title": "Two hours",
+        "text": "Nobody calls. When you ring the bank, several payments have gone out. The bank opens a case. Your neighbour Rosa sits with you, and she says that it happened to her sister too."
+      },
+      "ending-3": {
+        "title": "A note by the phone",
+        "text": "You and Tom write the same note and put it next to both your phones: \"Hang up. Breathe. Call back yourself.\" Tom's phone rings on Thursday. He is ready."
+      },
+      "ending-4": {
+        "title": "The tea is cold",
+        "text": "You make a new cup of tea, and your hands get calmer. On Sunday, Tom mentions a strange call from his bank. You put your cup down. \"Tom, let me tell you about mine.\""
+      }
+    },
+    "takeaway": "Hang up, and call back on a number you already have.",
+    "source": {
+      "title": "FTC, What's a verification code and why would someone ask me for it?",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it"
+    }
+  },
+  {
+    "id": "41-75-finances-lenas-house",
+    "ageSet": "41-75",
+    "subject": "finances",
+    "title": "Lena's house",
+    "opening": "Your daughter Lena has found a house. She is a little short of money, and she hates asking. You have savings, and you hate saying no.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "Lena shows you the photos. \"We could manage it if...\" She doesn't finish the sentence.",
+        "left": {
+          "label": "Finish it for her",
+          "result": "You offered before she had asked. She was relieved, and she started to plan with it.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"What do you need?\"",
+          "result": "You asked her to say it. It took her a moment, and then you had a real number.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "weigh",
+        "text": "Lena hugs you. \"Really? How much could you give?\" You haven't thought about that yet.",
+        "left": {
+          "label": "Name a big number",
+          "result": "You named a number from the heart. You worked out later what it meant for you.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"Let me look first\"",
+          "result": "You asked for a few days. Lena nodded. She had expected nothing at all.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "The number is large. Lena says the bank needs her answer by the end of the month.",
+        "left": {
+          "label": "Look at your own costs",
+          "result": "You wrote down what you need in a year. The roof was on the list, and you had forgotten it.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Trust that it will fit",
+          "result": "You trusted that it would fit. You slept a little less well.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "It is time to decide. The full amount would use up most of your savings.",
+        "left": {
+          "label": "Give it all",
+          "result": "You gave the full amount. Lena got the house she had shown you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Give what you can spare",
+          "result": "You worked out your own needs first and offered the rest. Lena had to look at smaller houses.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "widen",
+        "text": "Lena asks, \"Is it a gift or a loan?\" Then she says, \"We can sort that out later.\"",
+        "pause": "What answer do you have in your head? Do you know hers?",
+        "left": {
+          "label": "Sort it out later",
+          "result": "You left it open. Each of you had an answer in mind, and you didn't compare them.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Write one page together",
+          "result": "You wrote it down together over coffee. It was one page, with two signatures.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "notice",
+        "text": "Your son Marc hears about it from Lena. \"It's fine,\" he says. He says it twice.",
+        "pause": "What might be behind the second \"fine\"?",
+        "left": {
+          "label": "Leave it there",
+          "result": "You left it there. Marc carried the second \"fine\" around with him.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Ask him about it",
+          "result": "You asked. It wasn't about the money. He would have liked to hear it from you.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Two answers",
+        "text": "Lena loves her house. Two years on, you need a new roof, and you ask about the money. She thought it was a gift. You find a way, but it is a hard week for both of you."
+      },
+      "ending-2": {
+        "title": "One page",
+        "text": "Lena loves her house. Two years on, your roof leaks. You take out the page, and you both know what comes next. The money is tight for a while. The Sunday lunches stay as they were."
+      },
+      "ending-3": {
+        "title": "The smaller house",
+        "text": "Lena finds a smaller house with a bigger garden. You can still pay for your roof. At her housewarming, Marc makes a joke about \"the favourite\". You hear it, and you plan to call him."
+      },
+      "ending-4": {
+        "title": "A chair on the terrace",
+        "text": "Lena finds a smaller house with a bigger garden. Marc helps her paint it. You can still pay for your roof, and there is a chair on the terrace with your name on it."
+      }
+    },
+    "takeaway": "Work out what you need before you decide what you can give."
+  },
+  {
+    "id": "41-75-relations-three-letters",
+    "ageSet": "41-75",
+    "subject": "relations",
+    "title": "Three letters",
+    "opening": "You visit your mother, Elena, every Sunday. She is 84 and likes to do things her own way. Your brother Paul lives far away.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "There are three unopened letters on her table. \"I'll do those tomorrow,\" she says.",
+        "left": {
+          "label": "Say nothing",
+          "result": "You said nothing. The visit was pleasant, and the next Sunday there were five letters.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Offer to do them together",
+          "result": "You offered to do them with her. She pretended to be annoyed, and she put the kettle on.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "One of the five is a reminder for a bill. Elena sees you looking at it.",
+        "left": {
+          "label": "Take over the letters",
+          "result": "You took the letters home. They got done, and Elena felt that something had been taken away from her.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Ask what would help",
+          "result": "You asked her. She said that the print was too small, and that she hadn't wanted to say so.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "Two are adverts, and one is a bill. \"The print gets smaller every year,\" Elena says.",
+        "left": {
+          "label": "Get her a bright lamp",
+          "result": "You brought a lamp. She called it ugly, and she reads under it every day.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Suggest an eye test",
+          "result": "You suggested an eye test. She said no, and a week later she asked you for the number.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "You now do the visits, the shopping and the calls. On the phone, Paul says, \"I wish I could help, but I'm so far away.\"",
+        "left": {
+          "label": "Keep doing it all",
+          "result": "You kept doing it all. Everything got done, and you got shorter with everyone.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Give Paul a list",
+          "result": "You gave Paul a list. He picked the bills and a call every Wednesday.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "A friend invites you away for a weekend. You haven't had one since spring. Elena says, \"Go. I'll manage.\"",
+        "pause": "When did you last have two days off? What are you afraid will happen?",
+        "left": {
+          "label": "Go, with a plan",
+          "result": "You went. The neighbour looked in on Elena, and Paul called her twice.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Stay near her",
+          "result": "You stayed. Nothing happened that weekend, and you were too tired to enjoy it.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "weigh",
+        "text": "Paul does the bills in his own way. He is slower than you, and he forgot one.",
+        "pause": "Do the bills have to be done your way, or do they just have to be done?",
+        "left": {
+          "label": "Take the bills back",
+          "result": "You took the bills back. They were on time again, and they were yours again.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Let him do it his way",
+          "result": "You let Paul do it his way. He paid the late one, and he set up a reminder.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Nine in the morning",
+        "text": "You sleep until nine, two days in a row. When you come back, Elena has beaten the neighbour at cards, and Paul asks if he could call her every week. You say yes before he has finished."
+      },
+      "ending-2": {
+        "title": "An honest Sunday",
+        "text": "The next Sunday, you snap at Elena over a spoon. You both stop. \"You need a holiday from me,\" she says, and she picks up the phone and calls Paul herself."
+      },
+      "ending-3": {
+        "title": "Half a list",
+        "text": "Paul keeps up his Wednesday calls, and Elena looks forward to them. You still do the bills late at night. You think about which part of the list you could let go of."
+      },
+      "ending-4": {
+        "title": "Wednesday calls",
+        "text": "The bills are fine by summer. Paul knows the neighbour's name now. He comes to visit in August, and he and Elena argue about how to make soup."
+      }
+    },
+    "takeaway": "Swap \"help me\" for a list with something on it they can do."
+  }
+]
