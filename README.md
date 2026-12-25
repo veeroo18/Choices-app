@@ -45,7 +45,7 @@ The approval rules exist twice, in `review/src/rules.ts` for the pages and in `r
 
 To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
 
-The app can read releases from `/release/latest.json`, which names the newest file and its SHA-256.
+The app looks at `/release/latest.json` each time it starts, which names the newest file and its SHA-256. It checks and stores a new release (`src/storage/releases.ts`) and shows it at the next start. Offline, or if a check fails, it keeps the stories it has. The app does not play released recordings yet.
 
 ## Publish it
 
