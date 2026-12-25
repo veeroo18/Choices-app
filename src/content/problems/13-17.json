@@ -132,7 +132,7 @@
     "ageSet": "13-17",
     "subject": "cyber-security",
     "title": "The leaked paper",
-    "opening": "Maths board exam on Monday. It's Friday night, you've done half the chapters, and Vivaan has just sent you a link with 14 exclamation marks.",
+    "opening": "The big maths exam is on Monday. It's Friday night, you've done half the chapters, and Vivaan has just sent you a link with 14 exclamation marks.",
     "cards": {
       "1": {
         "skill": "check",
@@ -291,7 +291,7 @@
         "text": "The guy adds you on chat. He wants a photo of your bank card and your app password. \"Standard process.\"",
         "left": {
           "label": "Send a photo of the card",
-          "result": "You sent the card. The front of it is enough to start trouble.",
+          "result": "You sent the card. Its front is enough to start trouble. Ma had to block it and order a new one.",
           "next": "3"
         },
         "right": {
@@ -665,10 +665,10 @@
       },
       "3": {
         "skill": "weigh",
-        "text": "And there's the present. Someone says, \"Let's all put in ₹300 for a speaker!\"",
+        "text": "And there's the present. Someone says, \"Let's all put in ₹200 for a speaker!\"",
         "left": {
-          "label": "Put in ₹300",
-          "result": "You put in ₹300. It was a great speaker, and it was most of your month.",
+          "label": "Put in ₹200",
+          "result": "You put in ₹200. It was a great speaker, and it was most of your month.",
           "next": "4a"
         },
         "right": {
@@ -715,7 +715,7 @@
       },
       "ending-2": {
         "title": "Separate bills",
-        "text": "The waiter brings separate bills. He does this every day. Rohan's cousin whispers, \"I wish I'd said that.\" You walk home with ₹90 and a good mood."
+        "text": "The waiter brings separate bills. He does this every day. Rohan's cousin whispers, \"I wish I'd said that.\" You walk home with some money left and a good mood."
       },
       "ending-3": {
         "title": "The worst photo",

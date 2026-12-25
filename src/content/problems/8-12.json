@@ -137,7 +137,7 @@
         "text": "A video says, \"Get free coins! Just install my app.\" It has lots of hearts under it.",
         "left": {
           "label": "Install the app",
-          "result": "You installed an app from a stranger's video. It asked to see all your photos.",
+          "result": "You installed an app from a stranger's video. Papa found it that evening, and you deleted it together.",
           "next": "2a"
         },
         "right": {
