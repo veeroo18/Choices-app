@@ -1,0 +1,1410 @@
+[
+  {
+    "id": "18-40-cyber-security-message-from-neha",
+    "ageSet": "18-40",
+    "subject": "cyber-security",
+    "title": "A message from Neha",
+    "opening": "Neha is your oldest friend. It is Tuesday, you are at work, and a WhatsApp message from Neha pops up.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"Hey, are you there? Bit of an emergency. Can you help me quickly?\" Neha never writes like this.",
+        "left": {
+          "label": "Call Neha",
+          "result": "You called. Neha didn't pick up, and you had started to check.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"Sure, what's up?\"",
+          "result": "You answered as a good friend would. The person writing now knew that you were online.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "No answer. A new message comes: \"Can't talk, my phone is broken. Just write here.\"",
+        "left": {
+          "label": "Ask what only Neha knows",
+          "result": "You asked for the name of Neha's first dog. \"No time!\" was not the name of the dog.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Keep writing",
+          "result": "You kept writing. A broken phone that can still send messages is odd.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "\"My UPI isn't working and I have to pay the rent today. Can you send ₹8,000 to this number? I'll pay you back tonight.\"",
+        "left": {
+          "label": "Send ₹1,000 for now",
+          "result": "You sent ₹1,000. It went to a UPI ID that you had never seen before, and you didn't get it back.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Say you'll call first",
+          "result": "You said that you would call first. The messages got more urgent straight away.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "\"Just one thing. A six-digit code is coming to your phone by mistake. Can you send it to me?\" An SMS with a code arrives.",
+        "left": {
+          "label": "Send the code",
+          "result": "The code was for your own WhatsApp. Whoever has it can open your account on their phone.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Keep it, call Neha's office",
+          "result": "You kept the code and tried Neha's work number. Codes that come to you are only for you.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "Two minutes later, WhatsApp logs you out. A colleague asks, \"Why are you asking me for money?\"",
+        "pause": "What could someone be doing with your account while you try to log in?",
+        "left": {
+          "label": "Warn people, then recover it",
+          "result": "You told people first. Nobody sent any money after your warning.",
+          "next": "ending-1",
+          "safer": true
+        },
+        "right": {
+          "label": "Try to fix it alone first",
+          "result": "You spent an hour trying to log in. In that hour, your account wrote to 40 people.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Neha picks up at work. \"I'm fine! I've been locked out since this morning. I'm so embarrassed.\"",
+        "pause": "Who else might be reading a message from \"Neha\" right now?",
+        "left": {
+          "label": "Tell Neha it will be fine",
+          "result": "You calmed Neha down. The false messages went on until the evening.",
+          "next": "ending-4"
+        },
+        "right": {
+          "label": "Help Neha warn everyone",
+          "result": "You wrote to your friends together. Two of them had been about to pay.",
+          "next": "ending-3",
+          "safer": true
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Back by the weekend",
+        "text": "Your friends lost nothing, because you told them. You get your account back after a day of waiting, and you turn on two-step verification. Your colleague buys you a chai. \"It would have got me too,\" she says."
+      },
+      "ending-2": {
+        "title": "A long evening",
+        "text": "One friend paid ₹5,000. You call him, and together you call his bank and 1930. You get your account back the next day. The first thing you post is the warning that you wish you had read."
+      },
+      "ending-3": {
+        "title": "The group call",
+        "text": "By the evening, everyone knows, and Neha's account is back. Someone suggests a rule for the group: if it's about money, we call. All of you agree."
+      },
+      "ending-4": {
+        "title": "One more message",
+        "text": "Neha gets the account back at night. A cousin had sent ₹3,000 at five o'clock. They call 1930 together. Neha says, \"I should have told people.\" You think the same about yourself."
+      }
+    },
+    "takeaway": "When a message asks for money or a code, use another way to reach the person.",
+    "source": {
+      "title": "I4C, Ministry of Home Affairs: WhatsApp account hacking",
+      "url": "https://police.py.gov.in/I4C%20-%20Cyber%20crime%20Information%20%E2%80%93%20Cyber%20Criminals%20hacking%20Whatsapp%20accounts%20to%20defraud%20citizens%20-%202024.pdf"
+    },
+    "help": [
+      "cyber-fraud"
+    ]
+  },
+  {
+    "id": "18-40-cyber-security-five-star-job",
+    "ageSet": "18-40",
+    "subject": "cyber-security",
+    "title": "Five stars an hour",
+    "opening": "Work from home, two hours a day, no experience needed. The message reaches you in a week when your bank balance is looking thin.",
+    "cards": {
+      "1": {
+        "skill": "check",
+        "text": "\"Hi! We found your profile. Rate hotels online, earn ₹3,000 a day.\" You don't remember having a profile.",
+        "left": {
+          "label": "\"Which company is this?\"",
+          "result": "You asked. They sent a famous name and a logo. Anyone can copy both.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"How do I start?\"",
+          "result": "You asked how to start. You were in their group before you knew who they were.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "You look up the company. The real website says nothing about rating hotels, or about hiring by chat.",
+        "left": {
+          "label": "Call the real company",
+          "result": "You called the company. The woman who answered sighed and said, \"You're the ninth this week.\"",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Maybe it's a new team",
+          "result": "You gave them the benefit of the doubt. That's exactly the gap they live in.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "You rate three hotels. Ten minutes later, ₹210 lands in your account. It works!",
+        "left": {
+          "label": "Real money, must be real",
+          "result": "You trusted it because it paid. The first payment is what the trick costs them.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Who sent the ₹210?",
+          "result": "You looked at the sender. It was a person's name, and not the company's.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "They add you to a group for paid tasks. \"Put in ₹5,000, get ₹7,500 back tonight.\" Everyone there is posting happy screenshots.",
+        "left": {
+          "label": "Put in ₹5,000",
+          "result": "You sent ₹5,000. In a real job, the money comes towards you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Leave the group",
+          "result": "You left. Eleven happy people stopped existing for you in one tap.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "Your balance on their page says ₹7,500. To take it out, you need to pay \"tax\" first: ₹8,000.",
+        "left": {
+          "label": "Pay it to get it all back",
+          "result": "You paid the \"tax\". After that came a \"release fee\". The number on the page was only a number.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Stop and report it",
+          "result": "You stopped at ₹5,000 and called 1930. You kept every chat and every payment.",
+          "next": "ending-2",
+          "safer": true
+        },
+        "pause": "Are you paying to win, or paying so that you haven't lost?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "You still need money this month. Imran says his cousin's bookshop needs help with the stock count.",
+        "left": {
+          "label": "Take the stock count",
+          "result": "You counted books for two weekends. It was dusty, and it paid on the day.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Keep looking online",
+          "result": "You kept looking, with a new rule: no job that asks you for money first.",
+          "next": "ending-4"
+        },
+        "pause": "What did you want from the hotel job, and where else could you find it?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "The number on the page",
+        "text": "You stop at ₹21,000, when your card says no. Noor sits with you while you report it. She tells you that it nearly got her brother. You both write a warning in your old class group."
+      },
+      "ending-2": {
+        "title": "₹5,000 and a file number",
+        "text": "They take your report and give you a number. The ₹5,000 may not come back. You tell people about it at lunch. A colleague quietly leaves a group on her phone."
+      },
+      "ending-3": {
+        "title": "Dust and samosas",
+        "text": "You find a first edition behind the cookbooks. The owner is delighted, and she calls you again in March. You've never had a boss who paid in cash and samosas before."
+      },
+      "ending-4": {
+        "title": "Slow, and real",
+        "text": "It takes five weeks. The interview is boring, and the contract has a street address on it. On your first payday, nobody asks you to put anything in."
+      }
+    },
+    "takeaway": "A job pays you. When it asks you to pay, it isn't a job.",
+    "source": {
+      "title": "Ministry of Home Affairs: part-time job fraud",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1982936&reg=48&lang=2"
+    },
+    "help": [
+      "cyber-fraud"
+    ]
+  },
+  {
+    "id": "18-40-cyber-security-sofa-buyer",
+    "ageSet": "18-40",
+    "subject": "cyber-security",
+    "title": "The perfect buyer",
+    "opening": "You're moving, and the sofa has to go. You put it online for ₹9,000. After four minutes, someone wants it.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"I'll take it. No need to see it. I'm in the army, posted far away. I'll pay now.\" No questions about the stains.",
+        "left": {
+          "label": "\"Don't you want to see it?\"",
+          "result": "You asked. He sent a photo of an ID card. You hadn't asked for that.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Great, sold!",
+          "result": "You said yes at once. He was exactly the buyer you'd been hoping for.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "The ID has a photo, a stamp and a serious face. \"You can trust me, ma'am-sir.\"",
+        "left": {
+          "label": "An ID proves little",
+          "result": "You noticed that you couldn't check it. A photo of a card is only a photo.",
+          "next": "3"
+        },
+        "right": {
+          "label": "An army man wouldn't cheat",
+          "result": "You trusted the uniform. He had chosen it for exactly that reason.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "\"I'll send ₹1 first, to test.\" Your phone pings: ₹1 received. \"See? Now the rest.\"",
+        "left": {
+          "label": "That's a careful man",
+          "result": "It felt careful. The ₹1 was there to make the next step feel normal.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Why test with ₹1?",
+          "result": "You wondered why. It was the first time you'd slowed down.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "He sends a QR code. \"Scan this and enter your UPI PIN, and you'll get ₹9,000.\" You look at the code.",
+        "left": {
+          "label": "Scan it and enter the PIN",
+          "result": "You scanned and entered your PIN. ₹9,000 left your account. A PIN only ever sends money.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "\"I won't enter my PIN\"",
+          "result": "You said no. You never need to scan a code or enter a PIN to get money.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "\"Oh no, wrong code! So sorry. Scan this one, and you'll get all of it back.\" He sounds really upset.",
+        "left": {
+          "label": "Scan the second code",
+          "result": "You scanned again. Another ₹9,000 went the same way as the first.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Hang up, call the bank",
+          "result": "You called your bank and 1930 while he was still typing.",
+          "next": "ending-2",
+          "safer": true
+        },
+        "pause": "What happened the last time you scanned his code?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "He's gone. The sofa is still here. You move on Sunday, and you have two days left.",
+        "left": {
+          "label": "Pay on pick-up only",
+          "result": "You wrote, \"Come, sit on it, pay, take it.\" Three people asked. One came.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Give it away",
+          "result": "You gave it to the students downstairs. They carried it off like a trophy.",
+          "next": "ending-4"
+        },
+        "pause": "What matters more this week: the ₹9,000, or an empty flat?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Twice",
+        "text": "You stop after the second code. The bank blocks your UPI, and you report both payments. Noor doesn't say \"How could you?\" She says, \"He does this all day. You did it once.\""
+      },
+      "ending-2": {
+        "title": "Eleven minutes",
+        "text": "You reported it eleven minutes after you paid. The bank tries to stop the payment. You don't know yet if it will work. The sofa is still for sale, with one line more in the text."
+      },
+      "ending-3": {
+        "title": "Mrs Pillai sits down",
+        "text": "Mrs Pillai sits on the sofa for a full five minutes. She asks about each stain. Then she pays ₹7,500, and you see it in your account before her nephew lifts one end."
+      },
+      "ending-4": {
+        "title": "The students' sofa",
+        "text": "You move into an empty flat with a light heart and a slightly lighter bank account. In April, the students send you a photo. There are seven people on the sofa."
+      }
+    },
+    "takeaway": "You enter your PIN to pay. You never need it to get paid.",
+    "source": {
+      "title": "Reserve Bank of India: Cyber Threats and Frauds",
+      "url": "https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=53185"
+    },
+    "help": [
+      "cyber-fraud"
+    ]
+  },
+  {
+    "id": "18-40-cyber-security-trading-group",
+    "ageSet": "18-40",
+    "subject": "cyber-security",
+    "title": "The winning group",
+    "opening": "Someone has added you to a group called \"Market Winners 77\". You didn't ask for it. 214 people in there are already having a wonderful year.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "Every morning at nine, \"Professor Rao\" posts a tip. Every evening, it was right. People thank him with fire emojis.",
+        "left": {
+          "label": "Read along for a while",
+          "result": "You read along for a week. You were an audience, and it was a show.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Leave the group",
+          "result": "You left. An hour later, a friendly \"assistant\" wrote to you directly.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "You scroll up. There's a tip that was wrong on Tuesday. On Wednesday, the message has gone.",
+        "left": {
+          "label": "He deletes the bad ones",
+          "result": "You saw how he does it. If you delete the misses, everybody is a genius.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Everyone makes mistakes",
+          "result": "You let it go. He'd made a mistake, but he had also hidden it.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "\"I'm Pooja, Professor Rao's assistant. You're one of 20 people we've chosen.\" You've never invested in your life.",
+        "left": {
+          "label": "\"Chosen for what?\"",
+          "result": "You asked. The answer had three smileys in it and no answer.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Well, that's nice",
+          "result": "It was nice. Being chosen feels good, and that's why they say it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "They want you to install their own trading app. It isn't in the app store. \"It's only for members.\"",
+        "left": {
+          "label": "Install it, try ₹10,000",
+          "result": "You put in ₹10,000. The app showed whatever they wanted it to show.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Check them with SEBI",
+          "result": "You searched SEBI's list. There was no Professor Rao on it, and no app.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "After three weeks, the app says ₹26,400. Pooja writes, \"Put in one lakh now. The window closes tonight.\"",
+        "left": {
+          "label": "Put in more",
+          "result": "You sent one lakh. The window did close, and it was yours.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Try to take it all out",
+          "result": "You asked for your ₹26,400 back. That's the one button that doesn't work in a fake app.",
+          "next": "ending-2",
+          "safer": true
+        },
+        "pause": "What would a real test of this app be?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "You've blocked them. But something stays with you: you'd like to understand money a bit better.",
+        "left": {
+          "label": "Start with a free course",
+          "result": "You started a free course on SEBI's site for investors. It was dry, and nobody used fire emojis.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Ask Noor to teach you",
+          "result": "You asked Noor. She drew three circles on a napkin, and it made sense.",
+          "next": "ending-4"
+        },
+        "pause": "What made you read their messages in the first place?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "The window",
+        "text": "The next morning, the app won't open. You report it to 1930 and to your bank. Telling your family is harder. Your sister says, \"They're professionals. You're not stupid.\""
+      },
+      "ending-2": {
+        "title": "\"Pay a fee first\"",
+        "text": "Pooja says that you have to pay a fee to get your money. Now you know. You report it the same day. You've lost ₹10,000, and you've kept one lakh."
+      },
+      "ending-3": {
+        "title": "Dry, and useful",
+        "text": "By chapter 6, you know what questions to ask. You haven't bought anything yet, and nobody is in a hurry. When a new \"Professor\" writes to you, you read it like a teacher with a red pen."
+      },
+      "ending-4": {
+        "title": "Three circles",
+        "text": "The circles say: now, soon, later. You put your own numbers in. The napkin is on your fridge. Noor charges you one coffee per lesson, and she keeps every appointment."
+      }
+    },
+    "takeaway": "If the tips only ever win, someone is deleting the rest.",
+    "source": {
+      "title": "SEBI: caution on social media trading groups",
+      "url": "https://investor.sebi.gov.in/pdf/Fake%20trading%20app%20scam%20Landscape.pdf"
+    },
+    "help": [
+      "cyber-fraud"
+    ]
+  },
+  {
+    "id": "18-40-finances-just-in-case",
+    "ageSet": "18-40",
+    "subject": "finances",
+    "title": "Just in case",
+    "opening": "You have finally saved ₹50,000. You call it \"just in case\". Now your friends have found a cheap house in Goa for ten days.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "Your share would be about ₹45,000. They need to know tonight.",
+        "left": {
+          "label": "\"I'm in!\"",
+          "result": "You said yes in four seconds. It felt great, and you hadn't looked at the numbers yet.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Ask for a day",
+          "result": "You asked for a day. They grumbled, and they gave it to you.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Now they are booking extras: a boat, a beach dinner, scooters. Each one is \"only ₹1,500 more\".",
+        "left": {
+          "label": "Join in for everything",
+          "result": "You said yes to every extra. Together they cost more than your train tickets.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Pick the one you want",
+          "result": "You picked the boat. Nobody minded that you skipped the scooters.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "You open your bank app to see what you can spend. You notice three subscriptions that you had forgotten.",
+        "left": {
+          "label": "Cancel two of them",
+          "result": "You cancelled two subscriptions. It took five minutes, and it pays off every month.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Look at them later",
+          "result": "You left them for later. They took their money on the first of the month, as always.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Your laptop starts making a noise. You need it for work. It might last a year, or a week.",
+        "left": {
+          "label": "Go for all ten days",
+          "result": "You went for all ten days. You heard the laptop in your dreams once or twice.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Go for three days",
+          "result": "You went for the last three days. It cost ₹15,000, and most of your cushion stayed where it was.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "You are back, with a tan. The laptop dies on Monday. Your savings are nearly gone, and a new one costs ₹35,000.",
+        "pause": "What would happen if one more thing broke next month?",
+        "left": {
+          "label": "Buy it from your next salary",
+          "result": "You spent a big part of your next salary on the laptop. It was a month of dal, rice and staying in.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Borrow one, save again",
+          "result": "You borrowed an old one from your friend Noor. It was slow, and it cost you nothing.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "weigh",
+        "text": "You are back, and you missed some good jokes. The laptop dies on Monday. You have about ₹35,000 left, which is the price of a new one. A used one costs ₹12,000.",
+        "pause": "What does the laptop have to be able to do?",
+        "left": {
+          "label": "Buy a new one",
+          "result": "You bought a new one. The cushion was gone, and the work got done quickly.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Buy a used one",
+          "result": "You bought a used one with a guarantee. Half of your cushion was still there.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Worth it, and back to zero",
+        "text": "You have a photo of the sea on your wall and a laptop that works. It takes until Diwali to build up the cushion again. You would do the trip again, and next time you would think about the laptop first."
+      },
+      "ending-2": {
+        "title": "The slow machine",
+        "text": "For three months, you make chai while the laptop starts. Then you have saved enough for your own. Noor gets her old one back, with a box of mithai on top."
+      },
+      "ending-3": {
+        "title": "Starting from zero, calmly",
+        "text": "You have a fast laptop and an empty cushion. You set up a small transfer for each payday. By Holi, \"just in case\" is growing again."
+      },
+      "ending-4": {
+        "title": "Three good days",
+        "text": "You have a working laptop, half a cushion and a sunburnt nose. In the group chat, someone asks who is in for next year. You already know your number."
+      }
+    },
+    "takeaway": "Look for the choice between all and nothing, and give \"just in case\" a number."
+  },
+  {
+    "id": "18-40-finances-first-salary",
+    "ageSet": "18-40",
+    "subject": "finances",
+    "title": "The first salary",
+    "opening": "₹28,000. It's your first real salary, and your phone is already lighting up. Everyone you know seems to know what day it is.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "Imran writes, \"PARTY ON YOU!\" Your mother writes, \"So proud.\" Your landlord also writes.",
+        "left": {
+          "label": "Party first!",
+          "result": "You took nine people out. It was a great night, and it cost ₹6,200.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Rent first",
+          "result": "You paid the rent first: ₹9,000. It was the least exciting tap of your life.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "The next morning, you look at the number. After the rent, you have ₹12,800 left. It's the 2nd.",
+        "left": {
+          "label": "Divide it by 28 days",
+          "result": "You divided it. ₹457 a day. A number can be a very sobering breakfast.",
+          "next": "3"
+        },
+        "right": {
+          "label": "It'll be fine",
+          "result": "You closed the app. The number stayed the same with the app closed.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "weigh",
+        "text": "₹19,000 left. It looks like a lot. You've wanted good headphones since college: ₹8,000.",
+        "left": {
+          "label": "Buy them, you earned it",
+          "result": "You bought them. You heard a triangle in a song you'd known for ten years.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Next month",
+          "result": "You put them on a list called \"next month\". The list felt a bit like a promise.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "You'd like to send something home. Your father says, \"We don't need anything.\" He says it a bit too fast.",
+        "left": {
+          "label": "Send ₹10,000 anyway",
+          "result": "You sent ₹10,000. Your mother cried, and you ate Maggi from the 19th.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask what would really help",
+          "result": "You asked your mother, and not your father. She said, \"The gas bill. Don't tell him.\"",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "It's the 24th. You have ₹310. Imran offers to lend you something \"till payday\". It's a kind offer.",
+        "left": {
+          "label": "Take ₹2,000 from Imran",
+          "result": "You took ₹2,000. The next salary was already a little shorter.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Make ₹310 work",
+          "result": "You made it work. You learned three things about lentils.",
+          "next": "ending-2"
+        },
+        "pause": "What would you like next month to look like on the 24th?"
+      },
+      "4b": {
+        "skill": "weigh",
+        "text": "You pay the gas bill each month. There's a little left over. Noor says, \"Give it a job, or it'll find one.\"",
+        "left": {
+          "label": "A pot for emergencies",
+          "result": "You started a pot for emergencies, with ₹1,500. It looked tiny, and it was a start.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "A pot for a trip",
+          "result": "You started a pot for the mountains. It had a photo on it, so you didn't touch it.",
+          "next": "ending-4"
+        },
+        "pause": "What would you be glad about in six months?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A loop",
+        "text": "On the 1st, you pay Imran back. On the 23rd, you ask him again. In month four, you both laugh about it, and you send home ₹5,000 instead of ₹10,000. Your mother says, \"At last.\""
+      },
+      "ending-2": {
+        "title": "Lentil master",
+        "text": "On the 1st, you write down three numbers before anyone can write to you: rent, home, food. The rest is yours. You send ₹5,000 home, and you eat well until the 30th."
+      },
+      "ending-3": {
+        "title": "Nobody noticed",
+        "text": "In May, your phone falls into a bucket. You buy a new one from the pot. Nobody noticed that anything had happened, and that was the best thing about it."
+      },
+      "ending-4": {
+        "title": "3,200 metres",
+        "text": "In October, you're standing at 3,200 metres with cold ears. In the same week, your fridge at home breaks, and that takes some juggling. You'd still do it in this order."
+      }
+    },
+    "takeaway": "Give each part of your salary a job before the month gives it one."
+  },
+  {
+    "id": "18-40-finances-cousins-wedding",
+    "ageSet": "18-40",
+    "subject": "finances",
+    "title": "The wedding season",
+    "opening": "Your cousin is getting married in Jaipur. Five functions, four days and a dress code for each. You've just opened the PDF.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "Train, hotel, gifts, five outfits. You add it up on the back of a bill: ₹34,000. You have ₹45,000.",
+        "left": {
+          "label": "It's family. Do it all",
+          "result": "You said yes to all of it. Your savings heard it too.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Go through the list",
+          "result": "You went through the PDF with a pen. You'd never read a wedding so carefully.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Your aunt calls. \"You're wearing something new for each function, no? People will look.\"",
+        "left": {
+          "label": "\"Yes, of course\"",
+          "result": "You said yes. Now you were buying clothes for people whose names you didn't know.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"Who'll look, exactly?\"",
+          "result": "You asked her who. She thought about it and came up with one person.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "The outfits are the biggest item: ₹14,000. Noor has a cupboard. Aditi has another one.",
+        "left": {
+          "label": "Borrow from both",
+          "result": "You borrowed three outfits and a dupatta with a history. It cost you two dinners.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Buy one good one",
+          "result": "You bought one good outfit. You could wear it to every wedding until you're 40.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "notice",
+        "text": "In the cousins' group: \"Let's all give ₹10,000 each for a surprise!\" 14 thumbs go up in a minute.",
+        "left": {
+          "label": "Thumbs up",
+          "result": "You put your thumb up. It was one second of work, and ₹10,000.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "\"I'll give ₹4,000\"",
+          "result": "You wrote your number. For six minutes, nobody wrote anything. Then someone wrote, \"Same.\"",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "You're back home, and your savings look very thin. The next PDF arrives: a friend's wedding, in Goa.",
+        "left": {
+          "label": "Say yes and sort it later",
+          "result": "You said yes. \"Later\" came with the booking fee.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Call your friend",
+          "result": "You called and told her how things were. It was a short call and a long relief.",
+          "next": "ending-2"
+        },
+        "pause": "What does your friend want: your money, or you?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "The surprise is a dance now, because it's free. You're in the back row, and you can't dance.",
+        "left": {
+          "label": "Practise and do it",
+          "result": "You practised in the kitchen for two weeks. The neighbours know the song now.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Offer to film it",
+          "result": "You offered to film. You saw every face that night, and not only the backs.",
+          "next": "ending-4"
+        },
+        "pause": "What would you like to remember about this wedding?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Goa, on a stretch",
+        "text": "Goa is beautiful, and you count every coconut. It takes you until August to get back to where you were. In September, there are two more PDFs. This time, you read them with a pen."
+      },
+      "ending-2": {
+        "title": "A long phone call",
+        "text": "\"I'd much rather have dinner with you,\" says your friend. She comes over a month later with 600 photos. You see the whole wedding in one evening, in your socks."
+      },
+      "ending-3": {
+        "title": "Back row",
+        "text": "You turn left when all the others turn right. It's the best moment in the video. Your cousin watches it on every anniversary. Nobody has ever asked how much you gave."
+      },
+      "ending-4": {
+        "title": "Behind the camera",
+        "text": "You catch your uncle crying behind a plant. Your cousin says it's her favourite present. You wore the same outfit twice, and you have the film to prove that nobody looked."
+      }
+    },
+    "takeaway": "Say your number first, then say yes to the part that matters."
+  },
+  {
+    "id": "18-40-finances-imrans-loan",
+    "ageSet": "18-40",
+    "subject": "finances",
+    "title": "Till payday",
+    "opening": "Imran is a good flatmate. He cooks, he sings, and he knows everybody. Tonight, he turns the music off before he speaks.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"Can you lend me ₹15,000? Just till payday.\" You have ₹40,000. He's looking at the fridge while he asks.",
+        "left": {
+          "label": "\"Sure!\"",
+          "result": "You said yes before he'd finished. He was thankful, and he looked worried anyway.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"What's happened?\"",
+          "result": "You asked. He sat down. It's easier to answer that than to ask for ₹15,000.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "You've said yes. Noor says later, \"He asked me last month. He still owes me ₹8,000.\"",
+        "left": {
+          "label": "Ask Imran about it",
+          "result": "You asked him about it. He went red and said, \"I was going to tell you.\"",
+          "next": "3"
+        },
+        "right": {
+          "label": "Keep it to yourself",
+          "result": "You kept it to yourself. Now there were three people with a secret in a small kitchen.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "\"Three app loans,\" he says. \"Each one pays for the last one.\" He shows you his phone. It keeps buzzing.",
+        "left": {
+          "label": "Write it all down together",
+          "result": "You made a list. It was ₹46,000 in all. He'd never seen it as one number.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"How could you?\"",
+          "result": "You said it out loud. He'd been saying it to himself for weeks.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "The money is for three loan apps. They message him all day. ₹15,000 would keep them quiet for about ten days.",
+        "left": {
+          "label": "Give him the ₹15,000",
+          "result": "You gave him the ₹15,000. The apps went quiet, for nine days.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Offer something else",
+          "result": "You offered your time, and not your money. He'd been hoping for the money.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "It's payday. Imran comes home with a new shirt and says nothing. You look at the shirt.",
+        "left": {
+          "label": "Ask for the money",
+          "result": "You asked. He gave you ₹3,000 and a date for the rest.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Wait for him to say it",
+          "result": "You waited. You began to notice every single thing he bought.",
+          "next": "ending-2"
+        },
+        "pause": "What's worse: asking, or watching his shirts?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "He's ashamed, and he doesn't want his family to know. But his sister works in a bank.",
+        "left": {
+          "label": "Help him call his sister",
+          "result": "You sat next to him while he called. She said, \"Finally. Send me the list.\"",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Make a plan, you two",
+          "result": "You made a plan at the kitchen table: no new apps, smallest loan first.",
+          "next": "ending-4"
+        },
+        "pause": "Who knows more about this than the two of you?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Five dates",
+        "text": "He pays you back on four of the five dates. Once, he's late, and he tells you before you have to ask. You'd lend him money again, but less, and with the dates first."
+      },
+      "ending-2": {
+        "title": "The shirt",
+        "text": "In week seven, you fight about the dishes. It isn't about the dishes. He pays you back in December. You're friends again by Holi, and you talk about money much earlier now."
+      },
+      "ending-3": {
+        "title": "The sister",
+        "text": "She finds out which of the three apps are even allowed to lend. She calls the others herself. It takes Imran eight months. He sings in the kitchen again after two."
+      },
+      "ending-4": {
+        "title": "The kitchen plan",
+        "text": "It works for three months. Then a bill comes, and he has to start one step back. He tells you the same evening. The list is still on the fridge, and it's getting shorter."
+      }
+    },
+    "takeaway": "Ask what the money is for. The answer may be a better place to help."
+  },
+  {
+    "id": "18-40-relations-the-joke",
+    "ageSet": "18-40",
+    "subject": "relations",
+    "title": "The joke",
+    "opening": "You and Neha have been friends since you were seven. Neha makes everyone laugh. Lately, some of the jokes are about you.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "At dinner, Neha jokes about how little you earn. Everyone laughs. \"You know I don't mean it,\" says Neha.",
+        "left": {
+          "label": "Laugh along",
+          "result": "You laughed. As far as Neha could tell, the joke was fine.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Say \"ouch\" with a smile",
+          "result": "You said \"ouch\". It was small, and one person at the table noticed.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "On the way home, you are still thinking about it. Aditi asks, \"Are you okay?\"",
+        "left": {
+          "label": "\"I'm fine\"",
+          "result": "You said you were fine. The thought went to bed with you.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"That joke hurt\"",
+          "result": "You said it out loud for the first time. It got clearer once you had heard yourself say it.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "Later, your friend Imran says quietly, \"That was a bit much. Do you want me to say something?\"",
+        "left": {
+          "label": "Yes, please",
+          "result": "You let Imran speak to Neha. Neha wondered why you hadn't said it yourself.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Thanks, I'll do it",
+          "result": "You kept it between you and Neha. It also meant that you now had to do it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Neha writes, \"Dinner on Friday? Same people!\" It would be easy to say nothing.",
+        "left": {
+          "label": "Say nothing and go",
+          "result": "You went and said nothing. You laughed a little later than the others.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Meet Neha alone first",
+          "result": "You asked Neha for a walk before Friday. That gave you both a chance without an audience.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "On Friday, the joke comes back, with a new ending. All eyes are on you.",
+        "pause": "What do you want Neha to do next time?",
+        "left": {
+          "label": "Joke back, harder",
+          "result": "You hit back. It was funny, and Neha's face changed for a second.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "\"Not that one, please\"",
+          "result": "You said four calm words. The table was quiet for a moment, and then someone passed the rotis.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "check",
+        "text": "On the walk, you tell Neha. Neha says, \"Come on, you joke about me too.\" You think about it.",
+        "pause": "Can two things be true at once?",
+        "left": {
+          "label": "\"When did I?\"",
+          "result": "You asked for an example. Neha had one, and it was fair.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "\"This is about me now\"",
+          "result": "You stayed with your point. Neha heard it, and felt that Neha's own point was still waiting.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "One all",
+        "text": "Everyone says how funny you two are. On the way out, neither of you is laughing. Neha writes at midnight: \"Are we okay?\" Now you have a good reason to talk."
+      },
+      "ending-2": {
+        "title": "Four words",
+        "text": "Neha stops, and looks at you properly. Later, by the coats, Neha says, \"I didn't know it hurt like that.\" You say, \"I know. That's why I told you.\""
+      },
+      "ending-3": {
+        "title": "Both ways",
+        "text": "You both say sorry, for different jokes. You walk for another hour. On Friday, Neha starts a joke, looks at you and turns it into one about the weather."
+      },
+      "ending-4": {
+        "title": "An odd week",
+        "text": "Neha is a bit stiff on Friday, and the jokes are gone. A week later, Neha calls about something else, and you ask, \"What did I joke about?\" The rest gets said then."
+      }
+    },
+    "takeaway": "People can't respect a line they can't see."
+  },
+  {
+    "id": "18-40-relations-family-shop",
+    "ageSet": "18-40",
+    "subject": "relations",
+    "title": "The family shop",
+    "opening": "Your father has had his electrical shop for 31 years. The sign says \"& Family\". You've just got a job offer in Bengaluru.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "At dinner, he says, \"From April, you can take over the accounts.\" You have the offer in your pocket.",
+        "left": {
+          "label": "Show him the offer now",
+          "result": "You put it on the table, next to the dal. He read it twice, and he passed the salt.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"Let's talk about April\"",
+          "result": "You said that you'd talk about it. He heard \"yes\", and he slept very well.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "He says, \"So that's that, then.\" He gets up to check the shutters. He has already checked them.",
+        "left": {
+          "label": "Go down with him",
+          "result": "You went down with him. You checked the shutters together. They were fine.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Let him be",
+          "result": "You let him be. Your mother said, \"Give him a night,\" and she was half right.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "On Monday, he introduces you to a supplier: \"My successor.\" The supplier shakes your hand for a long time.",
+        "left": {
+          "label": "Tell him that evening",
+          "result": "You told him that evening. \"Why didn't you say so on Friday?\" he asked. It was fair.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Smile and shake hands",
+          "result": "You smiled. Now it was you, your father and a man who sells switches.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Bengaluru needs an answer by Friday. Your father says, \"The shop doesn't run by itself.\" He looks at his hands.",
+        "left": {
+          "label": "Say yes to Bengaluru",
+          "result": "You said yes to Bengaluru. You told him yourself, standing up, with your heart in your ears.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask what the shop needs",
+          "result": "You asked him what the shop needs. In 31 years, nobody had asked him that.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "You move in June. On the phone, he says that everything's fine. Your mother says that he does the accounts at midnight.",
+        "left": {
+          "label": "Do the accounts from there",
+          "result": "You did the accounts online on Sundays. He sent photos of bills, mostly upside down.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Help him find someone",
+          "result": "You paid for a part-time accountant. He didn't like her for exactly three weeks.",
+          "next": "ending-2"
+        },
+        "pause": "Does he need you, or does he need the accounts done?"
+      },
+      "4b": {
+        "skill": "check",
+        "text": "He thinks about it for a day. \"Someone for the accounts,\" he says. \"And somebody to sit with me at closing time.\"",
+        "left": {
+          "label": "Take the job, visit monthly",
+          "result": "You took the job and booked twelve train tickets at once. He put them up in the shop.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Stay one more year",
+          "result": "You stayed for a year, and you both wrote down the date. The job in Bengaluru didn't wait.",
+          "next": "ending-4"
+        },
+        "pause": "Which part can only you do?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Upside down",
+        "text": "Your Sundays get shorter, and your calls get longer. After the accounts, he tells you who came in. In the second year, he learns to turn the photos round. You miss the old ones."
+      },
+      "ending-2": {
+        "title": "Miss Fernandes",
+        "text": "In week four, she finds ₹11,000 that a customer had forgotten to pay. Now she's \"our Miss Fernandes\". When you come home, he shows you the books. They have colours."
+      },
+      "ending-3": {
+        "title": "Twelve tickets",
+        "text": "You make it to ten of the twelve. At closing time, you both sit on the step with a chai. \"It says '& Family',\" he says. \"It doesn't say where.\""
+      },
+      "ending-4": {
+        "title": "One year",
+        "text": "You learn what every switch is for. You also learn what your father was like at your age. When the date comes, it's hard for you both, and he's the one who finds you a new job advert."
+      }
+    },
+    "takeaway": "Find out what they really need from you. It's often not everything."
+  },
+  {
+    "id": "18-40-relations-flatmates-dishes",
+    "ageSet": "18-40",
+    "subject": "relations",
+    "title": "The dishes",
+    "opening": "You, Noor and Imran share a kitchen. There's a pan in the sink. It was there yesterday. It may have a name by now.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "It's Imran's pan. You've washed his things three times this week. You're holding the sponge again.",
+        "left": {
+          "label": "Wash it, loudly",
+          "result": "You washed it loudly. Imran had his headphones on, so only the pan got the message.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Leave it there",
+          "result": "You left it. By Thursday, something in it had started a life of its own.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Noor comes in. \"Are you angry?\" she asks. \"No,\" you say, and you put a lid down very hard.",
+        "left": {
+          "label": "\"Okay, yes. A bit\"",
+          "result": "You said that you were. It took the air out of it, and Noor sat down.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"I'm just tired\"",
+          "result": "You said that you were tired. That was true as well, but it was only half of it.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "You could write a note for the fridge. In your head, you already have a very good one.",
+        "left": {
+          "label": "Write the funny note",
+          "result": "You wrote, \"This pan wants to go home.\" Imran laughed. The pan stayed.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Write the angry note",
+          "result": "You wrote the angry note. Noor thought it was for her.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "On Friday, Imran cooks biryani for everyone. It's wonderful. There are now eleven dirty things in the kitchen.",
+        "left": {
+          "label": "\"You never clean up!\"",
+          "result": "You said \"never\". He could remember two times when he had, and then it was about those.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "\"Can we talk about it?\"",
+          "result": "You said it after the second plate. A full stomach is a good listener.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "Imran puts his spoon down. \"I cook four times a week,\" he says. \"Has anybody noticed that?\" You hadn't.",
+        "left": {
+          "label": "\"That's true. I hadn't\"",
+          "result": "You said that he was right about that. He picked up his spoon and then a sponge.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "\"That's something else\"",
+          "result": "You said that it was something else. For Imran, it was exactly the same thing.",
+          "next": "ending-2"
+        },
+        "pause": "Could you both be doing a lot that the other one doesn't see?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Noor wants a plan with names and days. Imran hates plans. They both look at you.",
+        "left": {
+          "label": "Swap: cook or wash",
+          "result": "You said that the person who cooks doesn't wash. It fitted on a very small piece of paper.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Try Noor's plan for a month",
+          "result": "You tried Noor's plan. It had colours, and a column that nobody understood.",
+          "next": "ending-4"
+        },
+        "pause": "What would still work on a bad day?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Things nobody saw",
+        "text": "You each say what you do that nobody sees. Noor deals with the landlord. Imran takes out the bins at six. You buy all the soap. It's the best ten minutes of the month."
+      },
+      "ending-2": {
+        "title": "Two plates",
+        "text": "For a week, everyone washes exactly what they've used. It's very clean and very quiet, and there's no biryani. On Sunday, you knock on his door and say, \"I miss your cooking.\""
+      },
+      "ending-3": {
+        "title": "The small paper",
+        "text": "It works, mostly. Some nights, two people want to cook and nobody wants to wash. Then you order in. The paper is still on the fridge, and it has oil on it."
+      },
+      "ending-4": {
+        "title": "The fourth column",
+        "text": "By week three, only Noor looks at the plan. But everyone has got used to their days. Nobody ever found out what the fourth column was for. Imran thinks that it's a poem."
+      }
+    },
+    "takeaway": "Say it while it's still about one pan."
+  },
+  {
+    "id": "18-40-relations-old-friend",
+    "ageSet": "18-40",
+    "subject": "relations",
+    "title": "Neha is moving",
+    "opening": "Neha is your oldest friend. She has just told you that she's moving to Canada in six weeks. She said it while ordering dosa.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"It all happened so fast!\" she says. You feel three things at once, and only one of them is happy.",
+        "left": {
+          "label": "\"That's amazing!\"",
+          "result": "You said that it was amazing, very loudly. The other two feelings went home with you.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"Wow. I'll miss you\"",
+          "result": "You said it. Her chin did something, and then the dosas came.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "At night, you think: she must have known for months. Why did she tell you only now?",
+        "left": {
+          "label": "Ask her tomorrow",
+          "result": "You asked her. She said, \"I was scared to tell you. You were the hardest one.\"",
+          "next": "3"
+        },
+        "right": {
+          "label": "She doesn't care",
+          "result": "You decided that she didn't care. It was easier to be angry than sad.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "\"Come with me to buy a winter jacket,\" she says. It's 34 degrees outside.",
+        "left": {
+          "label": "Go jacket shopping",
+          "result": "You went. You both tried on jackets for minus 30, and you nearly fainted.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"I'm busy this week\"",
+          "result": "You said that you were busy. It hurt less for a day and then more.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Three weeks left. She has a list with 60 things on it. You're not on it, and you've noticed.",
+        "left": {
+          "label": "Say nothing",
+          "result": "You said nothing. You waited for her to notice you, and she was looking for her birth certificate.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask for one whole day",
+          "result": "You asked for one whole day, with no list. She crossed out four things on the spot.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "It's the last week. At her goodbye party, there are 40 people. She has two minutes for each of them.",
+        "left": {
+          "label": "Pull her outside",
+          "result": "You pulled her out onto the stairs. You got eleven minutes and one mosquito bite each.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Hug her and go",
+          "result": "You hugged her and left early. You wrote her a long message on the bus and didn't send it.",
+          "next": "ending-2"
+        },
+        "pause": "What would you be sorry you hadn't said?"
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "It's your day. She asks what you'd like to do. You could do something big, or something you always do.",
+        "left": {
+          "label": "What you always do",
+          "result": "You had dosa and walked to the old school. The guard still knew you both.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Something brand new",
+          "result": "You took a bus to a place you had both always talked about. It rained all day.",
+          "next": "ending-4"
+        },
+        "pause": "What will you want to tell people about this day?"
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Eleven minutes",
+        "text": "On the stairs, you both say it. Then someone shouts her name. In November, she calls you from a bus stop in the snow. \"Eleven minutes, okay?\" she says. It becomes a thing."
+      },
+      "ending-2": {
+        "title": "Not sent",
+        "text": "The message sits in your phone until October. Then you send it, exactly as it was. She reads it in a supermarket, between the soups, and calls you right there."
+      },
+      "ending-3": {
+        "title": "The guard",
+        "text": "\"You two again?\" says the guard. He lets you in, and you find your names on a desk. She takes a photo of it. It's the first thing she puts up on her wall in Toronto."
+      },
+      "ending-4": {
+        "title": "Rain",
+        "text": "You sit in a tea stall for five hours, because of the rain. You talk about everything. You never see the place you came for. Now you have to do it again, and you both know it."
+      }
+    },
+    "takeaway": "Say you'll miss them while they're still at the table."
+  }
+]

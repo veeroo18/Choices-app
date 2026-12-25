@@ -1,4 +1,4 @@
-import type { Side } from './types';
+import type { Side } from './story';
 
 const COMMIT_FRACTION = 0.3;
 const FLICK_PX_PER_MS = 0.8;
