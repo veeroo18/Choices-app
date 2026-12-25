@@ -82,7 +82,7 @@ final class Input
                 $changes = ($raw['changes'] ?? null) === [] ? [] : self::changes($raw['changes'] ?? null, $story);
                 return [
                     'type' => $type, 'language' => self::language($raw), 'storyId' => $id,
-                    'version' => self::number($raw, 'version'), 'changes' => $changes,
+                    'version' => self::number($raw, 'version'), 'of' => self::number($raw, 'of'), 'changes' => $changes,
                 ];
             case 'reviewTranslation':
                 $approve = ($raw['verdict'] ?? null) === 'approve';

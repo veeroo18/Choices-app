@@ -14,6 +14,7 @@ import {
   translationOf,
   translationStatus,
   translationVerdicts,
+  versionOf,
   type Person,
   type State,
   type TranslationStatus,
@@ -152,7 +153,7 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   const wrong = changes.some((f) => !f.typed || f.typed.length > f.max);
   const save = async (list: typeof changes) => {
     const texts = list.map(({ path, typed }) => ({ path, value: typed }));
-    if (!(await dispatch({ type: 'translate', language, storyId: id, version: now.version, changes: texts }))) return;
+    if (!(await dispatch({ type: 'translate', language, storyId: id, version: now.version, of: versionOf(state, id), changes: texts }))) return;
     setValues({});
     setEditing(false);
     scrollTo(0, 0);

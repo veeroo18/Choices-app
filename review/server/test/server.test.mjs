@@ -59,21 +59,23 @@ test('shows nothing to someone who is not logged in', async () => {
 
 test('lets the admin in once with the first link, and only with a second step', async () => {
   assert.equal((await nobody.call('/api/look', { token: 'wrong' })).status, 404);
+  // One step for the whole test, so that it doesn't fail when the clock moves to the next code.
+  const step = Math.floor(Date.now() / 30_000);
   const look = await admin.call('/api/look', { token: firstToken });
   assert.equal(look.body.role, 'admin');
   key = look.body.key;
   const join = (password, c) => admin.call('/api/join', { token: firstToken, login: 'Boss', password, code: c });
-  assert.equal((await join('short', code(key))).status, 422);
+  assert.equal((await join('short', code(key, step))).status, 422);
   assert.equal((await join(PASSWORD, '000000')).status, 403);
   assert.deepEqual((await admin.get('/api/me')).body, { me: null });
-  assert.deepEqual((await join(PASSWORD, code(key))).body, { me: 'admin' });
+  assert.deepEqual((await join(PASSWORD, code(key, step))).body, { me: 'admin' });
   assert.match(admin.flags, /^__Host-review=[0-9a-f]{64};.*path=\/; secure; HttpOnly; SameSite=Strict/i);
-  assert.equal((await join(PASSWORD, code(key))).status, 404);
+  assert.equal((await join(PASSWORD, code(key, step))).status, 404);
   const again = new Browser();
   const logIn = (c) => again.call('/api/login', { login: 'boss', password: PASSWORD, code: c });
   assert.equal((await logIn('')).status, 401);
-  assert.equal((await logIn(code(key))).status, 403, 'a code works once');
-  assert.equal((await logIn(code(key, Math.floor(Date.now() / 30_000) + 1))).status, 200);
+  assert.equal((await logIn(code(key, step))).status, 403, 'a code works once');
+  assert.equal((await logIn(code(key, step + 1))).status, 200);
 });
 
 test('invites reviewers with links that work once', async () => {
@@ -234,10 +236,11 @@ test('checks a translation by itself, and leaves the stories to the experts', as
   assert.deepEqual(seeded.map((e) => [e.by, e.action.language, Object.keys(e.action.translations).length]), [['site', 'mr', 12], ['site', 'hi', 12]]);
   const mr = { language: 'mr', storyId: kid };
   const yes = (version, more = mr) => ({ type: 'reviewTranslation', ...more, version, verdict: 'approve' });
-  const fix = { type: 'translate', ...mr, version: 1, changes: [{ path: ['title'], value: 'नवीन नाव' }] };
+  const fix = { type: 'translate', ...mr, version: 1, of: 1, changes: [{ path: ['title'], value: 'नवीन नाव' }] };
   assert.equal((await Lang.act(approve(kid))).status, 409);
   assert.equal((await Psych.act(fix)).status, 409);
   assert.equal((await admin.act(yes(1))).status, 409);
+  assert.equal((await Lang.act({ ...fix, of: 2 })).status, 409, 'read beside another English text');
   assert.equal((await Lang.act(fix)).status, 200);
   assert.equal((await Lang.act(yes(1))).status, 409, 'the text has changed');
   assert.equal((await Lang.act(yes(2))).status, 200);

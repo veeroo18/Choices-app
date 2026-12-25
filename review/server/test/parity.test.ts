@@ -55,6 +55,7 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
   const id = one(people).id;
   const language = one(TRANSLATED);
   const translated = (translationOf(state, language, storyId)?.version ?? 1) - (pick(8) === 0 ? 1 : 0);
+  const of = versionOf(state, storyId) - (pick(8) === 0 ? 1 : 0);
   const change = { path: ['cards', '1', 'left', 'label'], value: `लेबल ${i}` };
   const review = { type: 'reviewTranslation', language, storyId, version: translated } as const;
   const actions: (() => Action)[] = [
@@ -66,8 +67,8 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
     () => ({ type: 'solve', id: `c${pick(6)}`, done: pick(2) === 0 }),
     () => ({ type: 'edit', storyId, version, changes: [{ path: ['cards', '1', 'left', 'label'], value: `Label ${i} ₹` }] }),
     () => ({ type: 'addTranslations', language, translations: { [storyId]: { ...texts(storyId), of: pick(4) || 1 } } }),
-    () => ({ type: 'translate', language, storyId, version: translated, changes: pick(2) ? [change] : [] }),
-    () => ({ type: 'translate', language, storyId, version: translated, changes: [] }),
+    () => ({ type: 'translate', language, storyId, version: translated, of, changes: pick(2) ? [change] : [] }),
+    () => ({ type: 'translate', language, storyId, version: translated, of, changes: [] }),
     ...Array.from({ length: 4 }, () => (): Action => ({ ...review, verdict: 'approve' })),
     () => ({ ...review, verdict: 'changes', comment: `Not natural ${i}` }),
     () => ({ type: 'record', storyIds: pick(2) ? [storyId] : state.stories.filter((s) => statusOf(state, s) === 'record').map((s) => s.id) }),

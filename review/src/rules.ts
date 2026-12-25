@@ -342,7 +342,15 @@ export type Action =
   | { type: 'solve'; id: string; done: boolean }
   | { type: 'edit'; storyId: string; version: number; changes: { path: string[]; value: string }[] }
   | { type: 'addTranslations'; language: Translated; translations: Record<string, Texts> }
-  | { type: 'translate'; language: Translated; storyId: string; version: number; changes: { path: string[]; value: string }[] }
+  | {
+      type: 'translate';
+      language: Translated;
+      storyId: string;
+      version: number;
+      /** The English version that was on the page beside it. */
+      of: number;
+      changes: { path: string[]; value: string }[];
+    }
   | {
       type: 'reviewTranslation';
       language: Translated;
@@ -490,10 +498,9 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       );
     }
     case 'translate': {
-      const { language, storyId, version, changes } = action;
+      const { language, storyId, version, of, changes } = action;
       const now = translationOf(state, language, storyId);
-      const of = versionOf(state, storyId);
-      if (isExpert(me) || version !== now?.version) return refuse;
+      if (isExpert(me) || version !== now?.version || of !== versionOf(state, storyId)) return refuse;
       // Saving without a change says that the translation also fits the new English text.
       if (!changes.length && now.of === of) return refuse;
       const all = state.translations[language]!;

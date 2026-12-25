@@ -290,7 +290,7 @@ final class Rules
 
             case 'translate':
                 $now = self::translationOf($state, $language, $id);
-                if (($expert && !$checker) || !$now || $action['version'] !== $now['version']) {
+                if (($expert && !$checker) || !$now || $action['version'] !== $now['version'] || $action['of'] !== $version) {
                     return null;
                 }
                 // Saving without a change says that the translation also fits the new English text.
