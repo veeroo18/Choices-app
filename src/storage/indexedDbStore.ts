@@ -20,7 +20,11 @@ export function indexedDbStore(name = 'smart-choices'): ProgressStore {
   return {
     load: async () => (await db).get('progress', KEY),
     save: async (progress) => {
-      await (await db).put('progress', progress, KEY);
+      const tx = (await db).transaction('progress', 'readwrite');
+      tx.store.put(progress, KEY);
+      // Commit now. Waiting for the automatic commit loses the last answer if the app is closed first.
+      tx.commit();
+      await tx.done;
     },
   };
 }

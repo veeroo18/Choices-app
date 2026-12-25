@@ -51,3 +51,33 @@ test('progress is kept and the app opens without a connection', async ({ page, c
   await page.reload();
   await expect(page.getByText('Card 2 of 2')).toBeVisible();
 });
+
+test('the last tap is kept when the phone kills the app straight away', async ({ page, context, browser }) => {
+  await page.getByRole('button', { name: '17 to 40' }).click();
+  await page.getByRole('button', { name: 'Keep my phone' }).click();
+  const next = page.getByRole('button', { name: 'Next card' });
+  await next.waitFor();
+
+  // Tap, let the save start, then keep the page too busy to do anything more.
+  const tapped = page.waitForEvent('console');
+  next
+    .evaluate(async (button: HTMLElement) => {
+      button.click();
+      for (let i = 0; i < 50; i++) await null;
+      console.log('tapped');
+      const end = Date.now() + 5000;
+      while (Date.now() < end);
+    })
+    .catch(() => {});
+  await tapped;
+
+  const crashed = page.waitForEvent('crash');
+  const cdp = await browser.newBrowserCDPSession();
+  const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
+  for (const { type, id } of processInfo) if (type === 'renderer') process.kill(id, 'SIGKILL');
+  await crashed;
+
+  const reopened = await context.newPage();
+  await reopened.goto('/');
+  await expect(reopened.getByText('Card 2 of 2')).toBeVisible();
+});
