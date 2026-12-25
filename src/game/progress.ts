@@ -42,6 +42,8 @@ export interface Player {
   /** Weeks opened early with the button in the test version. */
   extraWeeks: number;
   readAloud: boolean;
+  /** The reading voice, by its voiceURI. Empty means the best one on the device. */
+  voice: string;
   calm: boolean;
   sound: boolean;
   vibration: boolean;
@@ -78,6 +80,7 @@ export type Action =
   | { type: 'replay'; from: 'start' | 'newEnding' }
   | { type: 'closeStory' }
   | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration'; on: boolean }
+  | { type: 'setVoice'; voice: string }
   | { type: 'openNextWeek' }
   | { type: 'restore'; progress: Progress }
   | { type: 'deleteAll' };
@@ -90,6 +93,7 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   backOn: null,
   extraWeeks: 0,
   readAloud: age === '8-12',
+  voice: '',
   calm: age === '41-75',
   sound: true,
   vibration: true,
@@ -161,6 +165,8 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return { ...player, session: null };
     case 'set':
       return { ...player, [action.setting]: action.on };
+    case 'setVoice':
+      return { ...player, voice: action.voice };
     case 'openNextWeek':
       return { ...player, extraWeeks: player.extraWeeks + 1 };
   }
@@ -354,7 +360,7 @@ const isPlayer = (saved: Record<string, unknown>, age: AgeSet): boolean => {
   if (picks.length > picksNeeded(age) || !picks.every((p) => pickableSubjects(age).includes(p))) return false;
   return Object.entries(newPlayer(age, startedOn)).every(
     ([key, value]) =>
-      !(typeof value === 'boolean' || typeof value === 'number') || !(key in saved) || typeof saved[key] === typeof value,
+      !['boolean', 'number', 'string'].includes(typeof value) || !(key in saved) || typeof saved[key] === typeof value,
   );
 };
 

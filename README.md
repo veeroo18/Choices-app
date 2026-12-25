@@ -26,10 +26,13 @@ npm run build      # files to publish, in dist/
 | Interface text | `src/content/strings.ts` |
 | Pictures, sounds and colours for each age group | `src/kit/`, see its README |
 | Text size and fonts for each age group | `src/ui/themes.css` |
+| Reading voice and pace for each age group | `src/ui/voices.ts`, `src/ui/speech.ts` |
 | Rules of the game | `src/game/` |
 | Saving on the device | `src/storage/` |
 
 Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
+
+Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
 
 ## Publish it
 

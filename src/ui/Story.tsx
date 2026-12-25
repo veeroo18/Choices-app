@@ -9,7 +9,7 @@ import { Icon } from './icons';
 import { Lens, WeekMarks } from './Lens';
 import { Picture } from './Picture';
 import { Road } from './Road';
-import { canSpeak, hush, say, useReadAloud, useSpeaking } from './speech';
+import { canSpeak, hush, say, useReadAloud, useSpeaking, type Listener } from './speech';
 import { go } from './useRoute';
 import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
@@ -56,7 +56,7 @@ export function Story(props: Props) {
 }
 
 /** The way out, the swipes made so far, and reading aloud. */
-function Bar({ problem, session, text }: { problem: Problem; session: Session; text: string }) {
+function Bar({ age, player, problem, session, text }: Pick<StageProps, 'age' | 'player' | 'problem' | 'session'> & { text: string }) {
   const total = totalSwipes(problem, session.swipes);
   const label = strings.swipeOf(Math.min(session.swipes.length + 1, total), total);
   return (
@@ -69,13 +69,13 @@ function Bar({ problem, session, text }: { problem: Problem; session: Session; t
           <span key={i} data-side={session.swipes[i]} />
         ))}
       </div>
-      <Speaker text={text} />
+      <Speaker text={text} age={age} voice={player.voice} />
     </header>
   );
 }
 
 /** Reads the page aloud. A second tap stops it. */
-function Speaker({ text }: { text: string }) {
+function Speaker({ text, age, voice }: Listener & { text: string }) {
   const speaking = useSpeaking();
   if (!canSpeak) return null;
   return (
@@ -83,7 +83,7 @@ function Speaker({ text }: { text: string }) {
       className="icon-button speaker"
       aria-label={speaking ? strings.stopReading : strings.readAloud}
       data-on={speaking}
-      onClick={() => (speaking ? hush() : say(text))}
+      onClick={() => (speaking ? hush() : say(text, { age, voice }))}
     >
       <Icon name="speak" />
     </button>
@@ -92,10 +92,10 @@ function Speaker({ text }: { text: string }) {
 
 function Opening({ age, player, problem, session, dispatch }: StageProps) {
   const text = `${problem.title}. ${problem.opening}`;
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
   return (
     <div className="play">
-      <Bar problem={problem} session={session} text={text} />
+      <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <Picture age={age} storyId={problem.id} subject={problem.subject} at="cover" />
       <div className="play-text" data-in>
         <p className="small topic">{byAge[age].subjects[problem.subject]}</p>
@@ -144,11 +144,11 @@ function Decision({
 
   const hint = again ? strings.againHint : isFirstThought ? strings.firstThoughtHint : byAge[age].swipeHint;
   const text = `${card.pause ? `${hint} ` : ''}${card.text} ${card.left.label}, or ${card.right.label}?`;
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
 
   return (
     <div className="play">
-      <Bar problem={problem} session={session} text={text} />
+      <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <div className="deck">
         {!card.pause && <div className="card behind" aria-hidden="true" />}
         <article className="card" ref={ref} data-testid="card" {...handlers}>
@@ -181,11 +181,11 @@ function Pause({ age, player, problem, session, position, dispatch }: StageProps
   }, []);
   const card = position.card?.card;
   const text = `${byAge[age].pauseTitle}. ${card?.pause ?? ''}`;
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
   if (!card || !position.first) return null;
   return (
     <div className="play">
-      <Bar problem={problem} session={session} text={text} />
+      <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <div className="panel pause">
         <FocusedHeading>{byAge[age].pauseTitle}</FocusedHeading>
         <div className="pause-lens">
@@ -209,11 +209,11 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
   const id = position.ending;
   const ending = id ? problem.endings[id] : undefined;
   const text = ending ? `${ending.title}. ${ending.text} ${problem.takeaway}` : '';
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
   if (!id || !ending) return null;
   return (
     <div className="play">
-      <Bar problem={problem} session={session} text={text} />
+      <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <div className="ending" data-side={session.swipes.at(-1)} data-in>
         <Picture age={age} storyId={problem.id} subject={problem.subject} at={id} />
         <div className="ending-title">
@@ -259,10 +259,10 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
     strings.pathTitle,
     ...position.steps.flatMap(({ choice }) => [choice.label, choice.result, choice.safer ? strings.safer : '']),
   ]);
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
   return (
     <div className="play">
-      <Bar problem={problem} session={session} text={text} />
+      <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <FocusedHeading className="center">{strings.pathTitle}</FocusedHeading>
       <ol className="panel path">
         {position.steps.map(({ cardId, side, choice, first }, i) => (
@@ -315,7 +315,7 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
     ...(problem.help ? [strings.helpTitle, ...problem.help.map((l) => `${HELPLINES[l].phone}: ${HELPLINES[l].text}`)] : []),
     strings.doneOf(done, stories.length),
   ]);
-  useReadAloud(text, player.readAloud);
+  useReadAloud(text, age, player);
   // The story is over, so the back button of the phone must not open it again.
   const finish = () => {
     dispatch({ type: 'closeStory' });
@@ -324,7 +324,7 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
   return (
     <div className="play">
       <header className="bar end">
-        <Speaker text={text} />
+        <Speaker text={text} age={age} voice={player.voice} />
       </header>
       <div className="level">
         <div className="level-lens" data-in>

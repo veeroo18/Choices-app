@@ -79,6 +79,98 @@ test('a story plays by swiping, and shows what happened only at the end', async 
   await expect(page.getByText('What is your first thought?')).toBeVisible();
 });
 
+test('a reading voice is chosen by ear in the settings, and then used in the stories', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: object[] = [];
+    Object.assign(window, { spoken });
+    // The list that Chrome gives on an Android phone. Real voice objects can't be made in a test.
+    const voices = [['English United States', 'en_US'], ['English India', 'en_IN'], ['English United Kingdom', 'en_GB']];
+    speechSynthesis.getVoices = () =>
+      voices.map(([name, lang]) => ({ name, lang, voiceURI: name, localService: true, default: false }));
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {} });
+    speechSynthesis.speak = ({ text, lang, rate }) => void spoken.push({ text, lang, rate: Math.round(rate * 100) });
+  });
+  const last = () => page.evaluate(() => (window as unknown as { spoken: object[] }).spoken.at(-1));
+  await page.reload();
+  await setUp(page, '41 to 75');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const voice = page.getByRole('combobox', { name: 'Reading voice' });
+  await expect(voice.getByRole('option')).toHaveText([
+    'Best on this device', 'English India', 'English United Kingdom', 'English United States',
+  ]);
+  await button(page, 'Listen').click();
+  expect(await last()).toMatchObject({ lang: 'en-IN', rate: 85 });
+  await button(page, 'Stop').click();
+  await voice.selectOption('English United Kingdom');
+  expect(await last()).toMatchObject({ lang: 'en-GB' });
+  await page.getByText('Get a more natural voice on this phone').click();
+  await expect(page.getByText('Install voice data')).toBeVisible();
+
+  await page.reload();
+  await expect(voice).toHaveValue('English United Kingdom');
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.locator('.story-start').click();
+  await button(page, 'Read aloud').click();
+  expect(await last()).toMatchObject({ lang: 'en-GB', text: expect.stringContaining('The ringing phone') });
+});
+
+test('a voice on the device takes over when an online voice does not answer', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, { spoken });
+    const voice = (name: string, localService: boolean) =>
+      ({ name, lang: 'en-IN', voiceURI: name, localService, default: false });
+    speechSynthesis.getVoices = () => [voice('Neerja', false), voice('Heera', true)];
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', {
+      set(value) { this.chosen = value.name; },
+      get() { return this.chosen; },
+    });
+    speechSynthesis.speak = (words) => void spoken.push(String(words.voice));
+  });
+  const spoken = () => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
+  await page.reload();
+  await setUp(page, '18 to 40');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('combobox', { name: 'Reading voice' }).selectOption('Neerja');
+  expect(await spoken()).toEqual(['Neerja']);
+  await expect.poll(spoken, { timeout: 8000 }).toEqual(['Neerja', 'Heera']);
+  await expect(button(page, 'Stop')).toBeVisible();
+});
+
+test('the first read waits for the list of voices, and children never get an online one', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    const voices: object[] = [];
+    Object.assign(window, { spoken, list: (name: string, lang: string, localService: boolean) => {
+      voices.push({ name, lang, voiceURI: name, localService });
+      speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    } });
+    speechSynthesis.getVoices = () => [...voices] as SpeechSynthesisVoice[];
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {} });
+    speechSynthesis.speak = (words) => void spoken.push(words.lang);
+  });
+  const list = (name: string, local: boolean) =>
+    page.evaluate(([n, l]) => (window as any).list(n, 'en-GB', l), [name, local] as const);
+  const spoken = () => page.evaluate(() => (window as any).spoken);
+  await page.reload();
+  await setUp(page, '8 to 12');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await button(page, 'Listen').waitFor();
+  await page.evaluate(() => {
+    // Within the same moment, so that the wait can't run out first.
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Listen')!.click();
+    (window as any).before = [...(window as any).spoken];
+    (window as any).list('Online', 'en-GB', false);
+  });
+  expect(await page.evaluate(() => (window as any).before)).toEqual([]);
+  await expect(page.getByText('This device has no English reading voice')).toBeVisible();
+  await expect(button(page, 'Listen')).toBeDisabled();
+  expect(await spoken()).toEqual([]);
+  await list('Own voice', true);
+  await button(page, 'Listen').click();
+  expect(await spoken()).toEqual(['en-GB']);
+});
+
 for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
   test(`${age}: stories that were not played are added to the next week`, async ({ page }) => {
     await setUp(page, age);
