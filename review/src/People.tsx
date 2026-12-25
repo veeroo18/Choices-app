@@ -3,19 +3,24 @@ import type { Role, State } from './rules';
 import { Server, type Dispatch } from './server';
 import { textOf } from './rules';
 import { typeset } from '../../src/content/typography';
+import { Recognition } from './recognition';
 import { ROLE, when } from './words';
 
 const CAN: Record<Role, string> = {
   admin: 'Edits stories, makes recordings, manages people and signs off the month. Can’t approve as an expert.',
-  'child-psychologist': 'Reviews every story. Stories for under 18s need at least one of them.',
-  psychologist: 'Reviews every story, and listens to recordings.',
-  counsellor: 'Reviews every story, and listens to recordings.',
+  'child-psychologist': 'Reviews every story for under 18s. Each of them needs at least one.',
+  psychologist: 'Reviews the stories about relations, and listens to recordings.',
+  counsellor: 'Reviews the stories about relations, and listens to recordings.',
+  'finance-consultant': 'Reviews the stories about finances. Each of them needs at least one.',
+  'cyber-expert': 'Reviews the stories about cyber security. Each of them needs at least one.',
+  'health-expert': 'Reviews health stories once the app has some. Comments on the others until then.',
   'language-checker': 'Corrects and approves the Marathi or Hindi. Does not approve the stories themselves.',
 };
 
 export function People({ state, dispatch }: { state: State; dispatch: Dispatch }) {
   const [name, setName] = useState('');
   const server = useContext(Server);
+  const recognition = useContext(Recognition);
   const [role, setRole] = useState<Role>('child-psychologist');
   return (
     <main className="page">
@@ -30,7 +35,7 @@ export function People({ state, dispatch }: { state: State; dispatch: Dispatch }
                 {ROLE[p.role]}. {p.closed ? 'Can’t log in any more. Earlier approvals still count.' : CAN[p.role]}
               </p>
             </div>
-            <span>{[...state.reviews, ...state.translationReviews].filter((r) => r.by === p.id).length} reviews</span>
+            <span>{recognition ? `${recognition.contribution(p).all} contributions` : [...state.reviews, ...state.translationReviews].filter((r) => r.by === p.id).length + ' reviews'}</span>
             {server && !p.closed && <LoginLink id={p.id} name={p.name} />}
             {p.role !== 'admin' &&
               (state.log.some((e) => e.by === p.id) ? (

@@ -5,10 +5,15 @@ import { Icon } from '../../src/ui/icons';
 import { clipName, clipsOf } from './clips';
 import { Notes } from './Notes';
 import { PathMap } from './PathMap';
+import { Recognition } from './recognition';
+import { Counted, Votes } from './Votes';
 import { Player } from './Player';
 import {
   approvals,
+  canReview,
+  SUBJECT_ROLES,
   fieldsOf,
+  inField,
   isExpert,
   partsOf,
   statusOf,
@@ -43,6 +48,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const [editing, setEditing] = useState(false);
   const [noting, setNoting] = useState(false);
   const comments = state.comments.filter((c) => c.storyId === id);
+  const author = state.people.find((p) => p.id === state.authors[id]);
   const open = comments.filter((c) => !c.done);
 
   return (
@@ -56,6 +62,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
           <h1>{typeset(story.title)}</h1>
           <p>
             {AGE[story.ageSet]}, {SUBJECT[story.subject].toLowerCase()}. Version {version}.
+            {author && ` Written by ${author.name}.`}
           </p>
         </div>
         <StatusChip status={statusOf(state, original)} />
@@ -147,7 +154,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         </section>
 
         <aside className="col-decide">
-          <Decide {...{ original, story, state, me, dispatch, next }} />
+          <Decide {...{ original, story, state, me, dispatch, next, seen }} />
         </aside>
       </div>
     </main>
@@ -369,16 +376,23 @@ interface DecideProps {
   me: Person;
   dispatch: Dispatch;
   next?: Problem;
+  seen: string[];
 }
 
-function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
+function Decide({ original, story, state, me, dispatch, next, seen }: DecideProps) {
   const { id } = original;
+  const recognition = useContext(Recognition);
   const version = versionOf(state, id);
   const status = statusOf(state, original);
   const latest = verdicts(state, id);
   const mine = latest.find((r) => r.by === me.id);
-  const { given, needed, childExpertMissing } = approvals(state, original);
+  const { given, needed, childExpertMissing, subjectExpertMissing } = approvals(state, original);
   const nameOf = (by: string) => state.people.find((p) => p.id === by)?.name;
+  /** The reviewers who approved this text and agreed to be named. */
+  const named = latest
+    .filter((r) => r.verdict === 'approve')
+    .flatMap((r) => state.people.filter((p) => p.id === r.by && recognition?.choices(p).credit))
+    .map((p) => `${p.name}, ${ROLE[p.role].toLowerCase()}`);
   return (
     <>
       <div className="panel">
@@ -386,6 +400,8 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
         <p>
           {given} of {needed} for version {version}.
           {childExpertMissing && ' One has to come from a child psychologist.'}
+          {subjectExpertMissing &&
+            ` One has to come from a ${SUBJECT_ROLES[story.subject].map((r) => ROLE[r].toLowerCase()).join(' or ')}.`}
         </p>
         <ul className="plain">
           {latest.map((r) => (
@@ -397,6 +413,7 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
             </li>
           ))}
         </ul>
+        {named.length > 0 && <p className="note">In the app: “Reviewed by {named.join(' and ')}”</p>}
       </div>
 
       {me.role === 'admin' ? (
@@ -406,9 +423,24 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
           <h2>Your part</h2>
           <p>You check the translations. The experts approve what the story says, but your comments on it are welcome.</p>
         </div>
+      ) : state.authors[id] === me.id ? (
+        <div className="panel strong">
+          <h2>Your story</h2>
+          <p>Other people review it. You can answer their comments, and the admin makes the changes.</p>
+        </div>
+      ) : !canReview(state, original, me) ? (
+        <div className="panel strong">
+          <h2>Outside your field</h2>
+          <p>
+            {ROLE[me.role]}s review the stories of their own field. You can comment on this one, and vote for it.
+          </p>
+        </div>
       ) : (
         <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
       )}
+
+      {recognition && <Counted {...{ original, me, seen }} reviewed={Boolean(mine)} />}
+      {recognition && <Votes {...{ original, me }} reviewed={Boolean(mine)} inOwnField={inField(me.role, original)} own={state.authors[id] === me.id} />}
 
       {(status === 'listen' || status === 'ready') && (
         <Recording key={state.recordings[id].at} {...{ story, state, dispatch, status }} />

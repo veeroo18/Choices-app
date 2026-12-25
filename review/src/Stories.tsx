@@ -5,6 +5,7 @@ import { Icon } from '../../src/ui/icons';
 import { Picture } from '../../src/ui/Picture';
 import { LanguageLinks } from './Languages';
 import { approvals, isExpert, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
+import { Recognition } from './recognition';
 import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, STATUS, SUBJECT } from './words';
@@ -24,6 +25,7 @@ interface Props {
 export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const server = useContext(Server);
+  const set = useContext(Recognition)?.set(me) ?? [];
   const month = Math.min(picked ?? Infinity, state.months.length - 1);
   const STORIES = state.stories.filter((s) => state.months[month].includes(s.id));
   const expert = isExpert(me);
@@ -55,7 +57,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
         </p>
         <div className="row">
           {expert && mine[0] && (
-            <a className="main" href={`#story-${mine[0].id}`}>
+            <a className="main" href={`#story-${(set.find((s) => !s.done)?.story ?? mine[0]).id}`}>
               Review the next story
               <Icon name="right" />
             </a>
@@ -67,6 +69,19 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
             </a>
           )}
         </div>
+        {expert && set.length > 0 && (
+          <section className="set">
+            <h2>{set.length === 3 ? 'Three stories for a tea break' : 'Your last stories for now'}</h2>
+            <ol>
+              {set.map(({ story, done }) => (
+                <li key={story.id} data-earned={done}>
+                  <span className="check">{done && <Icon name="tick" />}</span>
+                  <a href={`#story-${story.id}`}>{typeset(textOf(state, story).title)}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         <div className="filters">
           {state.months.length > 1 && (
             <>

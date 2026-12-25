@@ -1,19 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pages } from './Pages';
+import { Recognition, recognise, type Extra } from './recognition';
 import { reduce, statusOf, type State } from './rules';
-import { finishReviews, hearAll, sampleState } from './sample';
+import { exampleTexts, finishReviews, hearAll, sampleExtra, sampleSeen, sampleState } from './sample';
 import type { Dispatch } from './server';
+import { ROLE } from './words';
 
 /** The click-through version keeps everything in the browser. The real site keeps it on the server. */
-const KEY = 'story-review-demo-4';
+const KEY = 'story-review-demo-5';
 
 interface Saved {
   state: State;
   me: string;
   seen: Record<string, string[]>;
+  extra: Extra;
 }
 
-const fresh = (): Saved => ({ state: sampleState(), me: 'admin', seen: {} });
+const fresh = (): Saved => {
+  const state = sampleState();
+  return { state, me: 'admin', seen: sampleSeen(state), extra: sampleExtra() };
+};
 
 function load(): Saved {
   try {
@@ -25,10 +31,22 @@ function load(): Saved {
   return fresh();
 }
 
+// This version is about the reviewers, so it opens there.
+if (import.meta.env.MODE !== 'site' && !location.hash) location.replace('#reviewers');
+
 export function Demo() {
   const [saved, setSaved] = useState(load);
   const [visit, setVisit] = useState(0);
-  const { state } = saved;
+  const { state, extra, seen } = saved;
+  const recognition = useMemo(
+    () => ({
+      ...recognise(state, extra, seen),
+      extra,
+      change: (next: Partial<Extra>) => setSaved((s) => ({ ...s, extra: { ...s.extra, ...next } })),
+      example: exampleTexts,
+    }),
+    [state, extra, seen],
+  );
   const me = state.people.find((p) => p.id === saved.me) ?? state.people[0];
 
   useEffect(() => {
@@ -45,17 +63,17 @@ export function Demo() {
     return next !== state;
   };
   return (
-    <>
+    <Recognition value={recognition}>
       <div className="demo">
         <p>
-          <strong>Click-through version.</strong> The stories are real. The reviewers and their comments are examples.
+          <strong>Click-through version.</strong> The stories are real. The reviewers, their numbers and their comments are examples.
           Nothing here reaches the app.
         </p>
         <label htmlFor="me">View as</label>
         <select id="me" value={me.id} onChange={(e) => setSaved({ ...saved, me: e.target.value })}>
           {state.people.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.role === 'admin' ? `${p.name} (admin)` : p.name}
+              {p.role === 'admin' ? `${p.name} (admin)` : `${p.name}, ${ROLE[p.role].toLowerCase()}`}
             </option>
           ))}
         </select>
@@ -92,6 +110,6 @@ export function Demo() {
           </section>
         }
       />
-    </>
+    </Recognition>
   );
 }
