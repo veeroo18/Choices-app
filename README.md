@@ -23,6 +23,7 @@ npm run build      # files to publish, in dist/
 | What | Where |
 | --- | --- |
 | Cards | `src/content/scenarios.json` |
+| Weekly problems (sample stories, not shown in the app yet) | `src/content/problems/` |
 | Interface text | `src/content/strings.ts` |
 | Colours, text size and shapes for each age group | `src/ui/themes.css` |
 | Rules of the game | `src/game/` |

@@ -1,0 +1,356 @@
+[
+  {
+    "id": "17-40-cyber-security-message-from-neha",
+    "ageSet": "17-40",
+    "subject": "cyber-security",
+    "title": "A message from Neha",
+    "opening": "Neha is your oldest friend. It is Tuesday, you are at work, and a WhatsApp message from Neha pops up.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "\"Hey, are you there? Bit of an emergency. Can you help me quickly?\" Neha never writes like this.",
+        "left": {
+          "label": "Call Neha",
+          "result": "You called. Neha didn't pick up, and you had started to check.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "\"Sure, what's up?\"",
+          "result": "You answered as a good friend would. The person writing now knew that you were online.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "No answer. A new message comes: \"Can't talk, my phone is broken. Just write here.\"",
+        "left": {
+          "label": "Ask what only Neha knows",
+          "result": "You asked for the name of Neha's first dog. \"No time!\" was not the name of the dog.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Keep writing",
+          "result": "You kept writing. A broken phone that can still send messages is odd.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "\"My UPI isn't working and I have to pay the rent today. Can you send ₹8,000 to this number? I'll pay you back tonight.\"",
+        "left": {
+          "label": "Send ₹1,000 for now",
+          "result": "You sent ₹1,000. It went to a UPI ID that you had never seen before, and you didn't get it back.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Say you'll call first",
+          "result": "You said that you would call first. The messages got more urgent straight away.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "\"Just one thing. A six-digit code is coming to your phone by mistake. Can you send it to me?\" An SMS with a code arrives.",
+        "left": {
+          "label": "Send the code",
+          "result": "The code was for your own WhatsApp. Whoever has it can open your account on their phone.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Keep it, call Neha's office",
+          "result": "You kept the code and tried Neha's work number. Codes that come to you are only for you.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "Two minutes later, WhatsApp logs you out. A colleague asks, \"Why are you asking me for money?\"",
+        "pause": "What could someone be doing with your account while you try to log in?",
+        "left": {
+          "label": "Warn people, then recover it",
+          "result": "You told people first. Nobody sent any money after your warning.",
+          "next": "ending-1",
+          "safer": true
+        },
+        "right": {
+          "label": "Try to fix it alone first",
+          "result": "You spent an hour trying to log in. In that hour, your account wrote to 40 people.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Neha picks up at work. \"I'm fine! I've been locked out since this morning. I'm so embarrassed.\"",
+        "pause": "Who else might be reading a message from \"Neha\" right now?",
+        "left": {
+          "label": "Tell Neha it will be fine",
+          "result": "You calmed Neha down. The false messages went on until the evening.",
+          "next": "ending-4"
+        },
+        "right": {
+          "label": "Help Neha warn everyone",
+          "result": "You wrote to your friends together. Two of them had been about to pay.",
+          "next": "ending-3",
+          "safer": true
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Back by the weekend",
+        "text": "Your friends lost nothing, because you told them. You get your account back after a day of waiting, and you turn on two-step verification. Your colleague buys you a chai. \"It would have got me too,\" she says."
+      },
+      "ending-2": {
+        "title": "A long evening",
+        "text": "One friend paid ₹5,000. You call him, and together you call his bank and 1930. You get your account back the next day. The first thing you post is the warning that you wish you had read."
+      },
+      "ending-3": {
+        "title": "The group call",
+        "text": "By the evening, everyone knows, and Neha's account is back. Someone suggests a rule for the group: if it's about money, we call. All of you agree."
+      },
+      "ending-4": {
+        "title": "One more message",
+        "text": "Neha gets the account back at night. A cousin had sent ₹3,000 at five o'clock. They call 1930 together. Neha says, \"I should have told people.\" You think the same about yourself."
+      }
+    },
+    "takeaway": "When a message asks for money or a code, use another way to reach the person.",
+    "source": {
+      "title": "I4C, Ministry of Home Affairs: WhatsApp account hacking",
+      "url": "https://police.py.gov.in/I4C%20-%20Cyber%20crime%20Information%20%E2%80%93%20Cyber%20Criminals%20hacking%20Whatsapp%20accounts%20to%20defraud%20citizens%20-%202024.pdf"
+    },
+    "help": [
+      "cyber-fraud"
+    ]
+  },
+  {
+    "id": "17-40-finances-just-in-case",
+    "ageSet": "17-40",
+    "subject": "finances",
+    "title": "Just in case",
+    "opening": "You have finally saved ₹50,000. You call it \"just in case\". Now your friends have found a cheap house in Goa for ten days.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "Your share would be about ₹45,000. They need to know tonight.",
+        "left": {
+          "label": "\"I'm in!\"",
+          "result": "You said yes in four seconds. It felt great, and you hadn't looked at the numbers yet.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Ask for a day",
+          "result": "You asked for a day. They grumbled, and they gave it to you.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Now they are booking extras: a boat, a beach dinner, scooters. Each one is \"only ₹1,500 more\".",
+        "left": {
+          "label": "Join in for everything",
+          "result": "You said yes to every extra. Together they cost more than your train tickets.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Pick the one you want",
+          "result": "You picked the boat. Nobody minded that you skipped the scooters.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "You open your bank app to see what you can spend. You notice three subscriptions that you had forgotten.",
+        "left": {
+          "label": "Cancel two of them",
+          "result": "You cancelled two subscriptions. It took five minutes, and it pays off every month.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Look at them later",
+          "result": "You left them for later. They took their money on the first of the month, as always.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Your laptop starts making a noise. You need it for work. It might last a year, or a week.",
+        "left": {
+          "label": "Go for all ten days",
+          "result": "You went for all ten days. You heard the laptop in your dreams once or twice.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Go for three days",
+          "result": "You went for the last three days. It cost ₹15,000, and most of your cushion stayed where it was.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "You are back, with a tan. The laptop dies on Monday. Your savings are nearly gone, and a new one costs ₹35,000.",
+        "pause": "What would happen if one more thing broke next month?",
+        "left": {
+          "label": "Buy it from your next salary",
+          "result": "You spent a big part of your next salary on the laptop. It was a month of dal, rice and staying in.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Borrow one, save again",
+          "result": "You borrowed an old one from your friend Noor. It was slow, and it cost you nothing.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "weigh",
+        "text": "You are back, and you missed some good jokes. The laptop dies on Monday. You have about ₹35,000 left, which is the price of a new one. A used one costs ₹12,000.",
+        "pause": "What does the laptop have to be able to do?",
+        "left": {
+          "label": "Buy a new one",
+          "result": "You bought a new one. The cushion was gone, and the work got done quickly.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Buy a used one",
+          "result": "You bought a used one with a guarantee. Half of your cushion was still there.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Worth it, and back to zero",
+        "text": "You have a photo of the sea on your wall and a laptop that works. It takes until Diwali to build up the cushion again. You would do the trip again, and next time you would think about the laptop first."
+      },
+      "ending-2": {
+        "title": "The slow machine",
+        "text": "For three months, you make chai while the laptop starts. Then you have saved enough for your own. Noor gets her old one back, with a box of mithai on top."
+      },
+      "ending-3": {
+        "title": "Starting from zero, calmly",
+        "text": "You have a fast laptop and an empty cushion. You set up a small transfer for each payday. By Holi, \"just in case\" is growing again."
+      },
+      "ending-4": {
+        "title": "Three good days",
+        "text": "You have a working laptop, half a cushion and a sunburnt nose. In the group chat, someone asks who is in for next year. You already know your number."
+      }
+    },
+    "takeaway": "Look for the choice between all and nothing, and give \"just in case\" a number."
+  },
+  {
+    "id": "17-40-relations-the-joke",
+    "ageSet": "17-40",
+    "subject": "relations",
+    "title": "The joke",
+    "opening": "You and Neha have been friends since you were seven. Neha makes everyone laugh. Lately, some of the jokes are about you.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "At dinner, Neha jokes about how little you earn. Everyone laughs. \"You know I don't mean it,\" says Neha.",
+        "left": {
+          "label": "Laugh along",
+          "result": "You laughed. As far as Neha could tell, the joke was fine.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Say \"ouch\" with a smile",
+          "result": "You said \"ouch\". It was small, and one person at the table noticed.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "On the way home, you are still thinking about it. Aditi asks, \"Are you okay?\"",
+        "left": {
+          "label": "\"I'm fine\"",
+          "result": "You said you were fine. The thought went to bed with you.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"That joke hurt\"",
+          "result": "You said it out loud for the first time. It got clearer once you had heard yourself say it.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "Later, your friend Imran says quietly, \"That was a bit much. Do you want me to say something?\"",
+        "left": {
+          "label": "Yes, please",
+          "result": "You let Imran speak to Neha. Neha wondered why you hadn't said it yourself.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Thanks, I'll do it",
+          "result": "You kept it between you and Neha. It also meant that you now had to do it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Neha writes, \"Dinner on Friday? Same people!\" It would be easy to say nothing.",
+        "left": {
+          "label": "Say nothing and go",
+          "result": "You went and said nothing. You laughed a little later than the others.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Meet Neha alone first",
+          "result": "You asked Neha for a walk before Friday. That gave you both a chance without an audience.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "On Friday, the joke comes back, with a new ending. All eyes are on you.",
+        "pause": "What do you want Neha to do next time?",
+        "left": {
+          "label": "Joke back, harder",
+          "result": "You hit back. It was funny, and Neha's face changed for a second.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "\"Not that one, please\"",
+          "result": "You said four calm words. The table was quiet for a moment, and then someone passed the rotis.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "check",
+        "text": "On the walk, you tell Neha. Neha says, \"Come on, you joke about me too.\" You think about it.",
+        "pause": "Can two things be true at once?",
+        "left": {
+          "label": "\"When did I?\"",
+          "result": "You asked for an example. Neha had one, and it was fair.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "\"This is about me now\"",
+          "result": "You stayed with your point. Neha heard it, and felt that Neha's own point was still waiting.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "One all",
+        "text": "Everyone says how funny you two are. On the way out, neither of you is laughing. Neha writes at midnight: \"Are we okay?\" Now you have a good reason to talk."
+      },
+      "ending-2": {
+        "title": "Four words",
+        "text": "Neha stops, and looks at you properly. Later, by the coats, Neha says, \"I didn't know it hurt like that.\" You say, \"I know. That's why I told you.\""
+      },
+      "ending-3": {
+        "title": "Both ways",
+        "text": "You both say sorry, for different jokes. You walk for another hour. On Friday, Neha starts a joke, looks at you and turns it into one about the weather."
+      },
+      "ending-4": {
+        "title": "An odd week",
+        "text": "Neha is a bit stiff on Friday, and the jokes are gone. A week later, Neha calls about something else, and you ask, \"What did I joke about?\" The rest gets said then."
+      }
+    },
+    "takeaway": "People can't respect a line they can't see."
+  }
+]

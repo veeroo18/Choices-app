@@ -1,0 +1,356 @@
+[
+  {
+    "id": "8-12-cyber-security-secret-level",
+    "ageSet": "8-12",
+    "subject": "cyber-security",
+    "title": "The secret level",
+    "opening": "You and your cousin Anaya play a building game called Block Harbor. A player called CometCat says there is a secret level.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "CometCat has been fun all week. Now CometCat asks, \"What school do you go to?\"",
+        "left": {
+          "label": "Say it's private",
+          "result": "You kept your school private. CometCat could not find out where you spend your days.",
+          "next": "2a",
+          "safer": true
+        },
+        "right": {
+          "label": "Tell CometCat",
+          "result": "You named your school. That told a person you have never met where to find you.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "check",
+        "text": "CometCat says, \"Okay! Type your password on this page and the secret level opens.\" The page has the game's logo.",
+        "left": {
+          "label": "Type it in",
+          "result": "The page was a copy. For a day, someone else could play as you, until an adult helped you change the password.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Close the page",
+          "result": "You closed a page that wanted your password. Your account stayed yours.",
+          "next": "3",
+          "safer": true
+        }
+      },
+      "2b": {
+        "skill": "notice",
+        "text": "CometCat says, \"I know that school! Send me a photo of you in front of it.\"",
+        "left": {
+          "label": "Don't send one",
+          "result": "You did not send a photo. CometCat never learned what you look like.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Send a photo",
+          "result": "You sent a photo. You can't get it back, so an adult helped you report it.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "notice",
+        "text": "CometCat writes, \"Let's talk in another app. Don't tell your parents. It's our secret.\"",
+        "left": {
+          "label": "Go to the other app",
+          "result": "In the other app, nobody else could see what CometCat wrote to you.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Stop and tell an adult",
+          "result": "You told an adult about the secret. That was the strongest move in the whole game.",
+          "next": "4b",
+          "safer": true
+        }
+      },
+      "4a": {
+        "skill": "notice",
+        "text": "The new app is quiet. CometCat asks for your address \"to send you a prize\". Your tummy feels strange.",
+        "pause": "What is the strange feeling trying to tell you?",
+        "left": {
+          "label": "Tell an adult now",
+          "result": "You listened to the strange feeling. It is never too late to tell.",
+          "next": "ending-1",
+          "safer": true
+        },
+        "right": {
+          "label": "Ask what the prize is",
+          "result": "You kept chatting. CometCat asked for your address three more times.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Your mother helps you block CometCat. She is not cross. You still want to find the secret level.",
+        "pause": "What did you like about the game before CometCat came?",
+        "left": {
+          "label": "Look for it with Anaya",
+          "result": "You found a safe way to get what you wanted: a player you know in real life.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Take a break from the game",
+          "result": "You took a break. The game was still there when you came back.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A grown-up steps in",
+        "text": "You show the chat at home. Nobody is cross with you. Together you block CometCat and report the account. On Sunday, you and Anaya find the secret level behind a waterfall."
+      },
+      "ending-2": {
+        "title": "The prize that never came",
+        "text": "There is no prize. Anaya sees the messages and says, \"This is weird. Let's show your mummy.\" You do. CometCat is blocked, and you feel lighter."
+      },
+      "ending-3": {
+        "title": "Back to the harbor",
+        "text": "You and Anaya build a bridge behind the waterfall. There is the secret level! It was there all along, and you never needed CometCat to open it."
+      },
+      "ending-4": {
+        "title": "A quiet weekend",
+        "text": "You draw, ride your bike and forget about CometCat. On Sunday, Anaya calls: \"I found the level! Come and see.\" This time you play with someone you know."
+      }
+    },
+    "takeaway": "If someone says \"don't tell your parents\", it is time to tell them.",
+    "source": {
+      "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
+      "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"
+    },
+    "help": [
+      "child"
+    ]
+  },
+  {
+    "id": "8-12-finances-dragon-kite",
+    "ageSet": "8-12",
+    "subject": "finances",
+    "title": "The dragon kite",
+    "opening": "It is almost Makar Sankranti, and on Saturday everyone will fly kites. You want the big red dragon kite. It costs ₹400, and you have ₹200 in a jar. Tara is your big sister.",
+    "cards": {
+      "1": {
+        "skill": "weigh",
+        "text": "On the way home, you pass the sweet shop. They have fresh til laddoos, your favourite. A small box costs ₹60.",
+        "left": {
+          "label": "Buy the laddoos",
+          "result": "The laddoos were gone by dinner. Your jar went down to ₹140.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Walk past",
+          "result": "You walked past the laddoos. It was hard for one minute, and your jar stayed at ₹200.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "The laddoos were great. Now everyone in class has a light-up spinning top, and you want one too. It costs ₹50.",
+        "left": {
+          "label": "Buy the top",
+          "result": "You bought the top. You played with it for two days.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Wait a few days",
+          "result": "You waited. By Friday, you had stopped thinking about the top.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "An advert says, \"Best kite in India! Only today!\" It costs ₹700.",
+        "left": {
+          "label": "Ask Tara about it",
+          "result": "You and Tara saw the same \"only today\" advert the next day too.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Ask to buy it now",
+          "result": "You asked for it right away. Papa said, \"Let's look tomorrow.\" The offer was still there.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "It is Thursday. There is not enough in the jar for the kite.",
+        "left": {
+          "label": "Borrow from Tara",
+          "result": "You borrowed from Tara. You promised her your pocket money for four weeks.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Look for another way",
+          "result": "You looked for a third way. You found two: earn some money, or make a kite.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "It is Friday. You have the money from Tara in your hand. Dev asks if you want to share one kite and pay half each.",
+        "pause": "What will be nice on Saturday? What will be nice in three weeks?",
+        "left": {
+          "label": "Share with Dev",
+          "result": "You shared the kite. You gave half the money back to Tara the same day.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Buy your own",
+          "result": "You bought your own kite. For four weeks, your pocket money went to Tara.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "It is Friday. You can clean Dada's scooter for ₹50, or build a kite with Tara from bamboo sticks and paper.",
+        "pause": "Do you want to own the red kite, or do you want to fly a kite on Saturday?",
+        "left": {
+          "label": "Clean the scooter",
+          "result": "You cleaned the scooter until it shone. The ₹50 went into the jar for the next kite.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Build a kite",
+          "result": "You built a kite. You used two bamboo sticks, thin paper and a lot of glue.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "Two on one string",
+        "text": "You and Dev take turns with the dragon kite all day. When you hold the string, Dev runs. You owe Tara a little, and you have a friend to fly with."
+      },
+      "ending-2": {
+        "title": "The red dragon flies",
+        "text": "The dragon kite is yours, and it flies higher than the water tanks. In week three, Tara gets your pocket money again. You think about whether it was worth it. Maybe it was!"
+      },
+      "ending-3": {
+        "title": "Not this Saturday",
+        "text": "You go up to the terrace and hold the string of Dev's kite for a while. You keep saving, and a few weeks later, your jar is full. You buy the red dragon with your own money."
+      },
+      "ending-4": {
+        "title": "The paper bird",
+        "text": "Your kite is a bit wobbly. It falls down four times. The fifth time, it flies, and three kids ask you how you made it. The money in your jar is still there."
+      }
+    },
+    "takeaway": "Between \"buy it now\" and \"give up\" there is often a third way."
+  },
+  {
+    "id": "8-12-relations-new-kid",
+    "ageSet": "8-12",
+    "subject": "relations",
+    "title": "The new kid",
+    "opening": "Ishaan is new in your class. Kabir is funny and loud. Meher is your best friend, and she always sits next to you.",
+    "cards": {
+      "1": {
+        "skill": "notice",
+        "text": "Kabir gives Ishaan a silly nickname. Everyone laughs. Ishaan smiles, but he looks at the floor.",
+        "left": {
+          "label": "Laugh too",
+          "result": "You laughed. Ishaan thought you liked the nickname.",
+          "next": "2a"
+        },
+        "right": {
+          "label": "Use his real name",
+          "result": "You used Ishaan's real name. He knew one friendly person in class.",
+          "next": "2b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "At lunch, Ishaan sits alone by the door with his tiffin. Meher says, \"I think he's sad.\"",
+        "left": {
+          "label": "Go and sit with him",
+          "result": "You sat down with Ishaan. It felt strange at first, and then he told you about his comics.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Wave from your table",
+          "result": "You waved. Ishaan waved back, and he ate alone.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "widen",
+        "text": "At lunch, Ishaan looks for a place. There is one seat left at your table, and it is Meher's.",
+        "left": {
+          "label": "Save it for Meher",
+          "result": "You saved the seat for Meher. She was happy, and Ishaan found a place by the door.",
+          "next": "3"
+        },
+        "right": {
+          "label": "Squeeze in a chair",
+          "result": "You made room for one more. It was tight, and nobody had to be left out.",
+          "next": "3"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "Kabir says, \"Ishaan got thrown out of his old school.\" Two kids have already passed it on.",
+        "left": {
+          "label": "Pass it on",
+          "result": "You passed the story on. It got bigger each time someone told it.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask how he knows",
+          "result": "You asked Kabir how he knew. \"Someone told me,\" he said, and the story got smaller.",
+          "next": "4b"
+        }
+      },
+      "4a": {
+        "skill": "weigh",
+        "text": "Ishaan has heard the story. He says, \"We moved because Papa got a new job here.\" He looks at you.",
+        "pause": "What does Ishaan already know? What do you want him to think of you tomorrow?",
+        "left": {
+          "label": "Say sorry",
+          "result": "You said sorry. That took more courage than telling the story did.",
+          "next": "ending-1"
+        },
+        "right": {
+          "label": "Say it was Kabir",
+          "result": "You said it was Kabir. That was partly true, and Ishaan knew the other part.",
+          "next": "ending-2"
+        }
+      },
+      "4b": {
+        "skill": "widen",
+        "text": "Cricket at break. Your team needs one more. Ishaan says he is not very good. Kabir wants to win.",
+        "pause": "What does Ishaan want? What does Kabir want? What do you want?",
+        "left": {
+          "label": "Pick Ishaan",
+          "result": "You picked Ishaan. You lost by four runs, and he asked to play again.",
+          "next": "ending-3"
+        },
+        "right": {
+          "label": "Make him the scorekeeper",
+          "result": "You gave Ishaan the score to keep. He was part of the game, but he did not get to bat.",
+          "next": "ending-4"
+        }
+      }
+    },
+    "endings": {
+      "ending-1": {
+        "title": "A second start",
+        "text": "Ishaan says, \"It's okay.\" It isn't quite okay yet. The next day, you tell the others what is true. On Friday, Ishaan sits down next to you."
+      },
+      "ending-2": {
+        "title": "A quiet week",
+        "text": "Ishaan and Kabir don't talk to each other, and Ishaan doesn't talk much to you. You still know what is true. You can still tell the others, and you can start today."
+      },
+      "ending-3": {
+        "title": "The ball in the tree",
+        "text": "Ishaan hits the ball into the neem tree. Everyone laughs, and this time he laughs too. Kabir shakes a branch to get it back. The nickname is gone."
+      },
+      "ending-4": {
+        "title": "The commentator",
+        "text": "Ishaan keeps the score and does a funny TV voice for each ball. Kabir loves it. Next week, he asks Ishaan if he wants to play too."
+      }
+    },
+    "takeaway": "A smile does not always mean someone is happy. Look again."
+  }
+]
