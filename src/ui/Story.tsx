@@ -315,7 +315,7 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
           <strong>{strings.doneOf(done, stories.length)}</strong>
           <span className="small">{strings.endingsFound(found.length, total)}</span>
         </span>
-        <WeekMarks done={done} total={stories.length} label="" />
+        <WeekMarks done={done} total={stories.length} />
       </section>
       <div className="bottom">
         <button className="main" onClick={() => go('week')}>

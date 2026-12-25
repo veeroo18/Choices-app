@@ -18,9 +18,12 @@ export function Lens({ overlap, tight = false, className = '' }: Props) {
   );
 }
 
-export function WeekMarks({ done, total, label }: { done: number; total: number; label: string }) {
+/** One mark for each story of the week. */
+export function WeekMarks({ done, total, label }: { done: number; total: number; label?: string }) {
+  if (!total) return null;
+  const spoken = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   return (
-    <div className="week-marks" role="img" aria-label={label}>
+    <div className="week-marks" {...spoken}>
       {Array.from({ length: total }, (_, i) =>
         i < done ? <Lens key={i} overlap={0.8} /> : <span key={i} className="mark-open" />,
       )}

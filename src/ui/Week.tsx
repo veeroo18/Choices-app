@@ -1,6 +1,6 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { byAge, strings } from '../content/strings';
-import { weekView, type Action, type Player } from '../game/progress';
+import { WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { WeekMarks } from './Lens';
@@ -17,10 +17,11 @@ interface Props {
 
 export function Week({ age, player, today, dispatch }: Props) {
   const text = byAge[age];
-  const { week, stories, done, waiting, finishedBefore, moreWritten } = weekView(player, age, today);
-  const allDone = done === stories.length;
+  const { week, stories, done, saved, finishedBefore, moreWritten } = weekView(player, age, today);
+  const allDone = stories.length > 0 && done === stories.length;
   const started = player.session && player.session.stage !== 'done' ? player.session.storyId : null;
-  const next = stories.find((s) => s.id === started) ?? stories.find((s) => !(s.id in player.stories));
+  const waiting = [...stories, ...saved];
+  const next = waiting.find((s) => s.id === started) ?? waiting.find((s) => !(s.id in player.stories));
 
   const open = (story: Problem) => {
     dispatch({ type: 'openStory', storyId: story.id });
@@ -46,32 +47,32 @@ export function Week({ age, player, today, dispatch }: Props) {
       </header>
       {started && <p>{strings.carryOnNote}</p>}
       <ol className="stories">{stories.map(item)}</ol>
-      <p className="small">{allDone ? strings.weekDoneNote : strings.weekNote}</p>
+      <p className="small">
+        {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
+      </p>
 
-      {waiting.length > 0 && (
-        <section>
-          <h2>{strings.earlier}</h2>
-          <ol className="stories plain">{waiting.map(item)}</ol>
-        </section>
+      {saved.length > 0 && (
+        <details open={saved.includes(next!)}>
+          <summary>{strings.saved(saved.length)}</summary>
+          <ol className="stories plain">{saved.map(item)}</ol>
+        </details>
       )}
       {finishedBefore.length > 0 && (
-        <section>
-          <h2>{strings.finishedBefore}</h2>
+        <details>
+          <summary>{strings.finishedBefore(finishedBefore.length)}</summary>
           <ol className="stories plain">{finishedBefore.map(item)}</ol>
-        </section>
+        </details>
       )}
 
-      {allDone && (
-        <section className="test-box">
-          <strong>{strings.testVersion}</strong>
-          <p className="small">{moreWritten ? strings.testNextWeekNote : strings.testNoMore}</p>
-          {moreWritten && (
-            <button className="outline" onClick={() => dispatch({ type: 'openNextWeek' })}>
-              {strings.testNextWeek}
-            </button>
-          )}
-        </section>
-      )}
+      <section className="test-box">
+        <strong>{strings.testVersion}</strong>
+        <p className="small">{moreWritten ? strings.testNextWeekNote : strings.testNoMore}</p>
+        {moreWritten && (
+          <button className="outline" onClick={() => dispatch({ type: 'openNextWeek' })}>
+            {strings.testNextWeek}
+          </button>
+        )}
+      </section>
       <Footer />
     </div>
   );

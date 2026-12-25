@@ -6,6 +6,7 @@ import {
   parseBackup,
   reduce,
   skillLevels,
+  STORIES_PER_SUBJECT,
   weekIndex,
   weekView,
   type Action,
@@ -27,10 +28,34 @@ const right: Action = { type: 'swipe', side: 'right' };
 const play = (p: Progress, storyId: string) =>
   run(p, { type: 'openStory', storyId }, { type: 'begin' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
 
-it('gives three stories a week, one from each open subject', () => {
-  const { stories, done } = weekView(player(start()), '18-40', FRIDAY);
-  expect(stories.map((s) => s.subject)).toEqual(['cyber-security', 'finances', 'relations']);
+it('gives the same number of new stories a week for each open subject', () => {
+  const { stories, done, saved } = weekView(player(start()), '18-40', FRIDAY);
+  const count = (subject: string) => stories.filter((s) => s.subject === subject).length;
+  expect(count('cyber-security')).toBe(STORIES_PER_SUBJECT);
+  expect(count('finances')).toBe(STORIES_PER_SUBJECT);
+  expect(count('relations')).toBe(STORIES_PER_SUBJECT);
+  expect(stories).toHaveLength(3 * STORIES_PER_SUBJECT);
   expect(done).toBe(0);
+  expect(saved).toEqual([]);
+});
+
+it('adds unplayed stories to the next weeks, and lets them go after four', () => {
+  let p = start();
+  const [played, ...unplayed] = weekView(player(p), '18-40', FRIDAY).stories;
+  p = run(play(p, played.id), { type: 'closeStory' });
+  const ids = (date: string) => weekView(player(p), '18-40', date).saved.map((s) => s.id);
+  expect(ids('2026-12-28')).toEqual(unplayed.map((s) => s.id));
+  expect(ids('2027-01-17')).toEqual(expect.arrayContaining(unplayed.map((s) => s.id)));
+  for (const s of unplayed) expect(ids('2027-01-18')).not.toContain(s.id);
+  // Finished ones stay for replays, and so does one that is half played.
+  expect(weekView(player(p), '18-40', '2027-01-18').finishedBefore.map((s) => s.id)).toEqual([played.id]);
+  p = run(p, { type: 'openStory', storyId: unplayed[0].id }, { type: 'begin' }, left);
+  expect(ids('2027-01-18')).toContain(unplayed[0].id);
+});
+
+it('copes with weeks that have no stories yet', () => {
+  const view = weekView(player(start()), '18-40', '2036-01-01');
+  expect(view).toMatchObject({ stories: [], done: 0, saved: [], moreWritten: false });
 });
 
 it('needs two subjects, and only takes ones that have stories', () => {

@@ -1,5 +1,6 @@
 import { SKILLS, type AgeSet, type Problem, type Skill } from '../content/problems';
 import {
+  ALL_SUBJECTS,
   INCLUDED_SUBJECT,
   picksNeeded,
   pickableSubjects,
@@ -183,6 +184,11 @@ function swipe(player: Player, age: AgeSet, session: Session, side: Side): Playe
 
 /* ---------- the week ---------- */
 
+/** New stories a week for each subject. */
+export const STORIES_PER_SUBJECT = 1;
+/** Weeks that an unplayed story stays, counting the one it arrives in. */
+export const WEEKS_KEPT = 4;
+
 /** Days since 1970 of the Monday that starts the week of a date. 1970-01-01 was a Thursday. */
 function monday(date: string): number {
   const day = Date.parse(`${date}T00:00:00Z`) / 86_400_000;
@@ -196,35 +202,39 @@ export function weekIndex(player: Player, today: string): number {
 
 export const openSubjects = (player: Player): SubjectId[] => [INCLUDED_SUBJECT, ...player.picks];
 
-/** The three stories of one week. Swapping a subject keeps the stories already finished that week. */
+/** The stories that arrive in one week. Swapping a subject keeps the ones already finished. */
 export function storiesOfWeek(player: Player, age: AgeSet, week: number): Problem[] {
   const open = openSubjects(player);
-  const stories = [INCLUDED_SUBJECT, ...pickableSubjects(age)].flatMap((subject) => {
-    const story = storiesOf(age, subject)[week];
-    if (!story) return [];
-    const finished = story.id in player.stories;
-    return finished || open.includes(subject) ? [{ story, finished }] : [];
-  });
-  const kept = [...stories.filter((s) => s.finished), ...stories.filter((s) => !s.finished)].slice(0, open.length);
-  return stories.filter((s) => kept.includes(s)).map((s) => s.story);
+  return ALL_SUBJECTS.flatMap((subject) =>
+    storiesOf(age, subject)
+      .slice(week * STORIES_PER_SUBJECT, (week + 1) * STORIES_PER_SUBJECT)
+      .filter((story) => open.includes(subject) || story.id in player.stories),
+  );
 }
 
+const weeksWritten = (player: Player, age: AgeSet) =>
+  Math.ceil(Math.max(...openSubjects(player).map((s) => storiesOf(age, s).length)) / STORIES_PER_SUBJECT);
+
 export function weekView(player: Player, age: AgeSet, today: string) {
-  const index = weekIndex(player, today);
-  const total = Math.max(...openSubjects(player).map((s) => storiesOf(age, s).length));
-  // When the written stories run out, the last week stays open for replays.
-  const week = Math.min(index, total - 1);
+  const week = weekIndex(player, today);
+  const finished = (story: Problem) => story.id in player.stories;
   const stories = storiesOfWeek(player, age, week);
-  const earlier = Array.from({ length: week }, (_, w) => storiesOfWeek(player, age, w)).flat();
-  const done = stories.filter((s) => s.id in player.stories).length;
+  const earlier = Array.from({ length: Math.min(week, weeksWritten(player, age)) }, (_, w) =>
+    storiesOfWeek(player, age, w).map((story) => ({ story, weeksOld: week - w })),
+  ).flat();
   return {
     week,
+    /** Empty when the stories for this week are not written yet. */
     stories,
-    done,
-    /** Stories of past weeks that are still waiting. They never expire. */
-    waiting: earlier.filter((s) => !(s.id in player.stories)),
-    finishedBefore: earlier.filter((s) => s.id in player.stories),
-    moreWritten: week < total - 1,
+    done: stories.filter(finished).length,
+    /** Unplayed stories of earlier weeks. One that was started stays until it is finished. */
+    saved: earlier
+      .filter((e) => e.weeksOld < WEEKS_KEPT || e.story.id === player.session?.storyId)
+      .map((e) => e.story)
+      .filter((s) => !finished(s)),
+    /** Finished stories of earlier weeks. They stay open for replays. */
+    finishedBefore: earlier.map((e) => e.story).filter(finished),
+    moreWritten: week < weeksWritten(player, age) - 1,
   };
 }
 
@@ -254,8 +264,7 @@ export type Badge = (typeof BADGES)[number];
 
 export function earnedBadges(player: Player, age: AgeSet): Badge[] {
   const finished = Object.entries(player.stories);
-  const weeks = Math.max(...openSubjects(player).map((s) => storiesOf(age, s).length));
-  const fullWeek = Array.from({ length: weeks }, (_, w) => storiesOfWeek(player, age, w)).some(
+  const fullWeek = Array.from({ length: weeksWritten(player, age) }, (_, w) => storiesOfWeek(player, age, w)).some(
     (week) => week.length > 0 && week.every((s) => s.id in player.stories),
   );
   const earned: Record<Badge, boolean> = {

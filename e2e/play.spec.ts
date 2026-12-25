@@ -80,21 +80,22 @@ test('a story plays by swiping, and shows what happened only at the end', async 
 });
 
 for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
-  test(`${age}: a full week, then the next one`, async ({ page }) => {
+  test(`${age}: stories that were not played are added to the next week`, async ({ page }) => {
     await setUp(page, age);
-    for (let i = 1; i <= 3; i++) {
+    const total = await page.locator('.stories .story').count();
+    for (let i = 1; i <= 2; i++) {
       await page.locator('.story-start').click();
       await button(page, 'Begin').click();
       await playToTheEnd(page);
-      await expect(page.getByText(`${i} of 3 done this week`)).toBeVisible();
+      await expect(page.getByText(`${i} of ${total} done this week`)).toBeVisible();
       await page.locator('.bottom .main').click();
     }
-    await expect(page.getByRole('heading', { name: /^All (3|three) done/ })).toBeVisible();
     await button(page, 'Open next week now').click();
-    await expect(page.getByRole('img', { name: '0 of 3 done this week' })).toBeVisible();
-    await expect(page.locator('section .story')).toHaveCount(3);
-    await page.getByRole('link', { name: 'Growth' }).click();
-    await expect(page.locator('.badges [data-earned=true]', { hasText: 'Full week' })).toBeVisible();
+    await expect(page.getByRole('img', { name: /^0 of \d done this week/ })).toBeVisible();
+    await page.getByText(`Saved from earlier weeks (${total - 2})`).click();
+    await expect(page.locator('details[open] .story')).toHaveCount(total - 2);
+    await page.getByText('Finished before (2)').click();
+    await expect(page.locator('details .story[data-state=done]')).toHaveCount(2);
   });
 
 test('under 18s start with a parent, and nobody is offered an upgrade', async ({ page }) => {

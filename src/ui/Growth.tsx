@@ -28,7 +28,7 @@ export function Growth({ age, player, today }: { age: AgeSet; player: Player; to
       <p className="small">{strings.growthNote}</p>
       <section className="panel row">
         <strong>{strings.doneOf(done, stories.length)}</strong>
-        <WeekMarks done={done} total={stories.length} label="" />
+        <WeekMarks done={done} total={stories.length} />
       </section>
       <section>
         <h2>{strings.badgesTitle}</h2>
