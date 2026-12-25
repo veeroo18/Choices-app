@@ -4,6 +4,11 @@ import { Icon } from '../../src/ui/icons';
 import {
   canGoLive,
   lettersOf,
+  LANGUAGE,
+  sizeOf,
+  TRANSLATED,
+  translationStatus,
+  translationsToSend,
   statusOf,
   textOf,
   toSend,
@@ -36,7 +41,8 @@ export function Release({ state, dispatch, children }: Props) {
   const [sure, setSure] = useState(false);
   const by = (status: Status) => state.stories.filter((s) => statusOf(state, s) === status);
   const going = toSend(state);
-  const possible = going.length > 0;
+  const translated = translationsToSend(state);
+  const possible = going.length + translated.length > 0;
   const isNew = (id: string) => !(id in state.live) && !(id in state.withdrawn);
   /** The first month that has not gone out yet. */
   const month = state.months.findIndex((ids) => ids.some(isNew));
@@ -53,10 +59,10 @@ export function Release({ state, dispatch, children }: Props) {
     <main className="page">
       <h1>Release</h1>
       <p className="lead">
-        {month < 0 && !going.length && last
+        {month < 0 && !possible && last
           ? `The app has everything that is ready. Last release: ${when(last.at)}.`
           : possible
-            ? `${going.length} ${going.length === 1 ? 'story is' : 'stories are'} ready to go to the app.`
+            ? `${sizeOf(going.length, translated.length)} ready to go to the app.`
             : `${open} of ${newStories.length} stories still need work before month ${month + 1} can go out.`}
       </p>
 
@@ -100,12 +106,12 @@ export function Release({ state, dispatch, children }: Props) {
       {server && <Recordings state={state} dispatch={dispatch} list={approved} />}
 
       <div className="panel strong signoff">
-        <h2>{month >= 0 && (goesOut || !possible) ? `Sign off month ${month + 1}` : 'Release corrected stories'}</h2>
+        <h2>{month >= 0 && (goesOut || !possible) ? `Sign off month ${month + 1}` : 'Release changes'}</h2>
         {sure && possible ? (
           <>
             <p>
-              {going.length} {going.length === 1 ? 'story goes' : 'stories go'} to the app. Players get{' '}
-              {going.length === 1 ? 'it' : 'them'} the next time they are online.
+              {sizeOf(going.length, translated.length)} for the app. Players who are online get this the next time
+              they start it.
             </p>
             <div className="row">
               <button
@@ -136,6 +142,25 @@ export function Release({ state, dispatch, children }: Props) {
           </>
         )}
       </div>
+
+      <section className="settings">
+        <h2>Translations</h2>
+        <ul className="plain">
+          {TRANSLATED.map((l) => {
+            const count = (...wanted: string[]) =>
+              state.stories.filter((s) => wanted.includes(translationStatus(state, l, s.id))).length;
+            return (
+              <li key={l}>
+                <a href={`#language-${l}`}>{LANGUAGE[l]}</a>
+                <span className="note">
+                  {count('ready')} approved, {count('review', 'changes', 'old')} to check, {count('missing')} not translated
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="note">They never hold a month up. An approved one goes out with your next release.</p>
+      </section>
 
       <section className="settings">
         <h2>Approval rules</h2>

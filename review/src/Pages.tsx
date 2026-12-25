@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { AgeSet } from '../../src/content/problems';
 import { Feedback } from './Feedback';
+import { TranslationList, TranslationPage } from './Languages';
 import { People, Record as RecordPage } from './People';
 import { Release } from './Release';
-import { waitsFor, type Person, type State } from './rules';
+import { isExpert, TRANSLATED, translationOf, waitsFor, type Person, type State } from './rules';
 import type { Dispatch } from './server';
 import { Stories, type Filter } from './Stories';
 import { StoryPage } from './StoryPage';
@@ -40,10 +41,13 @@ export function useRoute() {
 export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }: Props) {
   const route = useRoute();
   const admin = me.role === 'admin';
-  const [filter, setFilter] = useState<Filter>(admin ? 'all' : 'mine');
+  const [filter, setFilter] = useState<Filter>(isExpert(me) ? 'mine' : 'all');
   const [age, setAge] = useState<AgeSet | 'all'>('all');
   const story = route.startsWith('story-') ? state.stories.find((s) => s.id === route.slice(6)) : undefined;
-  const page = story ? 'stories' : route;
+  /** `#language-mr` is a list, and `#mr-` with the id of a story is one translation. */
+  const language = TRANSLATED.find((l) => route === `language-${l}` || route.startsWith(`${l}-`));
+  const translated = language && state.stories.find((s) => route === `${language}-${s.id}` && translationOf(state, language, s.id));
+  const page = story || language ? 'stories' : route;
   const seenKey = `${me.id} ${story?.id}`;
   const links: [string, string][] = [
     ['stories', 'Stories'],
@@ -66,7 +70,11 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
         </nav>
         {account}
       </header>
-      {story ? (
+      {language && translated ? (
+        <TranslationPage key={route} original={translated} {...{ language, state, me, dispatch }} />
+      ) : language ? (
+        <TranslationList key={language} {...{ language, state, me, dispatch }} />
+      ) : story ? (
         <StoryPage
           key={story.id}
           original={story}

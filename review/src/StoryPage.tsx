@@ -9,6 +9,7 @@ import { Player } from './Player';
 import {
   approvals,
   fieldsOf,
+  isExpert,
   partsOf,
   statusOf,
   textOf,
@@ -400,6 +401,11 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
 
       {me.role === 'admin' ? (
         <AdminSteps {...{ original, state, dispatch, status }} />
+      ) : !isExpert(me) ? (
+        <div className="panel strong">
+          <h2>Your part</h2>
+          <p>You check the translations. The experts approve what the story says, but your comments on it are welcome.</p>
+        </div>
       ) : (
         <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
       )}

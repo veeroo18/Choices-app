@@ -15,6 +15,11 @@ foreach ($steps as ['me' => $by, 'action' => $action, 'at' => $at]) {
     $checks[] = [
         'status' => array_map(fn ($s) => Rules::statusOf($state, $s), $state['stories']),
         'send' => Rules::toSend($state),
+        'translations' => array_map(
+            fn ($l) => array_map(fn ($s) => Rules::translationStatus($state, $l, $s['id']), $state['stories']),
+            array_keys(Rules::LANGUAGES),
+        ),
+        'sendTranslations' => Rules::translationsToSend($state),
     ];
 }
 $clips = array_map(fn ($s) => Input::clipsOf($s), $state['stories']);

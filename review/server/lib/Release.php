@@ -28,6 +28,16 @@ final class Release
                 $audio[$id] = $clips;
             }
         }
+        $translations = [];
+        foreach ($state['liveTranslations'] as $language => $versions) {
+            foreach ($versions as $id => $version) {
+                $texts = $state['translations'][$language][$id][$version - 1];
+                // One that was made from an earlier text would not be shown.
+                if ($texts['of'] === ($state['live'][$id] ?? null)) {
+                    $translations[$language][$id] = ['version' => $version] + $texts;
+                }
+            }
+        }
         $body = Store::json([
             'format' => 1,
             'number' => $number,
@@ -35,6 +45,7 @@ final class Release
             'stories' => $stories,
             'withdrawn' => array_map('strval', array_keys($state['withdrawn'])),
             'audio' => (object) $audio,
+            'translations' => (object) $translations,
         ]);
         $this->store->run('INSERT INTO releases (number, at, hash, body) VALUES (?, ?, ?, ?)', [$number, $at, hash('sha256', $body), $body]);
     }

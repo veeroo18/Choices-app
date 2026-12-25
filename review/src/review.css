@@ -1,7 +1,7 @@
 /* The site uses the app's neutral look (18 to 40). Each story keeps the look of its own age. */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 5rem; background: var(--ground); -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: var(--ink); background: var(--ground); font: 400 1.0625rem/1.5 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; overflow-x: clip; }
+body { margin: 0; color: var(--ink); background: var(--ground); font: 400 1.0625rem/1.5 'Atkinson Hyperlegible Next Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3, .name, .flow b { font-family: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
@@ -239,4 +239,26 @@ del { display: block; color: var(--soft); font-size: 0.9375rem; text-decoration:
 .answers dt { font-weight: 700; }
 .answers dd { margin: 0 0 0.5rem; white-space: pre-wrap; }
 .comment p:first-child { white-space: pre-wrap; }
+/* ---------- languages ---------- */
+.languages { gap: 1.25rem; margin: 0 0 1rem; }
+.languages a { min-height: 2.75rem; }
+:is(h1, h2, h3, strong, p, textarea):lang(mr), :is(h1, h2, h3, strong, p, textarea):lang(hi) { font-family: 'Atkinson Hyperlegible Next Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif; line-height: 1.5; letter-spacing: 0; }
+.translations { margin-top: 2rem; }
+.translations li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.625rem; box-shadow: 0 1px 0 var(--line); }
+.translations a { display: grid; flex: 1 1 14rem; min-height: 2.75rem; text-decoration: none; }
+.translations a strong { text-decoration: underline; text-underline-offset: 0.2em; font-size: 1.125rem; }
+.translations a span { color: var(--soft); font-size: 0.9375rem; }
+.missing { margin-top: 1.5rem; }
+.translation .notice { margin-bottom: 1rem; }
+.playing { margin-top: 1.25rem; }
+.pairs { display: grid; gap: 1.25rem; margin-block: 1.5rem; }
+.pairs section { display: grid; gap: 0.875rem; padding: 1.125rem; border-radius: 14px; background: var(--paper); }
+.pair { display: grid; gap: 0.625rem 2rem; }
+.pair + .pair { padding-top: 0.875rem; box-shadow: 0 -1px 0 var(--line); }
+.pair[data-changed='true'] { margin-inline: -0.625rem; padding: 0.625rem; border-radius: 12px; background: #fff3c4; }
+.pair [data-wrong='true'] textarea { border-color: #b3260b; }
+.pair [data-wrong='true'] .note { color: #b3260b; font-weight: 700; }
+.decide-translation { max-width: 44rem; }
+@media (min-width: 44rem) { .pair { grid-template-columns: 1fr 1fr; } }
+
 [hidden] { display: none !important; }

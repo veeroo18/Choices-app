@@ -2,8 +2,23 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { PROBLEMS } from '../../../src/content/problems';
+import { TRANSLATIONS } from '../../../src/content/translations';
 import { clipsOf } from '../../src/clips';
-import { EMPTY, reduce, SITE, statusOf, toSend, versionOf, type Action, type Note, type State } from '../../src/rules';
+import {
+  EMPTY,
+  reduce,
+  SITE,
+  statusOf,
+  toSend,
+  TRANSLATED,
+  translationOf,
+  translationsToSend,
+  translationStatus,
+  versionOf,
+  type Action,
+  type Note,
+  type State,
+} from '../../src/rules';
 
 const php = spawnSync('php', ['--version']).status === 0;
 
@@ -26,7 +41,11 @@ const people = [
   { id: 'c', name: 'Child', role: 'child-psychologist' },
   { id: 'p', name: 'Psych', role: 'psychologist' },
   { id: 'o', name: 'Other', role: 'counsellor' },
+  { id: 'l', name: 'Language', role: 'language-checker' },
 ] as const;
+
+/** The words of a story, as they would come from a file. */
+const texts = (id: string) => TRANSLATIONS.mr![id] ?? { ...stories.find((s) => s.id === id)!, version: 1 };
 
 function randomAction(state: State, pick: (below: number) => number, i: number): Action {
   const one = <T,>(list: readonly T[]) => list[pick(list.length)];
@@ -34,6 +53,11 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
   // Sometimes an old version, which has to be refused.
   const version = versionOf(state, storyId) - (pick(8) === 0 ? 1 : 0);
   const id = one(people).id;
+  const language = one(TRANSLATED);
+  const translated = (translationOf(state, language, storyId)?.version ?? 1) - (pick(8) === 0 ? 1 : 0);
+  const of = versionOf(state, storyId) - (pick(8) === 0 ? 1 : 0);
+  const change = { path: ['cards', '1', 'left', 'label'], value: `लेबल ${i}` };
+  const review = { type: 'reviewTranslation', language, storyId, version: translated } as const;
   const actions: (() => Action)[] = [
     ...Array.from({ length: 12 }, () => (): Action => ({ type: 'review', storyId, version, verdict: 'approve' })),
     () => ({ type: 'review', storyId, version, verdict: 'changes', comment: `Please change ${i}` }),
@@ -42,6 +66,11 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
     () => ({ type: 'feedback', answers: pick(3) ? { idea: `Idea ${i}`, worry: 'None' } : {} }),
     () => ({ type: 'solve', id: `c${pick(6)}`, done: pick(2) === 0 }),
     () => ({ type: 'edit', storyId, version, changes: [{ path: ['cards', '1', 'left', 'label'], value: `Label ${i} ₹` }] }),
+    () => ({ type: 'addTranslations', language, translations: { [storyId]: { ...texts(storyId), of: pick(4) || 1 } } }),
+    () => ({ type: 'translate', language, storyId, version: translated, of, changes: pick(2) ? [change] : [] }),
+    () => ({ type: 'translate', language, storyId, version: translated, of, changes: [] }),
+    ...Array.from({ length: 4 }, () => (): Action => ({ ...review, verdict: 'approve' })),
+    () => ({ ...review, verdict: 'changes', comment: `Not natural ${i}` }),
     () => ({ type: 'record', storyIds: pick(2) ? [storyId] : state.stories.filter((s) => statusOf(state, s) === 'record').map((s) => s.id) }),
     () => ({ type: 'record', storyIds: [storyId] }),
     () => ({ type: 'heard', storyId, recordedAt: pick(6) ? (state.recordings[storyId]?.at ?? '') : 'old' }),
@@ -73,12 +102,17 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
   const allowed: boolean[] = [];
   const checks: unknown[] = [];
   for (let i = 0; i < 1500; i++) {
-    if (!steps[i]) steps.push({ me: pick(2) ? 'a' : people[pick(4)].id, action: randomAction(state, pick, i), at: at(i) });
+    if (!steps[i]) steps.push({ me: pick(2) ? 'a' : people[pick(people.length)].id, action: randomAction(state, pick, i), at: at(i) });
     const { me, action, at: time } = steps[i];
     const next = reduce(state, action, state.people.find((p) => p.id === me) ?? SITE, time);
     allowed.push(next !== state);
     state = next;
-    checks.push({ status: state.stories.map((s) => statusOf(state, s)), send: toSend(state).map((s) => s.id) });
+    checks.push({
+      status: state.stories.map((s) => statusOf(state, s)),
+      send: toSend(state).map((s) => s.id),
+      translations: TRANSLATED.map((l) => state.stories.map((s) => translationStatus(state, l, s.id))),
+      sendTranslations: translationsToSend(state),
+    });
   }
   steps.forEach((s, i) => allowed[i] && covered.add(s.action.type));
 
@@ -97,6 +131,6 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
 
 it.skipIf(!php)('has tried every step in those rounds', () => {
   expect([...covered].sort()).toEqual(
-    ['addPerson', 'addStories', 'closePerson', 'comment', 'edit', 'feedback', 'heard', 'link', 'notes', 'record', 'release', 'removePerson', 'review', 'settings', 'solve', 'withdraw'],
+    ['addPerson', 'addStories', 'addTranslations', 'closePerson', 'comment', 'edit', 'feedback', 'heard', 'link', 'notes', 'record', 'release', 'removePerson', 'review', 'reviewTranslation', 'settings', 'solve', 'translate', 'withdraw'],
   );
 });
