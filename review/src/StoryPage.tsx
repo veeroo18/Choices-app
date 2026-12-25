@@ -24,6 +24,7 @@ import {
   type State,
 } from './rules';
 import { Server, type Dispatch } from './server';
+import { ReviewSteps } from './Welcome';
 import { StatusChip } from './StatusChip';
 import { AGE, NOTE, partName, ROLE, SUBJECT, when } from './words';
 
@@ -50,6 +51,14 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const comments = state.comments.filter((c) => c.storyId === id);
   const author = state.people.find((p) => p.id === state.authors[id]);
   const open = comments.filter((c) => !c.done);
+  /** Tells the record once, because a review only counts after every ending. */
+  const allSeen =
+    me.role !== 'admin' &&
+    Object.keys(original.endings).every((e) => seen.includes(e)) &&
+    !state.played.some((p) => p.by === me.id && p.storyId === id);
+  useEffect(() => {
+    if (allSeen) dispatch({ type: 'played', storyId: id });
+  }, [allSeen, id]);
 
   return (
     <main className="page">
@@ -67,6 +76,14 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         </div>
         <StatusChip status={statusOf(state, original)} />
       </header>
+
+      {canReview(state, original, me) && (
+        <ReviewSteps
+          seen={seen.length}
+          endings={Object.keys(story.endings).length}
+          decided={verdicts(state, id).some((r) => r.by === me.id)}
+        />
+      )}
 
       <div className="tabs" role="group" aria-label="Parts of this page">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
@@ -391,7 +408,7 @@ function Decide({ original, story, state, me, dispatch, next, seen }: DecideProp
   /** The reviewers who approved this text and agreed to be named. */
   const named = latest
     .filter((r) => r.verdict === 'approve')
-    .flatMap((r) => state.people.filter((p) => p.id === r.by && recognition?.choices(p).credit))
+    .flatMap((r) => state.people.filter((p) => p.id === r.by && recognition.choices(p).credit))
     .map((p) => `${p.name}, ${ROLE[p.role].toLowerCase()}`);
   return (
     <>
@@ -413,7 +430,7 @@ function Decide({ original, story, state, me, dispatch, next, seen }: DecideProp
             </li>
           ))}
         </ul>
-        {named.length > 0 && <p className="note">In the app: “Reviewed by {named.join(' and ')}”</p>}
+        {named.length > 0 && <p className="note">Agreed to be named in the app: {named.join(' and ')}</p>}
       </div>
 
       {me.role === 'admin' ? (
@@ -439,8 +456,13 @@ function Decide({ original, story, state, me, dispatch, next, seen }: DecideProp
         <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
       )}
 
-      {recognition && <Counted {...{ original, me, seen }} reviewed={Boolean(mine)} />}
-      {recognition && <Votes {...{ original, me }} reviewed={Boolean(mine)} inOwnField={inField(me.role, original)} own={state.authors[id] === me.id} />}
+      <Counted {...{ original, me, seen }} reviewed={Boolean(mine)} />
+      <Votes
+        {...{ original, me }}
+        reviewed={Boolean(mine)}
+        inOwnField={isExpert(me) && inField(me.role, original)}
+        own={state.authors[id] === me.id}
+      />
 
       {(status === 'listen' || status === 'ready') && (
         <Recording key={state.recordings[id].at} {...{ story, state, dispatch, status }} />

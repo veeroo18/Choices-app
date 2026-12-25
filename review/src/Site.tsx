@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Join, LogIn } from './Login';
 import { Pages, useRoute } from './Pages';
 import { EMPTY, replay, type Event } from './rules';
+import { RecognitionProvider } from './RecognitionProvider';
 import { Refused, server, Server, type Dispatch } from './server';
 
 const SEEN = 'story-review-seen';
@@ -118,6 +119,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
   if (!me) return <main className="page">{alert || <p role="status">Opening the stories</p>}</main>;
   return (
     <Server.Provider value={tools}>
+      <RecognitionProvider {...{ state, dispatch }} storageKey="story-review-drafts">
       <Pages
         {...{ state, me, dispatch, seen }}
         setSeen={(next) => {
@@ -132,6 +134,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
           <button className="account" onClick={() => server.logOut().then(onOut, setProblem)}>Log out</button>
         }
       />
+      </RecognitionProvider>
       {alert}
     </Server.Provider>
   );

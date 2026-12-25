@@ -27,9 +27,26 @@ final class Rules
         'releases' => [],
         'log' => [],
         'settings' => ['under18' => 2, 'adults' => 1, 'waitForAudio' => true],
+        'ownField' => false,
+        'authors' => [],
+        'released' => [],
+        'played' => [],
+        'votes' => [],
+        'ideas' => [],
+        'thanks' => [],
+        'fee' => [],
+        'choices' => [],
+        'limits' => ['vote' => 10, 'write' => 25],
     ];
 
     public const LANGUAGES = ['mr' => 'Marathi', 'hi' => 'Hindi'];
+
+    /** Whose profession each subject is. */
+    public const SUBJECT_ROLES = [
+        'cyber-security' => ['cyber-expert'],
+        'finances' => ['finance-consultant'],
+        'relations' => ['counsellor', 'psychologist'],
+    ];
 
     /** The letters that fit on a phone in the app. */
     public const LIMITS = [
@@ -45,6 +62,47 @@ final class Rules
     public static function story(array $state, string $id): ?array
     {
         return self::find($state['stories'], $id);
+    }
+
+    /** Child psychologists look after every story for under 18s. The others have their subject, for all ages. */
+    public static function inField(string $role, array $story): bool
+    {
+        return $role === 'child-psychologist'
+            ? in_array($story['ageSet'], ['8-12', '13-17'], true)
+            : in_array($role, self::SUBJECT_ROLES[$story['subject']], true);
+    }
+
+    private static function isExpert(array $me): bool
+    {
+        return $me['role'] !== 'admin' && $me['role'] !== 'language-checker';
+    }
+
+    /** People review the stories of their own profession, and never their own story. */
+    public static function canReview(array $state, array $story, array $me): bool
+    {
+        return self::isExpert($me) && ($state['authors'][$story['id']] ?? null) !== $me['id']
+            && (!$state['ownField'] || self::inField($me['role'], $story));
+    }
+
+    /** The reviewed stories of this person that are in the app. A story counts once every ending was seen. */
+    public static function liveCount(array $state, string $id): int
+    {
+        $mine = fn (array $list) => array_column(array_filter($list, fn ($one) => $one['by'] === $id), 'storyId', 'storyId');
+        return count(array_intersect_key($state['live'], $mine($state['reviews']), $mine($state['played'])));
+    }
+
+    /** Votes are for stories and ideas outside someone's own profession. */
+    public static function canVoteFor(array $state, string $id, array $me): bool
+    {
+        if (!self::isExpert($me) || self::liveCount($state, $me['id']) < $state['limits']['vote']) {
+            return false;
+        }
+        $story = self::story($state, $id);
+        if ($story) {
+            return ($state['authors'][$id] ?? null) !== $me['id'] && !self::inField($me['role'], $story);
+        }
+        $idea = self::find($state['ideas'], $id);
+        return $idea !== null && (self::person($state, $idea['by'])['role'] ?? null) !== $me['role'];
     }
 
     public static function versionOf(array $state, string $id): int
@@ -63,7 +121,8 @@ final class Rules
         $latest = [];
         $version = self::versionOf($state, $story['id']);
         foreach ($state['reviews'] as $review) {
-            if ($review['storyId'] === $story['id'] && $review['version'] === $version) {
+            $counts = !$state['ownField'] || self::inField(self::person($state, $review['by'])['role'], $story);
+            if ($review['storyId'] === $story['id'] && $review['version'] === $version && $counts) {
                 $latest[$review['by']] = $review['verdict'];
             }
         }
@@ -71,11 +130,10 @@ final class Rules
             return 'changes';
         }
         $under18 = in_array($story['ageSet'], ['8-12', '13-17'], true);
-        $childExpert = false;
-        foreach (array_keys($latest) as $by) {
-            $childExpert = $childExpert || self::person($state, (string) $by)['role'] === 'child-psychologist';
-        }
-        if (count($latest) < $state['settings'][$under18 ? 'under18' : 'adults'] || ($under18 && !$childExpert)) {
+        $roles = array_map(fn ($by) => self::person($state, (string) $by)['role'], array_keys($latest));
+        $missing = ($under18 && !in_array('child-psychologist', $roles, true))
+            || ($state['ownField'] && !array_intersect($roles, self::SUBJECT_ROLES[$story['subject']]));
+        if (count($latest) < $state['settings'][$under18 ? 'under18' : 'adults'] || $missing) {
             return 'review';
         }
         $recording = $state['recordings'][$story['id']] ?? null;
@@ -105,7 +163,8 @@ final class Rules
     {
         $send = [];
         $earlierOut = true;
-        foreach ($state['months'] as $month) {
+        $firstMonthOut = false;
+        foreach ($state['months'] as $i => $month) {
             $stories = array_filter($state['stories'], fn ($s) => in_array($s['id'], $month, true));
             $isNew = fn ($s) => !isset($state['live'][$s['id']]) && !isset($state['withdrawn'][$s['id']]);
             $wholeMonth = $earlierOut;
@@ -113,21 +172,35 @@ final class Rules
                 $wholeMonth = $wholeMonth && (!$isNew($s) || self::canGoLive($state, $s));
             }
             $earlierOut = $wholeMonth;
+            $firstMonthOut = $i === 0 ? $wholeMonth : $firstMonthOut;
             foreach ($stories as $s) {
                 $id = $s['id'];
                 $version = self::versionOf($state, $id);
-                $audio = self::acceptedAudio($state, $id);
-                $differs = ($state['live'][$id] ?? null) !== $version
-                    || ($audio !== null && ($state['audio'][$id] ?? null) !== $audio);
                 $goes = $isNew($s)
                     ? $wholeMonth
-                    : $differs && self::canGoLive($state, $s) && ($state['withdrawn'][$id] ?? null) !== $version;
+                    : self::differs($state, $id) && self::canGoLive($state, $s) && ($state['withdrawn'][$id] ?? null) !== $version;
                 if ($goes) {
                     $send[] = $id;
                 }
             }
         }
+        // A story that a reviewer wrote belongs to no month, and goes out by itself after the first month.
+        foreach ($state['stories'] as $s) {
+            $id = $s['id'];
+            if ($firstMonthOut && isset($state['authors'][$id]) && self::canGoLive($state, $s) && self::differs($state, $id)
+                && ($state['withdrawn'][$id] ?? null) !== self::versionOf($state, $id)) {
+                $send[] = $id;
+            }
+        }
         return $send;
+    }
+
+    /** True when the app has another text or recording than the newest. */
+    private static function differs(array $state, string $id): bool
+    {
+        $audio = self::acceptedAudio($state, $id);
+        return ($state['live'][$id] ?? null) !== self::versionOf($state, $id)
+            || ($audio !== null && ($state['audio'][$id] ?? null) !== $audio);
     }
 
     /** The newest version of a translation, with its number, or null. */
@@ -219,8 +292,83 @@ final class Rules
                 $state['months'][] = $ids;
                 return $log($state, 'Added ' . self::count($ids));
 
+            case 'sendStory':
+                $written = $action['story'];
+                $opens = self::isExpert($me) && self::liveCount($state, $me['id']) >= $state['limits']['write'];
+                if (!$opens || !self::inField($me['role'], $written) || self::story($state, $written['id'])) {
+                    return null;
+                }
+                $state['stories'][] = $written;
+                $state['authors'][$written['id']] = $me['id'];
+                return $log($state, 'Wrote this story and sent it for review', $written['id']);
+
+            case 'played':
+                foreach ($state['played'] as $one) {
+                    if ($one['by'] === $me['id'] && $one['storyId'] === $id) {
+                        return null;
+                    }
+                }
+                if (!$expert) {
+                    return null;
+                }
+                $state['played'][] = ['by' => $me['id'], 'storyId' => $id, 'at' => $at];
+                return $log($state, 'Saw every ending', $id);
+
+            case 'vote':
+                $target = $action['id'];
+                $now = $state['votes'][$target] ?? [];
+                if (!self::canVoteFor($state, $target, $me) || in_array($me['id'], $now, true) === $action['on']) {
+                    return null;
+                }
+                $state['votes'][$target] = $action['on'] ? [...$now, $me['id']] : array_values(array_diff($now, [$me['id']]));
+                return $log($state, $action['on'] ? 'Voted' : 'Took a vote back');
+
+            case 'idea':
+                if (!self::isExpert($me)) {
+                    return null;
+                }
+                $number = count($state['ideas']) + 1;
+                $state['ideas'][] = ['id' => "i$number", 'by' => $me['id'], 'text' => $action['text'], 'at' => $at];
+                return $log($state, 'Sent a story idea');
+
+            case 'choices':
+                if (!$expert) {
+                    return null;
+                }
+                $state['choices'][$me['id']] = $action['choices'];
+                return $log($state, 'Changed the choices on their own page');
+
+            case 'fee':
+                if (!$expert) {
+                    return null;
+                }
+                $state['fee'][$me['id']] = $action['talk'];
+                return $log($state, $action['talk'] ? 'Would like to talk about a fee' : 'No longer asks to talk about a fee');
+
+            case 'thank':
+                $person = self::person($state, $action['to']);
+                if ($expert || !$person || $person['role'] === 'admin') {
+                    return null;
+                }
+                $state['thanks'][] = ['to' => $person['id'], 'text' => $action['text'], 'at' => $at];
+                return $log($state, "Thanked {$person['name']}");
+
+            case 'limits':
+                if ($expert) {
+                    return null;
+                }
+                $state['limits'] = $action['limits'];
+                return $log($state, 'Changed when voting and writing open');
+
+            case 'ownField':
+                if ($me['id'] !== self::SITE['id'] || $state['ownField']) {
+                    return null;
+                }
+                $state['ownField'] = true;
+                return $log($state, 'From now on, people review the stories of their own profession');
+
             case 'review':
-                if (!$expert || $checker || $action['version'] !== $version) {
+                if (!self::canReview($state, self::story($state, $id), $me) || $action['version'] !== $version) {
                     return null;
                 }
                 $verdict = $action['verdict'];
@@ -259,7 +407,7 @@ final class Rules
                         if ($expert && $comment['by'] !== $me['id']) {
                             return null;
                         }
-                        $state['comments'][$i]['done'] = $action['done'];
+                        $state['comments'][$i] = ['done' => $action['done'], 'doneBy' => $me['id'], 'doneAt' => $at] + $comment;
                         $text = $action['done'] ? 'Marked a comment as solved' : 'Opened a comment again';
                         return $log($state, $text, $comment['storyId']);
                     }
@@ -358,6 +506,9 @@ final class Rules
                     }
                     $state['live'][$one] = self::versionOf($state, $one);
                     unset($state['withdrawn'][$one]);
+                    if (!in_array($one, $state['released'], true)) {
+                        $state['released'][] = $one;
+                    }
                 }
                 $state['releases'][] = ['at' => $at, 'by' => $me['id'], 'stories' => count($sent)];
                 $size = array_filter([

@@ -2,14 +2,14 @@ import { useContext, useState } from 'react';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import { Medal } from './Medal';
-import { BADGE, BADGES, MEDALS, Recognition, type Choices } from './recognition';
-import { isExpert, textOf, type Person, type State } from './rules';
+import { BADGE, BADGES, MEDALS, Recognition } from './recognition';
+import { isExpert, textOf, type Choices, type Person, type State } from './rules';
 import { ROLE, when } from './words';
 
 /** One reviewer. Some parts are for that reviewer alone, and the page says which. */
 export function PersonPage({ person, me, state }: { person: Person; me: Person; state: State }) {
-  const recognition = useContext(Recognition)!;
-  const { contribution, ranking, isLead, choices, extra } = recognition;
+  const recognition = useContext(Recognition);
+  const { contribution, ranking, isLead, choices } = recognition;
   const own = person.id === me.id;
   const admin = me.role === 'admin';
   if (person.role === 'admin' || (!own && !admin && !choices(person).listed))
@@ -28,8 +28,8 @@ export function PersonPage({ person, me, state }: { person: Person; me: Person; 
   const nextMedal = MEDALS.find((m) => !earned.includes(m));
   const place = ranking('this').find((r) => r.person.id === person.id && r.count > 0)?.place;
   const listed = ranking('this').length;
-  const inApp = state.stories.filter((s) => s.id in state.live && recognition.counts(person, s));
-  const thanks = extra.thanks.filter((t) => t.to === person.id);
+  const inApp = state.stories.filter((s) => s.id in state.live && recognition.counts(person, s.id));
+  const thanks = state.thanks.filter((t) => t.to === person.id);
   return (
     <main className="page person">
       <a className="back" href="#reviewers">
@@ -131,12 +131,12 @@ export function PersonPage({ person, me, state }: { person: Person; me: Person; 
         <section>
           <h2>Between you and {person.name}</h2>
           <p>
-            {choices(person).fee === 'talk'
+            {state.fee[person.id]
               ? 'Would like to talk about an honorary fee.'
               : 'Has not asked to talk about an honorary fee.'}{' '}
             {choices(person).credit ? 'Agrees to be named in the app.' : 'Has not agreed to be named in the app.'}
           </p>
-          <p className="note">Only the two of you see this. It has no link to the score.</p>
+          <p className="note">Nobody else sees the wish for a fee, and it has no link to the score.</p>
         </section>
       )}
     </main>
@@ -144,11 +144,11 @@ export function PersonPage({ person, me, state }: { person: Person; me: Person; 
 }
 
 function Opens({ person }: { person: Person }) {
-  const { extra, live, votesOpen, canWrite } = useContext(Recognition)!;
+  const { state, live, votesOpen, canWrite } = useContext(Recognition);
   const now = live(person);
   const rows = [
-    { open: votesOpen(person), at: extra.limits.vote, name: 'Vote for stories', text: 'Say which stories and ideas from other professions you like. In your own field you review instead.' },
-    { open: canWrite(person), at: extra.limits.write, name: 'Write stories', text: 'Write a story for the app. Others review it, like any other.' },
+    { open: votesOpen(person), at: state.limits.vote, name: 'Vote for stories', text: 'Say which stories and ideas from other professions you like. In your own field you review instead.' },
+    { open: canWrite(person), at: state.limits.write, name: 'Write stories', text: 'Write a story for the app. Others review it, like any other.' },
   ];
   return (
     <section className="private">
@@ -170,20 +170,18 @@ function Opens({ person }: { person: Person }) {
 }
 
 function ThankForm({ person }: { person: Person }) {
-  const { extra, change } = useContext(Recognition)!;
+  const { dispatch } = useContext(Recognition);
   const [text, setText] = useState('');
   return (
     <form
       className="form"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (!text.trim()) return;
-        change({ thanks: [...extra.thanks, { to: person.id, text: text.trim(), at: new Date().toISOString() }] });
-        setText('');
+        if (text.trim() && (await dispatch({ type: 'thank', to: person.id, text: text.trim() }))) setText('');
       }}
     >
       <label htmlFor="thanks">Thank {person.name}</label>
-      <textarea id="thanks" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea id="thanks" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
       <p className="note">Name the review that helped. Only {person.name} sees it.</p>
       <button className="main" disabled={!text.trim()}>
         Send thanks
@@ -193,9 +191,9 @@ function ThankForm({ person }: { person: Person }) {
 }
 
 function MyChoices({ person }: { person: Person }) {
-  const { extra, change, choices, contribution } = useContext(Recognition)!;
+  const { state, dispatch, choices, contribution } = useContext(Recognition);
   const mine = choices(person);
-  const set = (next: Partial<Choices>) => change({ choices: { ...extra.choices, [person.id]: { ...mine, ...next } } });
+  const set = (next: Partial<Choices>) => dispatch({ type: 'choices', choices: { ...mine, ...next } });
   return (
     <section className="form my-choices">
       <h2>Your choices</h2>
@@ -203,7 +201,7 @@ function MyChoices({ person }: { person: Person }) {
         <input id="listed" type="checkbox" checked={mine.listed} onChange={(e) => set({ listed: e.target.checked })} />
         <span>
           Show me on the Reviewers page
-          <span className="note">Without this, other reviewers don’t see your page or your number.</span>
+          <span className="note">Without this, other reviewers don’t see your page or your number. The Record still names who reviewed what.</span>
         </span>
       </label>
       <label className="tick">
@@ -211,7 +209,8 @@ function MyChoices({ person }: { person: Person }) {
         <span>
           Name me in the app
           <span className="note">
-            On the stories you approved: “Reviewed by {person.name}, {ROLE[person.role].toLowerCase()}”
+            On the stories you approved: “Reviewed by {person.name}, {ROLE[person.role].toLowerCase()}”. The app doesn’t show
+            names yet, so this is for later.
           </span>
         </span>
       </label>
@@ -219,8 +218,8 @@ function MyChoices({ person }: { person: Person }) {
         <input
           id="fee"
           type="checkbox"
-          checked={mine.fee === 'talk'}
-          onChange={(e) => set({ fee: e.target.checked ? 'talk' : 'none' })}
+          checked={state.fee[person.id] ?? false}
+          onChange={(e) => dispatch({ type: 'fee', talk: e.target.checked })}
         />
         <span>
           I would like to talk about an honorary fee
@@ -239,7 +238,7 @@ function MyChoices({ person }: { person: Person }) {
 }
 
 export function Certificate({ person, me }: { person: Person; me: Person }) {
-  const { contribution, medals } = useContext(Recognition)!;
+  const { contribution, medals, example } = useContext(Recognition);
   const medal = medals(person).at(-1);
   if (person.id !== me.id && me.role !== 'admin') return null;
   const { all } = contribution(person);
@@ -268,7 +267,7 @@ export function Certificate({ person, me }: { person: Person; me: Person }) {
       <button className="main no-print" onClick={() => print()}>
         Print or save as PDF
       </button>
-      <p className="note no-print">The app’s name and your signature come here later. Printing may not work in this click-through version.</p>
+      <p className="note no-print">The app’s name and your signature come here later.{example && ' Printing may not work in this click-through version.'}</p>
     </main>
   );
 }

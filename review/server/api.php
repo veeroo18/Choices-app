@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Every request that needs the server comes through here. The pages themselves are plain files. */
 
 /** The same as `PAGE` in `review/src/server.ts`. */
-const PAGE = '2';
+const PAGE = '3';
 
 foreach (['Rules', 'Input', 'Store', 'Login', 'Release'] as $class) {
     require __DIR__ . "/server/lib/$class.php";
@@ -58,9 +58,9 @@ function handle(array $config, string $path, string $method): void
         echo Store::json(['me' => $me && !($me['closed'] ?? false) ? $me['id'] : null]);
         return;
     }
-    me($login, $store->state());
+    $me = me($login, $store->state());
     if ($path === '/api/events') {
-        sendEvents($store, (int) ($_GET['after'] ?? 0));
+        sendEvents($store, (int) ($_GET['after'] ?? 0), $me);
     } elseif ($path === '/api/uploads') {
         // The files of recordings that are not complete yet.
         echo Store::json($store->run("SELECT story, version, clip FROM clips WHERE made = '' ORDER BY story, clip")->fetchAll());
@@ -126,12 +126,13 @@ function post(Store $store, Login $login, string $path): void
             echo Store::json(['link' => $link]);
             return;
         case '/api/act':
-            $store->locked(function () use ($store, $login, $sent) {
+            $me = $store->locked(function () use ($store, $login, $sent) {
                 $state = $store->state();
                 $me = me($login, $state);
                 act($store, $login, $state, Input::action($sent['action'] ?? null, $state), $me);
+                return $me;
             });
-            sendEvents($store, (int) ($sent['after'] ?? 0));
+            sendEvents($store, (int) ($sent['after'] ?? 0), $me);
             return;
     }
     throw new Refused('Not found', 404);
@@ -211,7 +212,7 @@ function completeRecording(Store $store, array $before, array $next, string $id)
     $store->run("DELETE FROM clips WHERE story = ? AND made = '' AND version < ?", [$id, $version]);
 }
 
-function sendEvents(Store $store, int $after): void
+function sendEvents(Store $store, int $after, array $me): void
 {
-    echo '[' . implode(',', $store->events($after)) . ']';
+    echo '[' . implode(',', $store->events($after, $me)) . ']';
 }

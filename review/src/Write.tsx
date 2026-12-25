@@ -3,9 +3,8 @@ import { AGE_SETS, SUBJECTS, type AgeSet, type Subject } from '../../src/content
 import { typeset } from '../../src/content/typography';
 import { PathMap } from './PathMap';
 import { Player } from './Player';
-import { HELP, newStory, Recognition, rulesFor, withHints, wordsLeft, type Draft } from './recognition';
+import { HELP, missing, newStory, Recognition, rulesFor, withHints, type Draft } from './recognition';
 import { fieldsOf, inField, isExpert, partsOf, statusOf, textOf, withText, type Person, type State } from './rules';
-import type { Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { VoteButton } from './Votes';
 import { AGE, partName, ROLE, SUBJECT, when } from './words';
@@ -14,15 +13,14 @@ interface Props {
   route: string;
   me: Person;
   state: State;
-  dispatch: Dispatch;
 }
 
-export function Write({ route, me, state, dispatch }: Props) {
-  const { extra, canWrite, live } = useContext(Recognition)!;
-  const draft = extra.drafts.find((d) => route === `write-${d.id}` && d.by === me.id && !d.sent);
-  if (draft && canWrite(me)) return <Desk draft={draft} dispatch={dispatch} />;
+export function Write({ route, me, state }: Props) {
+  const { drafts: all, canWrite, live } = useContext(Recognition);
+  const draft = all.find((d) => route === `write-${d.id}` && d.by === me.id);
+  if (draft && canWrite(me)) return <Desk draft={draft} />;
   const admin = me.role === 'admin';
-  const drafts = extra.drafts.filter((d) => d.by === me.id && !d.sent);
+  const drafts = all.filter((d) => d.by === me.id);
   const written = state.stories.filter((s) => (admin ? state.authors[s.id] : state.authors[s.id] === me.id));
   return (
     <main className="page write">
@@ -32,18 +30,19 @@ export function Write({ route, me, state, dispatch }: Props) {
           ? 'Their stories go through the same reviews as all others.'
           : canWrite(me)
             ? 'Your stories go through the same reviews as all others.'
-            : `Story writing opens after ${extra.limits.write} reviewed stories that are in the app. You have ${live(me)}.`}
+            : `Story writing opens after ${state.limits.write} reviewed stories that are in the app. You have ${live(me)}.`}
       </p>
       {canWrite(me) && <Start me={me} />}
-      {drafts.length > 0 && (
+      {canWrite(me) && drafts.length > 0 && (
         <section>
           <h2>Not finished</h2>
+          <p className="note">Kept in this browser only. Nobody else can see it until you send it.</p>
           <ul className="written">
             {drafts.map((d) => (
               <li key={d.id}>
                 <a href={`#write-${d.id}`}>{d.story.title || 'Story without a title'}</a>
                 <span className="note">
-                  {AGE[d.story.ageSet]}, {SUBJECT[d.story.subject].toLowerCase()}. {wordsLeft(d.story)} texts to write
+                  {AGE[d.story.ageSet]}, {SUBJECT[d.story.subject].toLowerCase()}. {missing(d.story) ?? 'Ready to send.'}
                 </span>
               </li>
             ))}
@@ -63,14 +62,14 @@ export function Write({ route, me, state, dispatch }: Props) {
           </ul>
         </section>
       )}
-      {isExpert(me) && <IdeaForm me={me} />}
+      {isExpert(me) && <IdeaForm />}
       <Ideas me={me} state={state} />
     </main>
   );
 }
 
 function Start({ me }: { me: Person }) {
-  const { extra, change } = useContext(Recognition)!;
+  const { drafts, setDrafts } = useContext(Recognition);
   const ages = AGE_SETS.filter((ageSet) => SUBJECTS.some((subject) => inField(me.role, { ageSet, subject })));
   const subjects = SUBJECTS.filter((subject) => inField(me.role, { ageSet: ages[0], subject }));
   const [age, setAge] = useState<AgeSet>(ages[0]);
@@ -81,7 +80,7 @@ function Start({ me }: { me: Person }) {
       onSubmit={(e) => {
         e.preventDefault();
         const id = `${age}-${subject}-r${Date.now().toString(36)}`;
-        change({ drafts: [...extra.drafts, { id, by: me.id, story: newStory(id, age, subject) }] });
+        setDrafts([...drafts, { id, by: me.id, story: newStory(id, age, subject) }]);
         location.hash = `write-${id}`;
       }}
     >
@@ -107,22 +106,20 @@ function Start({ me }: { me: Person }) {
   );
 }
 
-function IdeaForm({ me }: { me: Person }) {
-  const { extra, change } = useContext(Recognition)!;
+function IdeaForm() {
+  const { dispatch } = useContext(Recognition);
   const [text, setText] = useState('');
   return (
     <form
       className="form"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (!text.trim()) return;
-        change({ ideas: [...extra.ideas, { id: `idea-${Date.now()}`, by: me.id, text: text.trim(), at: new Date().toISOString() }] });
-        setText('');
+        if (text.trim() && (await dispatch({ type: 'idea', text: text.trim() }))) setText('');
       }}
     >
       <h2>Send a story idea</h2>
       <label htmlFor="idea">A situation from your work that people should practise</label>
-      <textarea id="idea" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea id="idea" rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
       <p className="note">Everyone on this site can read it. Leave out names and anything that could point to a real person.</p>
       <button className="main" disabled={!text.trim()}>
         Send idea
@@ -132,16 +129,16 @@ function IdeaForm({ me }: { me: Person }) {
 }
 
 function Ideas({ me, state }: { me: Person; state: State }) {
-  const { extra, votes, votesOpen } = useContext(Recognition)!;
+  const { votes, votesOpen } = useContext(Recognition);
   const roleOf = (id: string) => state.people.find((p) => p.id === id)!;
-  if (!extra.ideas.length) return <p>No story ideas yet.</p>;
+  if (!state.ideas.length) return <p>No story ideas yet.</p>;
   return (
     <section>
       <h2>Story ideas</h2>
       {!votesOpen(me) && isExpert(me) && (
-        <p>You can vote for ideas from other professions after {extra.limits.vote} reviewed stories that are in the app.</p>
+        <p>You can vote for ideas from other professions after {state.limits.vote} reviewed stories that are in the app.</p>
       )}
-      {[...extra.ideas].reverse().map((i) => {
+      {[...state.ideas].reverse().map((i) => {
         const by = roleOf(i.by);
         const count = votes(i.id).length;
         return (
@@ -150,7 +147,7 @@ function Ideas({ me, state }: { me: Person; state: State }) {
             <p className="note">
               {by.name}, {ROLE[by.role].toLowerCase()}, {when(i.at)}. {count} {count === 1 ? 'vote' : 'votes'}
             </p>
-            {votesOpen(me) && by.role !== me.role && <VoteButton id={i.id} me={me} what="idea" />}
+            <VoteButton id={i.id} me={me} what="idea" />
           </article>
         );
       })}
@@ -159,19 +156,23 @@ function Ideas({ me, state }: { me: Person; state: State }) {
 }
 
 /** Every text of the story beside the story as a player gets it. It saves with every letter. */
-function Desk({ draft, dispatch }: { draft: Draft; dispatch: Dispatch }) {
-  const { extra, change, example } = useContext(Recognition)!;
+function Desk({ draft }: { draft: Draft }) {
+  const { drafts, setDrafts, dispatch, example } = useContext(Recognition);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [at, setAt] = useState('opening');
   const [seen, setSeen] = useState<string[]>([]);
   const { story } = draft;
-  const save = (next: typeof story, sent?: boolean) =>
-    change({ drafts: extra.drafts.map((d) => (d.id === draft.id ? { ...d, story: next, sent } : d)) });
-  const left = wordsLeft(story);
+  const save = (next: typeof story) => setDrafts(drafts.map((d) => (d.id === draft.id ? { ...d, story: next } : d)));
+  const left = missing(story);
+  const setSource = (change: Partial<NonNullable<typeof story.source>>) => {
+    const { source, ...rest } = story;
+    const next = { title: '', url: '', ...source, ...change };
+    save(next.title || next.url ? { ...rest, source: next } : rest);
+  };
   const send = async () => {
     if (!(await dispatch({ type: 'sendStory', story }))) return;
-    save(story, true);
     location.hash = `story-${story.id}`;
+    setDrafts(drafts.filter((d) => d.id !== draft.id));
   };
   return (
     <main className="page">
@@ -237,9 +238,31 @@ function Desk({ draft, dispatch }: { draft: Draft; dispatch: Dispatch }) {
               {story.cards[part] && <Safer story={story} part={part} save={save} />}
             </fieldset>
           ))}
+          <fieldset className="part-form">
+            <legend>Source</legend>
+            <p className="note">
+              {story.subject === 'cyber-security'
+                ? 'Where the facts come from, such as a government or bank page. The helpline for this age is added by itself.'
+                : 'Only if the story states facts, such as an amount or a rule.'}
+            </p>
+            <div>
+              <label htmlFor="write-source">Name of the source</label>
+              <input id="write-source" maxLength={200} value={story.source?.title ?? ''} onChange={(e) => setSource({ title: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="write-source-url">Its address</label>
+              <input
+                id="write-source-url"
+                type="url"
+                maxLength={500}
+                value={story.source?.url ?? ''}
+                onChange={(e) => setSource({ url: e.target.value })}
+              />
+            </div>
+          </fieldset>
           <div className="save">
-            <p>{left ? `${left} texts are still empty or too long. Everything is saved as you write.` : rulesFor(story)}</p>
-            <button className="main" disabled={left > 0} onClick={send}>
+            <p>{left ? `${left} Your text is saved in this browser as you write.` : rulesFor(story)}</p>
+            <button className="main" disabled={left !== undefined} onClick={send}>
               Send for review
             </button>
           </div>

@@ -2,15 +2,15 @@ import { useContext } from 'react';
 import type { Problem } from '../../src/content/problems';
 import { Medal } from './Medal';
 import { MEDALS, Recognition } from './recognition';
-import { isExpert, type Person } from './rules';
+import { canVoteFor, isExpert, type Person } from './rules';
 
 /** Says whether this story counts for the reviewer, and what it brought. */
 export function Counted(props: { original: Problem; me: Person; seen: string[]; reviewed: boolean }) {
   const { original, me, seen, reviewed } = props;
-  const recognition = useContext(Recognition)!;
+  const recognition = useContext(Recognition);
   if (!reviewed) return null;
   const endings = Object.keys(original.endings).length;
-  if (!recognition.counts(me, original))
+  if (!recognition.counts(me, original.id))
     return (
       <p className="notice">
         You have seen {seen.length} of {endings} endings. The review counts for your page once you have seen them all.
@@ -42,7 +42,7 @@ interface VotesProps {
 
 /** People review in their own profession, and vote for stories outside it. */
 export function Votes({ original, me, reviewed, inOwnField, own }: VotesProps) {
-  const recognition = useContext(Recognition)!;
+  const recognition = useContext(Recognition);
   const votes = recognition.votes(original.id);
   const count = votes.length
     ? `${votes.length} ${votes.length === 1 ? 'reviewer from another field likes' : 'reviewers from other fields like'} this story.`
@@ -57,7 +57,7 @@ export function Votes({ original, me, reviewed, inOwnField, own }: VotesProps) {
         <p>{reviewed ? count : 'This story is in your field, so you review it. You see its votes after your review.'}</p>
       ) : !recognition.votesOpen(me) ? (
         <p>
-          Voting opens for you after {recognition.extra.limits.vote} reviewed stories that are in the app. You have{' '}
+          Voting opens for you after {recognition.state.limits.vote} reviewed stories that are in the app. You have{' '}
           {recognition.live(me)}.
         </p>
       ) : (
@@ -72,10 +72,11 @@ export function Votes({ original, me, reviewed, inOwnField, own }: VotesProps) {
 }
 
 export function VoteButton({ id, me, what }: { id: string; me: Person; what: 'story' | 'idea' }) {
-  const { votes, withVote, change } = useContext(Recognition)!;
+  const { state, votes, dispatch } = useContext(Recognition);
+  if (!canVoteFor(state, id, me)) return null;
   const mine = votes(id).includes(me.id);
   return (
-    <button className={mine ? 'main' : 'outline'} aria-pressed={mine} onClick={() => change({ votes: withVote(id, me) })}>
+    <button className={mine ? 'main' : 'outline'} aria-pressed={mine} onClick={() => dispatch({ type: 'vote', id, on: !mine })}>
       {mine ? 'You voted for it' : `Vote for this ${what}`}
     </button>
   );

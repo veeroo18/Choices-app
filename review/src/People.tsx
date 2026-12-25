@@ -26,6 +26,9 @@ export function People({ state, dispatch }: { state: State; dispatch: Dispatch }
     <main className="page">
       <h1>People</h1>
       <p className="lead">Each person has their own login and one role.</p>
+      <a className="quiet" href="#welcome">
+        See the welcome that new reviewers get
+      </a>
       <ul className="people">
         {state.people.map((p) => (
           <li key={p.id}>
@@ -35,7 +38,7 @@ export function People({ state, dispatch }: { state: State; dispatch: Dispatch }
                 {ROLE[p.role]}. {p.closed ? 'Can’t log in any more. Earlier approvals still count.' : CAN[p.role]}
               </p>
             </div>
-            <span>{recognition ? `${recognition.contribution(p).all} contributions` : [...state.reviews, ...state.translationReviews].filter((r) => r.by === p.id).length + ' reviews'}</span>
+            <span>{p.role !== 'admin' && `${recognition.contribution(p).all} contributions`}</span>
             {server && !p.closed && <LoginLink id={p.id} name={p.name} />}
             {p.role !== 'admin' &&
               (state.log.some((e) => e.by === p.id) ? (

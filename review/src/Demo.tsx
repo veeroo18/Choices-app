@@ -1,24 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pages } from './Pages';
-import { Recognition, recognise, type Extra } from './recognition';
+import { RecognitionProvider } from './RecognitionProvider';
 import { reduce, statusOf, type State } from './rules';
-import { exampleTexts, finishReviews, hearAll, sampleExtra, sampleSeen, sampleState } from './sample';
+import { exampleTexts, finishReviews, hearAll, sampleSeen, sampleState } from './sample';
 import type { Dispatch } from './server';
 import { ROLE } from './words';
 
 /** The click-through version keeps everything in the browser. The real site keeps it on the server. */
-const KEY = 'story-review-demo-5';
+const KEY = 'story-review-demo-6';
+const DRAFTS = `${KEY}-drafts`;
 
 interface Saved {
   state: State;
   me: string;
   seen: Record<string, string[]>;
-  extra: Extra;
 }
 
 const fresh = (): Saved => {
   const state = sampleState();
-  return { state, me: 'admin', seen: sampleSeen(state), extra: sampleExtra() };
+  return { state, me: 'admin', seen: sampleSeen(state) };
 };
 
 function load(): Saved {
@@ -37,16 +37,7 @@ if (import.meta.env.MODE !== 'site' && !location.hash) location.replace('#review
 export function Demo() {
   const [saved, setSaved] = useState(load);
   const [visit, setVisit] = useState(0);
-  const { state, extra, seen } = saved;
-  const recognition = useMemo(
-    () => ({
-      ...recognise(state, extra, seen),
-      extra,
-      change: (next: Partial<Extra>) => setSaved((s) => ({ ...s, extra: { ...s.extra, ...next } })),
-      example: exampleTexts,
-    }),
-    [state, extra, seen],
-  );
+  const { state } = saved;
   const me = state.people.find((p) => p.id === saved.me) ?? state.people[0];
 
   useEffect(() => {
@@ -63,7 +54,7 @@ export function Demo() {
     return next !== state;
   };
   return (
-    <Recognition value={recognition}>
+    <RecognitionProvider key={visit} {...{ state, dispatch }} example={exampleTexts} storageKey={DRAFTS}>
       <div className="demo">
         <p>
           <strong>Click-through version.</strong> The stories are real. The reviewers, their numbers and their comments are examples.
@@ -80,6 +71,11 @@ export function Demo() {
         <button
           onClick={() => {
             setSaved(fresh());
+            try {
+              localStorage.removeItem(DRAFTS);
+            } catch {
+              // See load().
+            }
             setVisit(visit + 1);
           }}
         >
@@ -110,6 +106,6 @@ export function Demo() {
           </section>
         }
       />
-    </Recognition>
+    </RecognitionProvider>
   );
 }

@@ -10,7 +10,7 @@ const PERIOD: Record<Period, string> = { this: 'This month', last: 'Last month',
 
 /** Who gives their time, for everyone on the site to see. */
 export function Reviewers({ me, state }: { me: Person; state: State }) {
-  const recognition = useContext(Recognition)!;
+  const recognition = useContext(Recognition);
   const [period, setPeriod] = useState<Period>('this');
   const [role, setRole] = useState<Role | 'all'>('all');
   const { ranking, reviewers, choices, medals } = recognition;
@@ -28,8 +28,9 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
     <main className="page">
       <h1>Reviewers</h1>
       <p className="lead">
-        {total} contributions {period === 'this' ? 'this month' : period === 'last' ? 'last month' : 'so far'}, all of them
-        given in free time.
+        {total === 0
+          ? 'The people who review the stories in their free time.'
+          : `${total} ${total === 1 ? 'contribution' : 'contributions'} ${period === 'all' ? 'so far' : PERIOD[period].toLowerCase()}, given in free time.`}
       </p>
       {me.role === 'admin' && (
         <a className="quiet" href="#people">
@@ -118,7 +119,7 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
           </p>
         )}
         <p className="note how">
-          One contribution is a story reviewed after seeing every ending, or a note of yours that was solved. Approving and
+          One contribution is a story reviewed after seeing every ending, or a note of yours that someone else solved. Checking a translation counts too. Approving and
           asking for changes count the same. Every story counts once.
         </p>
       </section>
@@ -131,18 +132,19 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
 const FIELD_WEEK = 4;
 
 function AdminPart({ state }: { state: State }) {
-  const { extra, change, votes } = useContext(Recognition)!;
+  const { dispatch, votes } = useContext(Recognition);
   const liked = state.stories
     .map((story) => ({ story, count: votes(story.id).length }))
     .filter((s) => s.count > 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
-  const weeks = Math.ceil(extra.limits.write / FIELD_WEEK);
+  const weeks = Math.ceil(state.limits.write / FIELD_WEEK);
   return (
     <div className="admin-part">
       <section>
         <h2>Most liked by other fields</h2>
         <p className="note">Only you see this list. Votes come from people outside the story’s field.</p>
+        {!liked.length && <p>No votes yet.</p>}
         <ol className="liked">
           {liked.map(({ story, count }) => (
             <li key={story.id}>
@@ -152,7 +154,7 @@ function AdminPart({ state }: { state: State }) {
           ))}
         </ol>
         <a className="quiet" href="#write">
-          Story ideas from reviewers ({extra.ideas.length})
+          Story ideas from reviewers ({state.ideas.length})
           <Icon name="right" />
         </a>
       </section>
@@ -168,8 +170,8 @@ function AdminPart({ state }: { state: State }) {
             <label htmlFor={`limit-${key}`}>{label}</label>
             <select
               id={`limit-${key}`}
-              value={extra.limits[key]}
-              onChange={(e) => change({ limits: { ...extra.limits, [key]: Number(e.target.value) } })}
+              value={state.limits[key]}
+              onChange={(e) => dispatch({ type: 'limits', limits: { ...state.limits, [key]: Number(e.target.value) } })}
             >
               {[5, 10, 25, 50, 100].map((n) => (
                 <option key={n} value={n}>
@@ -181,7 +183,7 @@ function AdminPart({ state }: { state: State }) {
         ))}
         <p className="note">
           With {FIELD_WEEK} new stories a week in each field, a finance or cyber security expert needs at least {weeks} weeks
-          to reach {extra.limits.write}.
+          to reach {state.limits.write}.
         </p>
       </section>
     </div>
