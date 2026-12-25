@@ -1,7 +1,7 @@
 [
   {
-    "id": "13-16-cyber-security-one-small-password",
-    "ageSet": "13-16",
+    "id": "13-17-cyber-security-one-small-password",
+    "ageSet": "13-17",
     "subject": "cyber-security",
     "title": "One small password",
     "opening": "Vivaan wants everything to be easy. Zoya runs your gaming server and trusts nobody. It is Thursday evening.",
@@ -128,8 +128,8 @@
     ]
   },
   {
-    "id": "13-16-cyber-security-leaked-paper",
-    "ageSet": "13-16",
+    "id": "13-17-cyber-security-leaked-paper",
+    "ageSet": "13-17",
     "subject": "cyber-security",
     "title": "The leaked paper",
     "opening": "Maths board exam on Monday. It's Friday night, you've done half the chapters, and Vivaan has just sent you a link with 14 exclamation marks.",
@@ -252,8 +252,8 @@
     ]
   },
   {
-    "id": "13-16-cyber-security-easy-money",
-    "ageSet": "13-16",
+    "id": "13-17-cyber-security-easy-money",
+    "ageSet": "13-17",
     "subject": "cyber-security",
     "title": "Easy money",
     "opening": "Vivaan has found a way to earn ₹2,000 a week. He says you don't have to do anything. That should be the first clue.",
@@ -378,8 +378,8 @@
     ]
   },
   {
-    "id": "13-16-cyber-security-group-photo",
-    "ageSet": "13-16",
+    "id": "13-17-cyber-security-group-photo",
+    "ageSet": "13-17",
     "subject": "cyber-security",
     "title": "The edited photo",
     "opening": "Zoya's gaming group has a new hobby: editing photos of each other. It started with cat ears. It's getting less funny.",
@@ -428,7 +428,7 @@
       },
       "3": {
         "skill": "check",
-        "text": "Next, someone wants to do one with a girl from class 9. \"Send me a photo from her profile.\"",
+        "text": "Next, someone wants to do one with a girl from another class. \"Send me a photo from her profile.\"",
         "left": {
           "label": "Send one, it's public",
           "result": "You sent a photo. She had put it up for her friends and not for this.",
@@ -501,8 +501,8 @@
     ]
   },
   {
-    "id": "13-16-finances-diwali-money",
-    "ageSet": "13-16",
+    "id": "13-17-finances-diwali-money",
+    "ageSet": "13-17",
     "subject": "finances",
     "title": "Diwali money",
     "opening": "Your aunts and uncles gave you money for Diwali. You have ₹3,000, more than you have ever had. Your friend Rohan has already heard about it.",
@@ -615,8 +615,8 @@
     "takeaway": "Wait a night, ask what for, and lend only what you can afford to lose."
   },
   {
-    "id": "13-16-finances-birthday-cafe",
-    "ageSet": "13-16",
+    "id": "13-17-finances-birthday-cafe",
+    "ageSet": "13-17",
     "subject": "finances",
     "title": "The birthday café",
     "opening": "Rohan's birthday is on Saturday, at the new café with the neon lights. You have ₹350 left for this month. You've seen the menu.",
@@ -729,8 +729,8 @@
     "takeaway": "Say your number early. Someone else is hoping you will."
   },
   {
-    "id": "13-16-finances-second-phone",
-    "ageSet": "13-16",
+    "id": "13-17-finances-second-phone",
+    "ageSet": "13-17",
     "subject": "finances",
     "title": "The new phone",
     "opening": "Your phone screen has a crack the shape of Kerala. Everyone in your class seems to have the new X9. Papa says, \"Let's talk about it.\"",
@@ -793,7 +793,7 @@
       },
       "4a": {
         "skill": "weigh",
-        "text": "A boy in class 11 sells his X9 for ₹15,000. No box, no bill. \"Decide today,\" he says.",
+        "text": "A boy at school sells his X9 for ₹15,000. No box, no bill. \"Decide today,\" he says.",
         "left": {
           "label": "Buy it quickly",
           "result": "You borrowed ₹3,000 and bought it. You didn't ask why there was no bill.",
@@ -843,8 +843,8 @@
     "takeaway": "Find out what the problem is before you pay for the answer."
   },
   {
-    "id": "13-16-finances-fest-stall",
-    "ageSet": "13-16",
+    "id": "13-17-finances-fest-stall",
+    "ageSet": "13-17",
     "subject": "finances",
     "title": "The fest stall",
     "opening": "The school fest is in two weeks. You, Rohan and Priya are going to run a stall. The class gives you ₹2,000 to start with.",
@@ -957,8 +957,8 @@
     "takeaway": "Ask ten people before you make a hundred glasses."
   },
   {
-    "id": "13-16-relations-two-sides",
-    "ageSet": "13-16",
+    "id": "13-17-relations-two-sides",
+    "ageSet": "13-17",
     "subject": "relations",
     "title": "Two sides",
     "opening": "Rohan and Priya are your two best friends. They have stopped talking to each other. Both of them talk to you.",
@@ -1071,8 +1071,8 @@
     "takeaway": "You can care about both sides without telling either one a story."
   },
   {
-    "id": "13-16-relations-cousins-marks",
-    "ageSet": "13-16",
+    "id": "13-17-relations-cousins-marks",
+    "ageSet": "13-17",
     "subject": "relations",
     "title": "My cousin's marks",
     "opening": "Results are out. You got 78%, and you're happy with it. Then Ma calls your aunt. Your cousin Ananya got 94%.",
@@ -1185,8 +1185,8 @@
     "takeaway": "Say what you did. The number can't do that for you."
   },
   {
-    "id": "13-16-relations-not-invited",
-    "ageSet": "13-16",
+    "id": "13-17-relations-not-invited",
+    "ageSet": "13-17",
     "subject": "relations",
     "title": "Not in the photo",
     "opening": "It's Sunday morning. You open your phone, and there they are: Rohan, Priya and five others, at the lake. Nobody told you.",
@@ -1299,8 +1299,8 @@
     "takeaway": "Ask before you decide what it means."
   },
   {
-    "id": "13-16-relations-the-audition",
-    "ageSet": "13-16",
+    "id": "13-17-relations-the-audition",
+    "ageSet": "13-17",
     "subject": "relations",
     "title": "The audition",
     "opening": "You and Priya both want the lead role in the school play. You practised together for weeks. The list goes up today.",

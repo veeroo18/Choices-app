@@ -1,7 +1,7 @@
 [
   {
-    "id": "17-40-cyber-security-message-from-neha",
-    "ageSet": "17-40",
+    "id": "18-40-cyber-security-message-from-neha",
+    "ageSet": "18-40",
     "subject": "cyber-security",
     "title": "A message from Neha",
     "opening": "Neha is your oldest friend. It is Tuesday, you are at work, and a WhatsApp message from Neha pops up.",
@@ -126,8 +126,8 @@
     ]
   },
   {
-    "id": "17-40-cyber-security-five-star-job",
-    "ageSet": "17-40",
+    "id": "18-40-cyber-security-five-star-job",
+    "ageSet": "18-40",
     "subject": "cyber-security",
     "title": "Five stars an hour",
     "opening": "Work from home, two hours a day, no experience needed. The message reaches you in a week when your bank balance is looking thin.",
@@ -250,8 +250,8 @@
     ]
   },
   {
-    "id": "17-40-cyber-security-sofa-buyer",
-    "ageSet": "17-40",
+    "id": "18-40-cyber-security-sofa-buyer",
+    "ageSet": "18-40",
     "subject": "cyber-security",
     "title": "The perfect buyer",
     "opening": "You're moving, and the sofa has to go. You put it online for ₹9,000. After four minutes, someone wants it.",
@@ -373,8 +373,8 @@
     ]
   },
   {
-    "id": "17-40-cyber-security-trading-group",
-    "ageSet": "17-40",
+    "id": "18-40-cyber-security-trading-group",
+    "ageSet": "18-40",
     "subject": "cyber-security",
     "title": "The winning group",
     "opening": "Someone has added you to a group called \"Market Winners 77\". You didn't ask for it. 214 people in there are already having a wonderful year.",
@@ -496,8 +496,8 @@
     ]
   },
   {
-    "id": "17-40-finances-just-in-case",
-    "ageSet": "17-40",
+    "id": "18-40-finances-just-in-case",
+    "ageSet": "18-40",
     "subject": "finances",
     "title": "Just in case",
     "opening": "You have finally saved ₹50,000. You call it \"just in case\". Now your friends have found a cheap house in Goa for ten days.",
@@ -610,8 +610,8 @@
     "takeaway": "Look for the choice between all and nothing, and give \"just in case\" a number."
   },
   {
-    "id": "17-40-finances-first-salary",
-    "ageSet": "17-40",
+    "id": "18-40-finances-first-salary",
+    "ageSet": "18-40",
     "subject": "finances",
     "title": "The first salary",
     "opening": "₹28,000. It's your first real salary, and your phone is already lighting up. Everyone you know seems to know what day it is.",
@@ -724,8 +724,8 @@
     "takeaway": "Give each part of your salary a job before the month gives it one."
   },
   {
-    "id": "17-40-finances-cousins-wedding",
-    "ageSet": "17-40",
+    "id": "18-40-finances-cousins-wedding",
+    "ageSet": "18-40",
     "subject": "finances",
     "title": "The wedding season",
     "opening": "Your cousin is getting married in Jaipur. Five functions, four days and a dress code for each. You've just opened the PDF.",
@@ -838,8 +838,8 @@
     "takeaway": "Say your number first, then say yes to the part that matters."
   },
   {
-    "id": "17-40-finances-imrans-loan",
-    "ageSet": "17-40",
+    "id": "18-40-finances-imrans-loan",
+    "ageSet": "18-40",
     "subject": "finances",
     "title": "Till payday",
     "opening": "Imran is a good flatmate. He cooks, he sings, and he knows everybody. Tonight, he turns the music off before he speaks.",
@@ -949,12 +949,11 @@
         "text": "It works for three months. Then a bill comes, and he has to start one step back. He tells you the same evening. The list is still on the fridge, and it's getting shorter."
       }
     },
-    "takeaway": "Ask what the money is for. The answer may be a better place to help.",
-    "adultsOnly": true
+    "takeaway": "Ask what the money is for. The answer may be a better place to help."
   },
   {
-    "id": "17-40-relations-the-joke",
-    "ageSet": "17-40",
+    "id": "18-40-relations-the-joke",
+    "ageSet": "18-40",
     "subject": "relations",
     "title": "The joke",
     "opening": "You and Neha have been friends since you were seven. Neha makes everyone laugh. Lately, some of the jokes are about you.",
@@ -1067,8 +1066,8 @@
     "takeaway": "People can't respect a line they can't see."
   },
   {
-    "id": "17-40-relations-family-shop",
-    "ageSet": "17-40",
+    "id": "18-40-relations-family-shop",
+    "ageSet": "18-40",
     "subject": "relations",
     "title": "The family shop",
     "opening": "Your father has had his electrical shop for 31 years. The sign says \"& Family\". You've just got a job offer in Bengaluru.",
@@ -1181,8 +1180,8 @@
     "takeaway": "Find out what they really need from you. It's often not everything."
   },
   {
-    "id": "17-40-relations-flatmates-dishes",
-    "ageSet": "17-40",
+    "id": "18-40-relations-flatmates-dishes",
+    "ageSet": "18-40",
     "subject": "relations",
     "title": "The dishes",
     "opening": "You, Noor and Imran share a kitchen. There's a pan in the sink. It was there yesterday. It may have a name by now.",
@@ -1295,8 +1294,8 @@
     "takeaway": "Say it while it's still about one pan."
   },
   {
-    "id": "17-40-relations-old-friend",
-    "ageSet": "17-40",
+    "id": "18-40-relations-old-friend",
+    "ageSet": "18-40",
     "subject": "relations",
     "title": "Neha is moving",
     "opening": "Neha is your oldest friend. She has just told you that she's moving to Canada in six weeks. She said it while ordering dosa.",
