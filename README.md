@@ -31,6 +31,14 @@ npm run build      # files to publish, in dist/
 
 Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
 
+## Publish it
+
+Run `npm run build` and upload everything in `dist/`, including the hidden `.htaccess` file, to the root folder of the site. It needs HTTPS to install and work offline. `.htaccess` sets this up on Apache and LiteSpeed hosting, such as Hostinger.
+
+## Android and iOS packages later
+
+The same build can be wrapped with [Capacitor](https://capacitorjs.com). To store data natively there, add another `ProgressStore` next to `src/storage/indexedDbStore.ts` and choose it in `src/main.tsx`.
+
 ## Story review site
 
 `review/` is a separate website where experts review the stories before a release. It runs at review.webio.in on PHP and MySQL.
@@ -46,11 +54,3 @@ The approval rules exist twice, in `review/src/rules.ts` for the pages and in `r
 To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
 
 The app looks at `/release/latest.json` each time it starts, which names the newest file and its SHA-256. It checks and stores a new release (`src/storage/releases.ts`) and shows it at the next start. Offline, or if a check fails, it keeps the stories it has. The app does not play released recordings yet.
-
-## Publish it
-
-Run `npm run build` and upload everything in `dist/`, including the hidden `.htaccess` file, to the root folder of the site. It needs HTTPS to install and work offline. `.htaccess` sets this up on Apache and LiteSpeed hosting, such as Hostinger.
-
-## Android and iOS packages later
-
-The same build can be wrapped with [Capacitor](https://capacitorjs.com). To store data natively there, add another `ProgressStore` next to `src/storage/indexedDbStore.ts` and choose it in `src/main.tsx`.
