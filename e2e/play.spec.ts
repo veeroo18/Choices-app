@@ -119,6 +119,17 @@ test('a small drag puts the card back', async ({ page }) => {
   await expect(swipesMade(page)).toHaveAccessibleName('Swipe 1 of 5');
 });
 
+test('the next card comes even when a busy phone holds the animation up', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Animation.prototype, 'finished', { get: () => new Promise(() => {}) });
+  });
+  await page.reload();
+  await setUp(page, '18 to 40');
+  await openStory(page, 'A message from Neha');
+  await page.locator('.choices button').first().click();
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
+});
+
 test('the back button leaves a story, which waits where it stopped', async ({ page }) => {
   await setUp(page, '41 to 75');
   await openStory(page, 'The ringing phone');

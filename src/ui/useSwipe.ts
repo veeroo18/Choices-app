@@ -5,6 +5,7 @@ import type { Side } from '../game/story';
 const MAX_TILT_DEGREES = 8;
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const VELOCITY_WINDOW_MS = 80;
+const LATEST_MS = 400;
 
 /** True when the phone or the app's own setting asks for calmer motion. */
 export const reducedMotion = () =>
@@ -68,8 +69,15 @@ export function useSwipe(
           }
         : { transform: [start, `translateX(${direction * 150}%) rotate(${direction * MAX_TILT_DEGREES}deg)`] };
     const animation = card.animate(keyframes, { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    // A busy phone can hold the animation up, so the game moves on after a moment either way.
     // The browser cancels the animation if the card is removed early, so there is no answer then.
-    await animation.finished.then(() => onChoose(side), () => {});
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<void>((resolve) => (timer = setTimeout(resolve, LATEST_MS)));
+    await Promise.race([animation.finished, late]).then(
+      () => card.isConnected && onChoose(side),
+      () => {},
+    );
+    clearTimeout(timer);
   };
 
   const release = (event: PointerEvent, cancelled: boolean) => {
