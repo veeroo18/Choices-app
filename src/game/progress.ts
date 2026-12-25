@@ -2,6 +2,7 @@ import { SKILLS, type AgeSet, type Problem, type Skill } from '../content/proble
 import {
   ALL_SUBJECTS,
   INCLUDED_SUBJECT,
+  isWithdrawn,
   picksNeeded,
   pickableSubjects,
   storiesOf,
@@ -260,7 +261,7 @@ export function storiesOfWeek(player: Player, age: AgeSet, week: number): Proble
   return ALL_SUBJECTS.flatMap((subject) =>
     storiesOf(age, subject)
       .slice(week * STORIES_PER_SUBJECT, (week + 1) * STORIES_PER_SUBJECT)
-      .filter((story) => open.includes(subject) || story.id in player.stories),
+      .filter((story) => !isWithdrawn(story.id) && (open.includes(subject) || story.id in player.stories)),
   );
 }
 

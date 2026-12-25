@@ -41,3 +41,19 @@ Run `npm run build` and upload everything in `dist/`, including the hidden `.hta
 ## Android and iOS packages later
 
 The same build can be wrapped with [Capacitor](https://capacitorjs.com). To store data natively there, add another `ProgressStore` next to `src/storage/indexedDbStore.ts` and choose it in `src/main.tsx`.
+
+## Story review site
+
+`review/` is a separate website where experts review the stories before a release. It runs at review.webio.in on PHP and MySQL.
+
+```sh
+npm run review          # click-through version with examples, no server
+npm run review:site     # the real site, in dist-review-site/
+npm run review:test     # tests the real site with a database of its own (needs PHP and MariaDB)
+```
+
+The approval rules exist twice, in `review/src/rules.ts` for the pages and in `review/server/lib/Rules.php` for the server. Change them together: `npm test` runs both on the same random steps when PHP is installed. The database only holds the list of allowed steps, and everything else is worked out from it.
+
+To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
+
+The app looks at `/release/latest.json` each time it starts, which names the newest file and its SHA-256. It checks and stores a new release (`src/storage/releases.ts`) and shows it at the next start. Offline, or if a check fails, it keeps the stories it has. The app does not play released recordings yet.

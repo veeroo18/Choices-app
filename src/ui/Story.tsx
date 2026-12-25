@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { HELPLINES, type AgeSet, type Problem } from '../content/problems';
 import { badges, byAge, skills, strings } from '../content/strings';
-import { storyById } from '../content/subjects';
+import { isWithdrawn, storyById } from '../content/subjects';
 import { weekView, type Action, type Player, type Session } from '../game/progress';
 import { follow, swipesToNewEnding, totalSwipes, type Position, type Side } from '../game/story';
 import { FocusedHeading } from './FocusedHeading';
@@ -30,7 +30,8 @@ interface StageProps extends Props {
 }
 
 export function Story(props: Props) {
-  const problem = storyById(props.session.storyId);
+  const { storyId } = props.session;
+  const problem = isWithdrawn(storyId) ? undefined : storyById(storyId);
   useEffect(() => {
     if (!problem) props.dispatch({ type: 'closeStory' });
   });

@@ -1,9 +1,25 @@
 import { PROBLEMS, type AgeSet, type Problem } from './problems';
 import { typeset } from './typography';
 
-const STORIES: Problem[] = JSON.parse(JSON.stringify(PROBLEMS), (key, value) =>
-  typeof value === 'string' && key !== 'url' && key !== 'id' ? typeset(value) : value,
-);
+const forScreen = (stories: Problem[]): Problem[] =>
+  JSON.parse(JSON.stringify(stories), (key, value) =>
+    typeof value === 'string' && key !== 'url' && key !== 'id' ? typeset(value) : value,
+  );
+
+const byId = new Map(forScreen(PROBLEMS).map((p) => [p.id, p]));
+let withdrawn = new Set<string>();
+
+/**
+ * Adds released stories to the ones built into the app. A story with a known id replaces the
+ * built-in one and keeps its week. Call this before the first render, because pages don't watch it.
+ */
+export function applyRelease(release: { stories: Problem[]; withdrawn: string[] }) {
+  for (const story of forScreen(release.stories)) byId.set(story.id, story);
+  withdrawn = new Set(release.withdrawn);
+}
+
+/** Taken out after a release. It keeps its week, so that the later stories don't move forward. */
+export const isWithdrawn = (id: string) => withdrawn.has(id);
 
 /** Every subject of the plan. One without stories for an age set is shown as coming soon. */
 export const ALL_SUBJECTS = [
@@ -23,7 +39,7 @@ export const FREE_PICKS = 2;
 
 /** The stories of one subject in play order: the first is for week 1, the second for week 2. */
 export function storiesOf(ageSet: AgeSet, subject: SubjectId): Problem[] {
-  return STORIES.filter((p) => p.ageSet === ageSet && p.subject === subject);
+  return [...byId.values()].filter((p) => p.ageSet === ageSet && p.subject === subject);
 }
 
 export const isOpen = (ageSet: AgeSet, subject: SubjectId) => storiesOf(ageSet, subject).length > 0;
@@ -35,5 +51,4 @@ export function pickableSubjects(ageSet: AgeSet): SubjectId[] {
 /** How many subjects the player has to pick, which is fewer than two only if fewer have stories. */
 export const picksNeeded = (ageSet: AgeSet) => Math.min(FREE_PICKS, pickableSubjects(ageSet).length);
 
-const byId = new Map(STORIES.map((p) => [p.id, p]));
 export const storyById = (id: string) => byId.get(id);
