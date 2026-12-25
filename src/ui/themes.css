@@ -1,0 +1,37 @@
+/*
+ * Everything that looks different between age groups. The values are placeholders until the
+ * visual design is ready: change them here and every screen follows.
+ */
+:root {
+  --primary: #1f6f5c;
+  --tint: #cdebe1;
+  --background: #f1f6f4;
+  --paper: #ffffff;
+  --ink: #17211e;
+  --ink-soft: #45524e;
+  --text-scale: 1;
+  --card-radius: 1.5rem;
+  --button-radius: 1rem;
+  --button-height: 3.5rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-age='8-16'] {
+  --primary: #5b3fd1;
+  --tint: #e3dcff;
+  --background: #f5f2ff;
+  --text-scale: 1.1;
+  --card-radius: 2rem;
+  --button-radius: 1.75rem;
+  --button-height: 3.75rem;
+}
+
+:root[data-age='41-75'] {
+  --primary: #1d4f91;
+  --tint: #d6e5fa;
+  --background: #f3f6fa;
+  --text-scale: 1.25;
+  --button-radius: 0.75rem;
+  --card-radius: 1rem;
+  --button-height: 4.25rem;
+}

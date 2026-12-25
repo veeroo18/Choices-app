@@ -1,0 +1,98 @@
+[
+  {
+    "id": "placeholder-young-1",
+    "ageGroup": "8-16",
+    "topic": "Online safety",
+    "situation": "Someone you met in a game asks which school you go to.",
+    "left": {
+      "label": "Tell them",
+      "feedback": "People online are not always who they say they are. Keep your school private.",
+      "smart": false
+    },
+    "right": {
+      "label": "Keep it private",
+      "feedback": "Your school tells people where to find you. You can also tell an adult you trust.",
+      "smart": true
+    }
+  },
+  {
+    "id": "placeholder-young-2",
+    "ageGroup": "8-16",
+    "topic": "Friends",
+    "situation": "Your friends are laughing at a new classmate. They want you to join in.",
+    "left": {
+      "label": "Sit with the new classmate",
+      "feedback": "One friendly person can change someone's whole day.",
+      "smart": true
+    },
+    "right": {
+      "label": "Laugh along",
+      "feedback": "It feels easier right now, but it hurts someone who is already alone.",
+      "smart": false
+    }
+  },
+  {
+    "id": "placeholder-adult-1",
+    "ageGroup": "17-40",
+    "topic": "Money",
+    "situation": "Your phone still works, but a new model is out and you would need a loan to buy it.",
+    "left": {
+      "label": "Take the loan",
+      "feedback": "You would pay interest on something that loses value from the first day.",
+      "smart": false
+    },
+    "right": {
+      "label": "Keep my phone",
+      "feedback": "You keep the money, and you can save towards a phone when you need one.",
+      "smart": true
+    }
+  },
+  {
+    "id": "placeholder-adult-2",
+    "ageGroup": "17-40",
+    "topic": "Work",
+    "situation": "You made a mistake at work that nobody has noticed yet.",
+    "left": {
+      "label": "Tell my manager",
+      "feedback": "Early news is easier to fix, and it shows people they can rely on you.",
+      "smart": true
+    },
+    "right": {
+      "label": "Wait and see",
+      "feedback": "Mistakes often grow while they wait, and the silence can look worse than the error.",
+      "smart": false
+    }
+  },
+  {
+    "id": "placeholder-senior-1",
+    "ageGroup": "41-75",
+    "topic": "Scams",
+    "situation": "A caller says they are from your bank and asks for the code you just received.",
+    "left": {
+      "label": "Read out the code",
+      "feedback": "That code can give the caller access to your account. A real bank will not ask for it.",
+      "smart": false
+    },
+    "right": {
+      "label": "Hang up and call the bank",
+      "feedback": "Calling the number on your card means you know who you are talking to.",
+      "smart": true
+    }
+  },
+  {
+    "id": "placeholder-senior-2",
+    "ageGroup": "41-75",
+    "topic": "Family",
+    "situation": "A relative asks to borrow a large part of your savings and needs an answer today.",
+    "left": {
+      "label": "Ask for time to think",
+      "feedback": "A day or two lets you check what you can afford and agree on clear terms.",
+      "smart": true
+    },
+    "right": {
+      "label": "Say yes now",
+      "feedback": "Pressure to decide today is a good reason to slow down.",
+      "smart": false
+    }
+  }
+]

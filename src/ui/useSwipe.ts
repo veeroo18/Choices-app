@@ -1,0 +1,89 @@
+import { useRef, type PointerEvent } from 'react';
+import { swipeDecision } from '../game/swipe';
+import type { Side } from '../game/types';
+
+const MAX_TILT_DEGREES = 12;
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const VELOCITY_WINDOW_MS = 80;
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Lets a card be dragged sideways and thrown to either side. The position is written straight
+ * to the element, so React does not re-render while the finger moves.
+ */
+export function useSwipe(onChoose: (side: Side) => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; startX: number; samples: { x: number; t: number }[] }>(null);
+  const leaving = useRef(false);
+
+  const place = (offset: number) => {
+    const card = ref.current!;
+    const progress = Math.max(-1, Math.min(1, offset / card.offsetWidth));
+    card.style.transform = `translateX(${offset}px) rotate(${progress * MAX_TILT_DEGREES}deg)`;
+    card.dataset.towards = offset === 0 ? '' : offset < 0 ? 'left' : 'right';
+  };
+
+  const currentOffset = () => new DOMMatrix(getComputedStyle(ref.current!).transform).m41;
+
+  const returnToMiddle = () => {
+    const card = ref.current!;
+    const from = card.style.transform;
+    place(0);
+    if (!reducedMotion()) {
+      card.animate({ transform: [from, card.style.transform] }, { duration: 250, easing: EASE_OUT });
+    }
+  };
+
+  const flyOut = async (side: Side) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const card = ref.current!;
+    const from = getComputedStyle(card).transform;
+    const direction = side === 'left' ? -1 : 1;
+    const to = `translateX(${direction * 150}%) rotate(${direction * MAX_TILT_DEGREES}deg)`;
+    const keyframes = reducedMotion() ? { opacity: [1, 0] } : { transform: [from, to] };
+    const animation = card.animate(keyframes, { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    // The browser cancels the animation if the card is removed early, so there is no answer then.
+    await animation.finished.then(() => onChoose(side), () => {});
+  };
+
+  const release = (event: PointerEvent, cancelled: boolean) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    drag.current = null;
+
+    const recent = current.samples.filter((s) => event.timeStamp - s.t <= VELOCITY_WINDOW_MS);
+    const first = recent[0];
+    const elapsed = first ? event.timeStamp - first.t : 0;
+    const velocity = elapsed > 0 ? (event.clientX - first.x) / elapsed : 0;
+    const offset = event.clientX - current.startX;
+    const side = cancelled ? null : swipeDecision(offset, velocity, ref.current!.offsetWidth);
+    if (side) flyOut(side);
+    else returnToMiddle();
+  };
+
+  const handlers = {
+    onPointerDown: (event: PointerEvent) => {
+      if (leaving.current || drag.current || event.button !== 0) return;
+      const card = ref.current!;
+      // Catch a card that is still on its way back, from where it is now.
+      const offset = currentOffset();
+      card.getAnimations().forEach((animation) => animation.cancel());
+      place(offset);
+      card.setPointerCapture(event.pointerId);
+      drag.current = { id: event.pointerId, startX: event.clientX - offset, samples: [] };
+    },
+    onPointerMove: (event: PointerEvent) => {
+      const current = drag.current;
+      if (!current || current.id !== event.pointerId) return;
+      current.samples.push({ x: event.clientX, t: event.timeStamp });
+      if (current.samples.length > 20) current.samples.shift();
+      place(event.clientX - current.startX);
+    },
+    onPointerUp: (event: PointerEvent) => release(event, false),
+    onPointerCancel: (event: PointerEvent) => release(event, true),
+  };
+
+  return { ref, handlers, flyOut };
+}
