@@ -40,7 +40,10 @@ export interface Player {
   readAloud: boolean;
   calm: boolean;
   sound: boolean;
+  vibration: boolean;
   session: Session | null;
+  /** Other stories that were left part of the way through, by story id. */
+  paused: Record<string, Session>;
   stories: Record<string, StoryRecord>;
   /** Times a different answer was given after the pause. */
   secondThoughts: number;
@@ -67,7 +70,7 @@ export type Action =
   | { type: 'show'; stage: 'card' | 'path' | 'done' }
   | { type: 'replay'; from: 'start' | 'newEnding' }
   | { type: 'closeStory' }
-  | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound'; on: boolean }
+  | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration'; on: boolean }
   | { type: 'openNextWeek' }
   | { type: 'restore'; progress: Progress }
   | { type: 'deleteAll' };
@@ -80,7 +83,9 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   readAloud: age === '8-12',
   calm: age === '41-75',
   sound: true,
+  vibration: true,
   session: null,
+  paused: {},
   stories: {},
   secondThoughts: 0,
   saferChoices: 0,
@@ -120,8 +125,7 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return picks.length === picksNeeded(age) ? { ...player, picks } : player;
     }
     case 'openStory':
-      if (session?.storyId === action.storyId && session.stage !== 'done') return player;
-      return { ...player, session: { storyId: action.storyId, swipes: [], stage: 'opening' } };
+      return openStory(player, action.storyId);
     case 'begin':
       return session ? { ...player, session: { ...session, stage: 'card' } } : player;
     case 'swipe':
@@ -143,6 +147,25 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
     case 'openNextWeek':
       return { ...player, extraWeeks: player.extraWeeks + 1 };
   }
+}
+
+/** Part of the way through: at least one swipe made, and no ending yet. */
+const isUnfinished = (session: Session | null) =>
+  Boolean(session?.swipes.length) && (session!.stage === 'card' || session!.stage === 'pause');
+
+export function unfinishedStories(player: Player): string[] {
+  return [...(isUnfinished(player.session) ? [player.session!.storyId] : []), ...Object.keys(player.paused)];
+}
+
+function openStory(player: Player, storyId: string): Player {
+  const { session } = player;
+  if (session?.storyId === storyId && session.stage !== 'done') return player;
+  const { [storyId]: waiting, ...others } = player.paused;
+  return {
+    ...player,
+    session: waiting ?? { storyId, swipes: [], stage: 'opening' },
+    paused: session && isUnfinished(session) ? { ...others, [session.storyId]: session } : others,
+  };
 }
 
 function swipe(player: Player, age: AgeSet, session: Session, side: Side): Player {
@@ -189,9 +212,11 @@ export const STORIES_PER_SUBJECT = 1;
 /** Weeks that an unplayed story stays, counting the one it arrives in. */
 export const WEEKS_KEPT = 4;
 
+const DAY = 86_400_000;
+
 /** Days since 1970 of the Monday that starts the week of a date. 1970-01-01 was a Thursday. */
 function monday(date: string): number {
-  const day = Date.parse(`${date}T00:00:00Z`) / 86_400_000;
+  const day = Date.parse(`${date}T00:00:00Z`) / DAY;
   return day - ((((day + 3) % 7) + 7) % 7);
 }
 
@@ -218,6 +243,7 @@ const weeksWritten = (player: Player, age: AgeSet) =>
 export function weekView(player: Player, age: AgeSet, today: string) {
   const week = weekIndex(player, today);
   const finished = (story: Problem) => story.id in player.stories;
+  const unfinished = unfinishedStories(player);
   const stories = storiesOfWeek(player, age, week);
   const earlier = Array.from({ length: Math.min(week, weeksWritten(player, age)) }, (_, w) =>
     storiesOfWeek(player, age, w).map((story) => ({ story, weeksOld: week - w })),
@@ -229,9 +255,16 @@ export function weekView(player: Player, age: AgeSet, today: string) {
     done: stories.filter(finished).length,
     /** Unplayed stories of earlier weeks. One that was started stays until it is finished. */
     saved: earlier
-      .filter((e) => e.weeksOld < WEEKS_KEPT || e.story.id === player.session?.storyId)
-      .map((e) => e.story)
-      .filter((s) => !finished(s)),
+      .filter((e) => e.weeksOld < WEEKS_KEPT || unfinished.includes(e.story.id))
+      .filter((e) => !finished(e.story))
+      .map(({ story, weeksOld }) => ({
+        story,
+        /** The last day it is there, as YYYY-MM-DD, or null for one that waits to be finished. */
+        until:
+          weeksOld < WEEKS_KEPT
+            ? new Date((monday(today) + (WEEKS_KEPT - weeksOld) * 7 - 1) * DAY).toISOString().slice(0, 10)
+            : null,
+      })),
     /** Finished stories of earlier weeks. They stay open for replays. */
     finishedBefore: earlier.map((e) => e.story).filter(finished),
     moreWritten: week < weeksWritten(player, age) - 1,
@@ -278,6 +311,20 @@ export function earnedBadges(player: Player, age: AgeSet): Badge[] {
   return BADGES.filter((b) => earned[b]);
 }
 
+/** Fills in settings that were added after a player was saved. */
+export function withDefaults(progress: Progress): Progress {
+  const players = Object.entries(progress.players).map(([age, player]) => [
+    age,
+    { ...newPlayer(age as AgeSet, player.startedOn), ...player },
+  ]);
+  return { ...progress, players: Object.fromEntries(players) };
+}
+
+const isStories = (value: unknown): value is Player['stories'] =>
+  typeof value === 'object' &&
+  value !== null &&
+  Object.values(value).every((r) => [r?.endings, r?.cards, r?.lastSwipes].every(Array.isArray));
+
 /** Checks a backup file before it replaces what is saved. */
 export function parseBackup(text: string): Progress | null {
   try {
@@ -287,9 +334,8 @@ export function parseBackup(text: string): Progress | null {
     for (const age of ['8-12', '13-17', '18-40', '41-75'] as const) {
       const saved = data.players[age];
       if (!saved) continue;
-      if (!Array.isArray(saved.picks) || typeof saved.stories !== 'object' || Number.isNaN(monday(saved.startedOn)))
-        return null;
-      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, session: null };
+      if (!Array.isArray(saved.picks) || !isStories(saved.stories) || Number.isNaN(monday(saved.startedOn))) return null;
+      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, session: null, paused: {} };
     }
     return { version: 2, age: data.age in players ? data.age : null, players };
   } catch {

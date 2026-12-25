@@ -92,7 +92,7 @@ for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
     }
     await button(page, 'Open next week now').click();
     await expect(page.getByRole('img', { name: /^0 of \d done this week/ })).toBeVisible();
-    await page.getByText(`Saved from earlier weeks (${total - 2})`).click();
+    await page.getByText(`Saved stories (${total - 2})`).click();
     await expect(page.locator('details[open] .story')).toHaveCount(total - 2);
     await page.getByText('Finished before (2)').click();
     await expect(page.locator('details .story[data-state=done]')).toHaveCount(2);

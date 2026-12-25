@@ -14,8 +14,12 @@ export const reducedMotion = () =>
  * Lets a card be dragged sideways and thrown to either side. The position is written straight
  * to the element, so React does not re-render while the finger moves. With `turns`, the card
  * turns over in place when it is chosen, because the same card comes back after the pause.
+ * `onLeave` runs as soon as the card is let go, and `onChoose` once it is gone.
  */
-export function useSwipe(onChoose: (side: Side) => void, turns = false) {
+export function useSwipe(
+  onChoose: (side: Side) => void,
+  { turns = false, onLeave }: { turns?: boolean; onLeave: (side: Side) => void },
+) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; startX: number; samples: { x: number; t: number }[] }>(null);
   const leaving = useRef(false);
@@ -25,6 +29,11 @@ export function useSwipe(onChoose: (side: Side) => void, turns = false) {
     const progress = Math.max(-1, Math.min(1, offset / card.offsetWidth));
     card.style.transform = `translateX(${offset}px) rotate(${reducedMotion() ? 0 : progress * MAX_TILT_DEGREES}deg)`;
     card.dataset.towards = offset === 0 ? '' : offset < 0 ? 'left' : 'right';
+    // The layers of the picture shift a little against each other, for depth.
+    const depth = reducedMotion() ? 0 : -14 * progress;
+    card.querySelectorAll<SVGElement>('[data-depth]').forEach((layer) => {
+      layer.style.transform = `translateX(${depth * Number(layer.dataset.depth)}px)`;
+    });
   };
 
   const currentOffset = () => new DOMMatrix(getComputedStyle(ref.current!).transform).m41;
@@ -41,6 +50,7 @@ export function useSwipe(onChoose: (side: Side) => void, turns = false) {
   const flyOut = async (side: Side) => {
     if (leaving.current) return;
     leaving.current = true;
+    onLeave(side);
     const card = ref.current!;
     const offset = currentOffset();
     card.dataset.towards = side;

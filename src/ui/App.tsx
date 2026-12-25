@@ -23,7 +23,8 @@ export function App({ store }: { store: ProgressStore }) {
 
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
-    dataset.age = age ?? '';
+    // The pages before an age is picked use the neutral look.
+    dataset.age = age ?? '18-40';
     dataset.calm = String(player?.calm ?? false);
     const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);

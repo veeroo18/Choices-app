@@ -7,6 +7,7 @@ import {
   reduce,
   skillLevels,
   STORIES_PER_SUBJECT,
+  unfinishedStories,
   weekIndex,
   weekView,
   type Action,
@@ -43,8 +44,10 @@ it('adds unplayed stories to the next weeks, and lets them go after four', () =>
   let p = start();
   const [played, ...unplayed] = weekView(player(p), '18-40', FRIDAY).stories;
   p = run(play(p, played.id), { type: 'closeStory' });
-  const ids = (date: string) => weekView(player(p), '18-40', date).saved.map((s) => s.id);
+  const ids = (date: string) => weekView(player(p), '18-40', date).saved.map((s) => s.story.id);
   expect(ids('2026-12-28')).toEqual(unplayed.map((s) => s.id));
+  // Four weeks count from Monday 21 December, so Sunday 17 January is the last day.
+  expect(weekView(player(p), '18-40', '2026-12-28').saved[0].until).toBe('2027-01-17');
   expect(ids('2027-01-17')).toEqual(expect.arrayContaining(unplayed.map((s) => s.id)));
   for (const s of unplayed) expect(ids('2027-01-18')).not.toContain(s.id);
   // Finished ones stay for replays, and so does one that is half played.
@@ -115,5 +118,17 @@ it('keeps each age separate, and asks a parent only for the young ones', () => {
 it('restores a backup and refuses other files', () => {
   const p = start();
   expect(parseBackup(JSON.stringify(p))).toEqual(p);
-  for (const bad of ['', '{}', 'null', '{"version":2,"players":{"8-12":{}}}']) expect(parseBackup(bad)).toBeNull();
+  const noStories = JSON.stringify({ ...p, players: { '18-40': { ...player(p), stories: null } } });
+  for (const bad of ['', '{}', 'null', '{"version":2,"players":{"8-12":{}}}', noStories]) expect(parseBackup(bad)).toBeNull();
+});
+
+it('keeps every story that was left part of the way through', () => {
+  let p = start();
+  const [a, b] = weekView(player(p), '18-40', FRIDAY).stories;
+  p = run(p, { type: 'openStory', storyId: a.id }, { type: 'begin' }, left, right);
+  p = run(p, { type: 'openStory', storyId: b.id }, { type: 'begin' }, left);
+  expect(unfinishedStories(player(p)).sort()).toEqual([a.id, b.id].sort());
+  p = run(p, { type: 'openStory', storyId: a.id });
+  expect(player(p).session).toMatchObject({ storyId: a.id, swipes: ['left', 'right'], stage: 'card' });
+  expect(unfinishedStories(player(p)).sort()).toEqual([a.id, b.id].sort());
 });

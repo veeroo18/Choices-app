@@ -1,6 +1,6 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { byAge, strings } from '../content/strings';
-import { WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
+import { unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { WeekMarks } from './Lens';
@@ -19,22 +19,23 @@ export function Week({ age, player, today, dispatch }: Props) {
   const text = byAge[age];
   const { week, stories, done, saved, finishedBefore, moreWritten } = weekView(player, age, today);
   const allDone = stories.length > 0 && done === stories.length;
-  const started = player.session && player.session.stage !== 'done' ? player.session.storyId : null;
-  const waiting = [...stories, ...saved];
-  const next = waiting.find((s) => s.id === started) ?? waiting.find((s) => !(s.id in player.stories));
+  const started = unfinishedStories(player);
+  const waiting = [...stories, ...saved.map((s) => s.story)];
+  const next = waiting.find((s) => started.includes(s.id)) ?? waiting.find((s) => !(s.id in player.stories));
 
   const open = (story: Problem) => {
     dispatch({ type: 'openStory', storyId: story.id });
     go('story');
   };
-  const item = (story: Problem) => (
+  const item = (story: Problem, until?: string | null) => (
     <StoryItem
       key={story.id}
       age={age}
       story={story}
       endings={player.stories[story.id]?.endings.length ?? 0}
       now={story === next}
-      started={story.id === started}
+      started={started.includes(story.id)}
+      until={until}
       onOpen={() => open(story)}
     />
   );
@@ -45,22 +46,22 @@ export function Week({ age, player, today, dispatch }: Props) {
         <FocusedHeading>{allDone ? text.weekDone : text.week}</FocusedHeading>
         <WeekMarks done={done} total={stories.length} label={strings.doneOf(done, stories.length)} />
       </header>
-      {started && <p>{strings.carryOnNote}</p>}
-      <ol className="stories">{stories.map(item)}</ol>
+      {started.length > 0 && <p>{strings.carryOnNote}</p>}
+      <ol className="stories">{stories.map((s) => item(s))}</ol>
       <p className="small">
         {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
       </p>
 
       {saved.length > 0 && (
-        <details open={saved.includes(next!)}>
+        <details open={saved.some((s) => s.story === next)}>
           <summary>{strings.saved(saved.length)}</summary>
-          <ol className="stories plain">{saved.map(item)}</ol>
+          <ol className="stories plain">{saved.map((s) => item(s.story, s.until))}</ol>
         </details>
       )}
       {finishedBefore.length > 0 && (
         <details>
           <summary>{strings.finishedBefore(finishedBefore.length)}</summary>
-          <ol className="stories plain">{finishedBefore.map(item)}</ol>
+          <ol className="stories plain">{finishedBefore.map((s) => item(s))}</ol>
         </details>
       )}
 
@@ -84,10 +85,12 @@ interface ItemProps {
   endings: number;
   now: boolean;
   started: boolean;
+  /** The last day of a saved story. */
+  until?: string | null;
   onOpen: () => void;
 }
 
-function StoryItem({ age, story, endings, now, started, onOpen }: ItemProps) {
+function StoryItem({ age, story, endings, now, started, until, onOpen }: ItemProps) {
   const text = byAge[age];
   const done = endings > 0;
   const total = Object.keys(story.endings).length;
@@ -105,7 +108,7 @@ function StoryItem({ age, story, endings, now, started, onOpen }: ItemProps) {
         <span className="story-text">
           <span className="small">{text.subjects[story.subject]}</span>
           <strong>{story.title}</strong>
-          <span className="small">{done ? strings.endingsFound(endings, total) : strings.storyLength}</span>
+          <span className="small">{started ? strings.partWay : done ? strings.endingsFound(endings, total) : until ? strings.hereUntil(until) : strings.storyLength}</span>
         </span>
         {now && (
           <span className="main story-start">

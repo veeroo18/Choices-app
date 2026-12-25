@@ -11,6 +11,7 @@ import { Picture } from './Picture';
 import { Road } from './Road';
 import { canSpeak, say, useReadAloud } from './speech';
 import { go } from './useRoute';
+import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
 
 const PAUSE_MS = 3000;
@@ -113,10 +114,21 @@ function Decision({
 }: StageProps & { current: NonNullable<Position['card']> }) {
   const again = position.first !== null;
   const isFirstThought = Boolean(card.pause) && !again;
-  const choose = (side: Side) => dispatch({ type: 'swipe', side });
-  const { ref, handlers, flyOut } = useSwipe(choose, isFirstThought);
+  const sounds = useSounds(age, player);
+  const choose = (side: Side) => {
+    dispatch({ type: 'swipe', side });
+    if (isFirstThought) sounds('pause');
+    // Let the note of the last swipe ring before the tune ends.
+    else if (!problem.cards[card[side].next]) setTimeout(() => sounds('ending'), 250);
+  };
+  const onLeave = (side: Side) => sounds(`swipe-${side}`, session.swipes.length);
+  const { ref, handlers, flyOut } = useSwipe(choose, { turns: isFirstThought, onLeave });
   // Keyboards and screen readers click with detail 0. They get the answer without the motion.
-  const onClick = (side: Side) => (event: MouseEvent) => (event.detail === 0 ? choose(side) : flyOut(side));
+  const onClick = (side: Side) => (event: MouseEvent) => {
+    if (event.detail > 0) return flyOut(side);
+    onLeave(side);
+    choose(side);
+  };
 
   const hint = again ? strings.againHint : isFirstThought ? strings.firstThoughtHint : byAge[age].swipeHint;
   const text = `${card.pause ? `${hint} ` : ''}${card.text} ${card.left.label}, or ${card.right.label}?`;
@@ -213,7 +225,17 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
 }
 
 /** What each choice led to. The road bends to the side of every swipe. */
-function Path({ position, dispatch }: StageProps) {
+function Path({ age, player, problem, session, position, today, dispatch }: StageProps) {
+  const sounds = useSounds(age, player);
+  const onNext = () => {
+    const { done, stories } = weekView(player, age, today);
+    const { levels = [], badges: earned = [] } = session.gained ?? {};
+    const firstTime = player.stories[problem.id]?.endings.length === 1;
+    if (firstTime && done === stories.length && stories.some((s) => s.id === problem.id)) sounds('week');
+    else if (levels.length) sounds('level');
+    else if (earned.length) sounds('badge');
+    dispatch({ type: 'show', stage: 'done' });
+  };
   return (
     <div className="play">
       <FocusedHeading className="center">{strings.pathTitle}</FocusedHeading>
@@ -239,7 +261,7 @@ function Path({ position, dispatch }: StageProps) {
           </li>
         ))}
       </ol>
-      <button className="main" onClick={() => dispatch({ type: 'show', stage: 'done' })}>
+      <button className="main" onClick={onNext}>
         {strings.next}
         <Icon name="right" />
       </button>

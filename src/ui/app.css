@@ -1,12 +1,15 @@
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --font-text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
+}
+
+[data-age] {
+  --font-text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
 body {
@@ -263,18 +266,26 @@ button[aria-disabled='true'] {
   width: 3.125rem;
 }
 
+.subject-icon svg {
+  overflow: visible;
+}
+
 .picture {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   overflow: hidden;
   background: var(--panel);
 }
 
-.picture .subject-icon {
+.picture .scene {
   position: absolute;
-  width: min(70%, 11rem);
-  height: 85%;
+  inset: 0;
+}
+
+/* Small pictures keep still. Only the story that is up next moves. */
+.story:not([data-state='now']) .scene *,
+.subject[data-soon='true'] .scene * {
+  animation: none !important;
 }
 
 .check {
@@ -468,6 +479,100 @@ nav a[aria-current] {
   background: none;
   color: var(--soft);
   box-shadow: inset 0 0 0 2px var(--soft);
+}
+
+.subject .picture {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: calc(var(--r-button) * 0.6);
+}
+
+.subject[data-soon='true'] .picture {
+  opacity: 0.5;
+}
+
+/* 8 to 12: bubbles. */
+[data-age='8-12'] .subjects,
+[data-age='13-17'] .subjects {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+[data-age='8-12'] .subjects li:first-child,
+[data-age='13-17'] .subjects li:first-child {
+  grid-column: 1 / -1;
+}
+
+:is([data-age='8-12'], [data-age='13-17']) .subjects li:not(:first-child) .subject {
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+:is([data-age='8-12'], [data-age='13-17']) .subjects li:not(:first-child) .check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+:is([data-age='8-12'], [data-age='13-17']) .subject[aria-pressed='false'] .check {
+  background: var(--paper);
+}
+
+[data-age='8-12'] .subject .picture {
+  border-radius: 50%;
+}
+
+[data-age='8-12'] .subjects li:not(:first-child) .picture {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+/* 13 to 17: stickers that sit straight once they are picked. */
+[data-age='13-17'] .subjects li:not(:first-child) .picture {
+  width: 100%;
+  height: 5.5rem;
+}
+
+[data-age='13-17'] .subjects li:nth-child(even) .subject[aria-pressed='false'] {
+  transform: rotate(-2deg);
+}
+
+[data-age='13-17'] .subjects li:nth-child(odd) .subject[aria-pressed='false'] {
+  transform: rotate(2deg);
+}
+
+[data-age='13-17'] .subject {
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 160ms ease;
+}
+
+/* 18 to 40: the name first, the picture at the end of the strip. */
+[data-age='18-40'] .subject {
+  overflow: hidden;
+  padding: 0 0 0 1rem;
+}
+
+[data-age='18-40'] .subject strong {
+  font: var(--weight-display) calc(var(--size-body) * 1.2) / 1.1 var(--font-display);
+}
+
+[data-age='18-40'] .subject .picture {
+  order: 3;
+  align-self: stretch;
+  width: 6rem;
+  height: auto;
+  min-height: 4.25rem;
+  border-radius: 0;
+}
+
+[data-age='18-40'] .subject[aria-pressed='true'] .picture {
+  margin: 3px 3px 3px 0;
+  border-radius: 0 calc(var(--r-button) - 3px) calc(var(--r-button) - 3px) 0;
 }
 
 /* ---------- the week: the same list, laid out for each age ---------- */
@@ -891,6 +996,11 @@ div.play-text {
   color: inherit;
 }
 
+[data-age='41-75'] .pause-lens .small {
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
 .pause-lens strong {
   font: var(--weight-display) calc(var(--size-body) * 1.15) / 1.12 var(--font-display);
 }
@@ -1273,6 +1383,7 @@ li:nth-child(n + 5)[data-in] {
   .switch::after,
   button,
   .main,
+  .subject,
   .choices button {
     transition: none;
   }

@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Smart Choices',
         short_name: 'Choices',
         description: 'Practise making smarter choices in real-life situations.',
-        theme_color: '#f0f1f5',
-        background_color: '#f0f1f5',
+        theme_color: '#f1efea',
+        background_color: '#f1efea',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

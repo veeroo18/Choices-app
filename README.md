@@ -24,7 +24,8 @@ npm run build      # files to publish, in dist/
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
-| Colours, text size and shapes for each age group | `src/ui/themes.css` |
+| Pictures, sounds and colours for each age group | `src/kit/`, see its README |
+| Text size and fonts for each age group | `src/ui/themes.css` |
 | Rules of the game | `src/game/` |
 | Saving on the device | `src/storage/` |
 

@@ -1,0 +1,113 @@
+/* Colours, type and shape for each age. Made by tokens.py: change themes.py, not this file. */
+
+[data-age="8-12"] {
+  color-scheme: light;
+  --ground: #CFEFFF;
+  --paper: #FFFFFF;
+  --panel: #FFE7A8;
+  --ink: #10303B;
+  --soft: #3D5B66;
+  --line: #9CD5F2;
+  --a: #FFC629;
+  --b: #52ABF5;
+  --mix: #33690F;
+  --on-a: #10303B;
+  --on-b: #10303B;
+  --on-mix: #FFFFFF;
+  --mix-soft: #DCEFCF;
+  --overlap: #528526;
+  --blend: multiply;
+  --font-display: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --weight-display: 800;
+  --font-text: 'Atkinson Hyperlegible Next', sans-serif;
+  --size-body: 18px;
+  --size-small: 16px;
+  --size-title: 30px;
+  --size-card: 26px;
+  --r-card: 32px;
+  --r-button: 26px;
+}
+
+[data-age="13-17"] {
+  color-scheme: dark;
+  --ground: #15122E;
+  --paper: #231E4C;
+  --panel: #2E2764;
+  --ink: #F6F2FF;
+  --soft: #BDB5E6;
+  --line: #41387F;
+  --a: #FF6FA8;
+  --b: #3DD6F5;
+  --mix: #FFEAF5;
+  --on-a: #15122E;
+  --on-b: #15122E;
+  --on-mix: #15122E;
+  --mix-soft: #3D3480;
+  --overlap: #FFFFFF;
+  --blend: screen;
+  --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --weight-display: 800;
+  --font-text: 'Atkinson Hyperlegible Next', sans-serif;
+  --size-body: 17px;
+  --size-small: 15px;
+  --size-title: 32px;
+  --size-card: 23px;
+  --r-card: 24px;
+  --r-button: 22px;
+}
+
+[data-age="18-40"] {
+  color-scheme: light;
+  --ground: #F1EFEA;
+  --paper: #FFFFFF;
+  --panel: #E2DED5;
+  --ink: #1D1B26;
+  --soft: #5A564F;
+  --line: #D5D1C7;
+  --a: #3457F5;
+  --b: #FF7048;
+  --mix: #1D1B26;
+  --on-a: #FFFFFF;
+  --on-b: #1D1B26;
+  --on-mix: #FFFFFF;
+  --mix-soft: #E3DFD6;
+  --overlap: #342645;
+  --blend: multiply;
+  --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --weight-display: 700;
+  --font-text: 'Atkinson Hyperlegible Next', sans-serif;
+  --size-body: 17px;
+  --size-small: 15px;
+  --size-title: 36px;
+  --size-card: 24px;
+  --r-card: 14px;
+  --r-button: 12px;
+}
+
+[data-age="41-75"] {
+  color-scheme: light;
+  --ground: #EFE7D8;
+  --paper: #FFFBF2;
+  --panel: #F1E6D2;
+  --ink: #2B2A22;
+  --soft: #5C5646;
+  --line: #D3C5AB;
+  --a: #8DB5A0;
+  --b: #E3AE93;
+  --mix: #2F5646;
+  --on-a: #2B2A22;
+  --on-b: #2B2A22;
+  --on-mix: #FFFBF2;
+  --mix-soft: #D9E3D5;
+  --overlap: #4B773B;
+  --blend: multiply;
+  --font-display: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --weight-display: 700;
+  --font-text: 'Atkinson Hyperlegible Next', sans-serif;
+  --size-body: 20px;
+  --size-small: 18px;
+  --size-title: 34px;
+  --size-card: 25px;
+  --r-card: 20px;
+  --r-button: 16px;
+}
