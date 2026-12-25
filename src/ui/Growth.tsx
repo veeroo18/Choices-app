@@ -1,51 +1,165 @@
-import { SKILLS, type AgeSet } from '../content/problems';
-import { BADGES, earnedBadges, MAX_LEVEL, skillLevels, weekView, type Player } from '../game/progress';
+import { useMemo, type ReactNode } from 'react';
+import { SKILLS, type AgeSet, type Skill } from '../content/problems';
+import { storyIn } from '../content/subjects';
+import {
+  BADGES,
+  earnedBadges,
+  newThisWeek,
+  nextStory,
+  skillLevels,
+  unfinishedStories,
+  weekView,
+  type Action,
+  type Badge,
+  type Player,
+} from '../game/progress';
+import { badgePicture, growthPicture, PICTURE_SIZE, skillIcon } from '../kit/growth';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
-import { Lens, WeekMarks } from './Lens';
+import { Drawing } from './Picture';
 import { useText } from './text';
+import { go } from './useRoute';
 
-export function Growth({ age, player, today }: { age: AgeSet; player: Player; today: string }) {
-  const { badges, skills, strings } = useText();
-  const levels = skillLevels(player.stories);
-  const earned = earnedBadges(player, age);
-  const { done, stories } = weekView(player, age, today);
+interface PictureProps {
+  age: AgeSet;
+  player: Player;
+  /** The newest thing settles into the picture. Only right after a story. */
+  fresh?: boolean;
+  children: ReactNode;
+}
+
+/** The picture that gains one thing with each finished story, and what is written below it. */
+export function GrowthPicture({ age, player, fresh = false, children }: PictureProps) {
+  const { strings } = useText();
+  const stories = Math.min(Object.keys(player.stories).length, PICTURE_SIZE);
+  const svg = useMemo(() => growthPicture({ age, stories, fresh: fresh ? 1 : 0 }), [age, stories, fresh]);
   return (
-    <div className="page">
+    <section className="g-hero" data-in>
+      <Drawing className="g-picture" svg={svg} />
+      <div className="g-words">
+        <div className="g-line">
+          <h2>{strings.growthPicture[age]}</h2>
+          <strong className="g-count">{strings.growthCount(stories, PICTURE_SIZE)}</strong>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** How far a skill is on its way to the next level, with one part of the bar for each decision. */
+export function SkillBar({ skill, player }: { skill: Skill; player: Player }) {
+  const { strings } = useText();
+  const { level, have, need } = skillLevels(player.stories)[skill];
+  if (!need) return <p className="g-small">{strings.topLevel}</p>;
+  return (
+    <>
+      <div className="g-bar" aria-hidden="true">
+        {Array.from({ length: need }, (_, i) => (
+          <i key={i} className={i < have ? 'on' : undefined} />
+        ))}
+      </div>
+      <p className="g-small">{strings.towardsLevel(have, need, level + 1)}</p>
+    </>
+  );
+}
+
+export function BadgePicture({ badge, earned = true, size }: { badge: Badge; earned?: boolean; size?: number }) {
+  return <Drawing className="g-badge" svg={useMemo(() => badgePicture({ badge, earned, size }), [badge, earned, size])} />;
+}
+
+interface Props {
+  age: AgeSet;
+  player: Player;
+  today: string;
+  dispatch: (action: Action) => void;
+}
+
+export function Growth({ age, player, today, dispatch }: Props) {
+  const { badges, language, skills, strings } = useText();
+  const levels = skillLevels(player.stories);
+  const added = newThisWeek(player);
+  const earned = earnedBadges(player, age);
+  const coming = BADGES.find((badge) => !earned.includes(badge));
+  const complete = Object.keys(player.stories).length >= PICTURE_SIZE;
+
+  const next = nextStory(player, age, today);
+  const shown = next && storyIn(next, language);
+  const open = (storyId: string) => {
+    dispatch({ type: 'openStory', storyId });
+    go('story');
+  };
+
+  return (
+    <div className="page g-page">
       <FocusedHeading>{strings.growthTitle}</FocusedHeading>
-      <ul className="skills">
-        {SKILLS.map((skill) => {
-          const { level, toNext } = levels[skill];
-          return (
-            <li key={skill} className="panel" data-in>
-              <Lens overlap={(level - 1) / (MAX_LEVEL - 1)} />
-              <h2>{skills[skill].name}</h2>
-              <strong className="small">{strings.level(level)}</strong>
-              <span className="small">{toNext ? strings.toNext(toNext) : strings.topLevel}</span>
+      <GrowthPicture age={age} player={player}>
+        <p>{complete ? strings.growthFull : strings.growthAdds}</p>
+        {added.stories > 0 && (
+          <p>
+            <span className="g-tag">{strings.newThisWeek(added.stories)}</span>
+          </p>
+        )}
+        {next ? (
+          <button onClick={() => open(next.id)}>
+            <span>
+              <small>{unfinishedStories(player).includes(next.id) ? strings.carryOn : strings.playNext}</small>
+              <span lang={shown ? undefined : 'en'}>{(shown ?? next).title}</span>
+            </span>
+            <Icon name="right" />
+          </button>
+        ) : (
+          <p className="g-soft">
+            {weekView(player, age, today).stories.length ? strings.newOnMonday : strings.nothingNew}
+          </p>
+        )}
+      </GrowthPicture>
+
+      <section>
+        <h2>{strings.skillsTitle}</h2>
+        <ul className="g-skills">
+          {SKILLS.map((skill) => (
+            <li key={skill}>
+              <Drawing className="g-icon" svg={skillIcon(skill)} />
+              <div className="g-skill">
+                <div className="g-line">
+                  <h3>{skills[skill].name}</h3>
+                  <strong>
+                    {added.skills.includes(skill) && <span className="g-tag">{strings.newLevel}</span>}{' '}
+                    {strings.level(levels[skill].level)}
+                  </strong>
+                </div>
+                <p className="g-soft">{skills[skill].question}</p>
+                <SkillBar skill={skill} player={player} />
+              </div>
             </li>
-          );
-        })}
-      </ul>
-      <p className="small">{strings.growthNote}</p>
-      <section className="panel row">
-        <strong>{strings.doneOf(done, stories.length)}</strong>
-        <WeekMarks done={done} total={stories.length} />
+          ))}
+        </ul>
+        <p className="g-soft">{strings.growthNote}</p>
       </section>
+
       <section>
         <h2>{strings.badgesTitle}</h2>
-        <ul className="badges">
-          {BADGES.map((badge) => {
-            const got = earned.includes(badge);
-            return (
-              <li key={badge} data-earned={got}>
-                <span className="check">{got && <Icon name="tick" />}</span>
-                <span>
-                  <strong>{badges[badge].name}</strong>
-                  <span className="small">{got ? strings.earned : badges[badge].how}</span>
-                </span>
-              </li>
-            );
-          })}
+        <ul className="g-badges">
+          {earned.map((badge) => (
+            <li key={badge}>
+              <BadgePicture badge={badge} />
+              <div>
+                <h3>{badges[badge].name}</h3>
+                <p className="g-soft">{badges[badge].how}</p>
+              </div>
+            </li>
+          ))}
+          {coming && (
+            <li className="g-coming">
+              <BadgePicture badge={coming} earned={false} />
+              <div>
+                <span className="g-small">{strings.nextBadge}</span>
+                <h3>{badges[coming].name}</h3>
+                <p className="g-soft">{badges[coming].how}</p>
+              </div>
+            </li>
+          )}
         </ul>
       </section>
     </div>

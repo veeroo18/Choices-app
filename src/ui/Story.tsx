@@ -1,12 +1,13 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import type { Language } from '../content/languages';
-import { HELPLINES, type AgeSet, type Problem } from '../content/problems';
+import { FIRST_CARD, HELPLINES, type AgeSet, type Problem } from '../content/problems';
 import { isWithdrawn, storyById, storyIn } from '../content/subjects';
-import { weekView, type Action, type Player, type Session } from '../game/progress';
+import { skillLevels, weekView, type Action, type Player, type Session } from '../game/progress';
 import { follow, swipesToNewEnding, totalSwipes, type Position, type Side } from '../game/story';
 import { FocusedHeading } from './FocusedHeading';
+import { BadgePicture, GrowthPicture, SkillBar } from './Growth';
 import { Icon } from './icons';
-import { Lens, WeekMarks } from './Lens';
+import { Lens } from './Lens';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { canSpeak, hush, say, useReadAloud, useSpeaking, type Listener } from './speech';
@@ -14,6 +15,7 @@ import { textIn, useText } from './text';
 import { go } from './useRoute';
 import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
+import { WeekMarks } from './WeekMarks';
 
 const PAUSE_MS = 3000;
 
@@ -321,6 +323,8 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
   const levels = session.gained?.levels ?? [];
   const newBadges = session.gained?.badges ?? [];
   const [top] = levels;
+  const lastCard = follow(problem, session.swipes).steps.at(-1)?.cardId;
+  const skill = top?.skill ?? problem.cards[lastCard ?? FIRST_CARD].skill;
   const title = top
     ? strings.levelUp(skills[top.skill].name, top.level)
     : canFindMore
@@ -328,7 +332,6 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
       : strings.allEndings;
   const text = sentences([
     title,
-    ...(top ? [skills[top.skill].question] : []),
     ...levels.slice(1).map(({ skill, level }) => strings.levelUp(skills[skill].name, level)),
     ...newBadges.map((badge) => `${strings.newBadge}: ${badges[badge].name}`),
     ...(problem.help ? [strings.helpTitle, ...problem.help.map((l) => `${HELPLINES[l].phone}: ${helplines[l]}`)] : []),
@@ -346,22 +349,24 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
         <Speaker text={text} age={age} voice={player.voice} />
       </header>
       <div className="level">
-        <div className="level-lens" data-in>
-          <Lens overlap={0.6} tight className="merging" />
-          <strong>{top ? top.level : <Icon name="tick" />}</strong>
-        </div>
         <FocusedHeading>{title}</FocusedHeading>
-        {top && <p>{skills[top.skill].question}</p>}
         {levels.slice(1).map(({ skill, level }) => (
           <p key={skill}>{strings.levelUp(skills[skill].name, level)}</p>
         ))}
+        <div className="g-page level-picture">
+          <GrowthPicture age={age} player={player} fresh={session.gained?.firstFinish}>
+            <div className="g-line">
+              <h3>{skills[skill].name}</h3>
+              <strong>{strings.level(skillLevels(player.stories)[skill].level)}</strong>
+            </div>
+            <SkillBar skill={skill} player={player} />
+          </GrowthPicture>
+        </div>
         {newBadges.length > 0 && (
           <ul className="new-badges">
             {newBadges.map((badge) => (
               <li key={badge} data-in>
-                <span className="check">
-                  <Icon name="tick" />
-                </span>
+                <BadgePicture badge={badge} size={48} />
                 <span>
                   <span className="small">{strings.newBadge}</span>
                   <strong>{badges[badge].name}</strong>

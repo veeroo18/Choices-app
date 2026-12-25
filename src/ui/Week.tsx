@@ -1,13 +1,13 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { storyIn } from '../content/subjects';
-import { unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
+import { nextStory, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
-import { WeekMarks } from './Lens';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
 import { useText } from './text';
 import { go } from './useRoute';
+import { WeekMarks } from './WeekMarks';
 
 interface Props {
   age: AgeSet;
@@ -23,10 +23,7 @@ export function Week({ age, player, today, dispatch }: Props) {
   const allDone = stories.length > 0 && done === stories.length;
   const back = player.backOn === today;
   const started = unfinishedStories(player);
-  const waiting = [...stories, ...saved.map((s) => s.story)];
-  const next =
-    [...waiting, ...finishedBefore].find((s) => started.includes(s.id)) ??
-    waiting.find((s) => !(s.id in player.stories));
+  const next = nextStory(player, age, today);
 
   const open = (story: Problem) => {
     dispatch({ type: 'openStory', storyId: story.id });

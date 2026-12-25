@@ -1077,8 +1077,7 @@ div.play-text {
   text-align: center;
 }
 
-.pause-lens,
-.level-lens {
+.pause-lens {
   position: relative;
   display: grid;
   place-items: center;
@@ -1243,19 +1242,16 @@ div.play-text {
   text-align: center;
 }
 
-.level-lens .lens {
-  width: 13rem;
+.level-picture {
+  width: 100%;
+  margin-top: 0.5rem;
+  text-align: left;
 }
 
-.level-lens > strong {
-  position: absolute;
-  color: var(--on-overlap);
-  font: var(--weight-display) 2.5rem / 1 var(--font-display);
-}
-
-.level-lens .icon {
-  width: 2.5rem;
-  height: 2.5rem;
+/* Room for the helplines on a small phone: the picture gives way first. */
+.level-picture .g-picture {
+  width: 100%;
+  max-height: 30dvh;
 }
 
 .new-badges {
@@ -1265,8 +1261,7 @@ div.play-text {
   text-align: left;
 }
 
-.new-badges li,
-.badges li {
+.new-badges li {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1278,8 +1273,7 @@ div.play-text {
   background: var(--mix-soft);
 }
 
-.new-badges li > span:last-child,
-.badges li > span:last-child {
+.new-badges li > span:last-child {
   display: grid;
   line-height: calc(1.25 + var(--tall));
 }
@@ -1315,36 +1309,37 @@ div.play-text {
 
 /* ---------- growth and settings ---------- */
 
-.skills {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: 0.625rem;
-}
-
-.skills li {
-  display: grid;
-  justify-items: start;
-  gap: 0.125rem;
-  padding: 0.75rem 0.875rem;
-}
-
-.skills .lens {
-  width: 6rem;
-}
-
-.skills h2 {
-  font: var(--weight-display) calc(var(--size-body) * 1.2) / calc(1.15 + var(--tall)) var(--font-display);
-}
-
-.badges {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.badges [data-earned='false'] .check {
-  border: 2px dashed var(--soft);
+/* The page is laid out in ../kit/growth.css. Here it gets the margins and letters of the app. */
+.g-page {
+  --leading: var(--tall);
+  gap: 1.5rem;
+  padding: 0;
   background: none;
+}
+
+.g-page h1 {
+  font-size: var(--size-title);
+  letter-spacing: var(--tracking);
+}
+
+.g-picture,
+.g-badge {
+  display: block;
+}
+
+.g-badge {
+  --badge: var(--a);
+
+  flex: none;
+  color: var(--on-a);
+}
+
+.g-badge svg {
+  display: block;
+}
+
+.g-coming .g-badge {
+  color: var(--soft);
 }
 
 .settings {
@@ -1510,14 +1505,6 @@ li:nth-child(n + 5)[data-in] {
 
 .pause .merging .ink-b {
   animation: from-right 3s var(--ease-in-out) backwards;
-}
-
-.level .merging .ink-a {
-  animation: from-left 900ms var(--ease-in-out) backwards;
-}
-
-.level .merging .ink-b {
-  animation: from-right 900ms var(--ease-in-out) backwards;
 }
 
 [data-calm='true'] :is([data-in], .card:not(.behind), .pause) {
