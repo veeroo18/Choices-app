@@ -43,7 +43,7 @@ npm run review:test     # tests the real site with a database of its own (needs 
 
 The approval rules exist twice, in `review/src/rules.ts` for the pages and in `review/server/lib/Rules.php` for the server. Change them together: `npm test` runs both on the same random steps when PHP is installed. The database only holds the list of allowed steps, and everything else is worked out from it.
 
-To publish it, upload `dist-review-site/` to the folder of the review address, but keep `server/config.php`, which exists only on the server. `review/server/config.example.php` shows its form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
+To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
 
 The app can read releases from `/release/latest.json`, which names the newest file and its SHA-256.
 

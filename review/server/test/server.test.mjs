@@ -209,7 +209,7 @@ test('releases only what is approved, without names, comments or drafts', async 
   await admin.act({ type: 'settings', settings: { under18: 2, adults: 1, waitForAudio: false } });
   await Child.act({ type: 'comment', storyId: kid, part: '1', text: 'A private note', must: false });
   const waiting = month.filter((s) => s.id !== kid);
-  await Promise.all(waiting.flatMap((s) => [Child, Psych].map((b) => b.act(approve(s.id, s.id === grown ? 2 : 1)))));
+  for (const s of waiting) await Promise.all([Child, Psych].map((b) => b.act(approve(s.id, s.id === grown ? 2 : 1))));
   assert.equal((await admin.act({ type: 'release' })).status, 200);
 
   const { body: latest, headers } = await nobody.get('/release/latest.json');

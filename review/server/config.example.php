@@ -1,5 +1,5 @@
 <?php
-// Copy this to config.php on the server, next to this file. Never commit the copy.
+// The real one is review-config.php on the server, one folder above the site. Never commit it.
 return [
     'origin' => 'https://review.webio.in',
     'db' => ['dsn' => 'mysql:host=127.0.0.1;port=3306;dbname=NAME;charset=utf8mb4', 'user' => 'USER', 'password' => 'PASSWORD'],

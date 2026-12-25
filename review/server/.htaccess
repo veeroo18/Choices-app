@@ -3,9 +3,6 @@ DirectoryIndex index.html
 Options -Indexes
 
 RewriteEngine On
-# The folder also shows up under the main domain. Only the review address may use it.
-RewriteCond %{HTTP_HOST} !^review\.webio\.in$ [NC]
-RewriteRule ^ - [F]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://review.webio.in%{REQUEST_URI} [R=301,L]

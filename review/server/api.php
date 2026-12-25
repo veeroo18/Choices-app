@@ -13,8 +13,10 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
 try {
-    // The settings with the database password stay on the server, never in the repository.
-    $config = require __DIR__ . '/server/config.php';
+    // The settings with the database password stay on the server, never in the repository. They live
+    // above the folder that the web can reach, so an upload of the site never touches them.
+    $own = __DIR__ . '/server/config.php';
+    $config = require is_file($own) ? $own : dirname(__DIR__) . '/review-config.php';
     handle($config, parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/', $_SERVER['REQUEST_METHOD']);
 } catch (Refused $e) {
     http_response_code($e->status);

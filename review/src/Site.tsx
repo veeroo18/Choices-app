@@ -47,7 +47,9 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
   const state = useMemo(() => replay(EMPTY, events), [events]);
   const me = state.people.find((p) => p.id === meId);
   const last = useRef(0);
-  const busy = useRef(false);
+  /** Steps on their way to the server. They go one after the other. */
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const waiting = useRef(new Set<string>());
 
   /** Two answers can overlap, so steps that are already here are left out. */
   const add = useCallback((more: Event[]) => {
@@ -71,9 +73,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
     return () => removeEventListener('visibilitychange', onFocus);
   }, [refresh]);
 
-  const dispatch: Dispatch = async (action) => {
-    if (busy.current) return false;
-    busy.current = true;
+  const send: Dispatch = async (action) => {
     try {
       add(await server.act(action, last.current));
       setProblem(null);
@@ -82,9 +82,16 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
       setProblem(e as Error);
       if ((e as Refused).status === 409) await server.events(last.current).then(add, () => {});
       return false;
-    } finally {
-      busy.current = false;
     }
+  };
+  const dispatch: Dispatch = async (action) => {
+    // A double click is one step.
+    const key = JSON.stringify(action);
+    if (waiting.current.has(key)) return false;
+    waiting.current.add(key);
+    const turn = queue.current.then(() => send(action)).finally(() => waiting.current.delete(key));
+    queue.current = turn;
+    return turn;
   };
   const tools = useMemo(() => ({ ...server, refresh }), [refresh]);
 
