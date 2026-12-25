@@ -1,9 +1,9 @@
 import ages8to12 from './problems/8-12.json';
-import ages13to16 from './problems/13-16.json';
-import ages17to40 from './problems/17-40.json';
+import ages13to17 from './problems/13-17.json';
+import ages18to40 from './problems/18-40.json';
 import ages41to75 from './problems/41-75.json';
 
-export const AGE_SETS = ['8-12', '13-16', '17-40', '41-75'] as const;
+export const AGE_SETS = ['8-12', '13-17', '18-40', '41-75'] as const;
 export type AgeSet = (typeof AGE_SETS)[number];
 
 export const SUBJECTS = ['cyber-security', 'finances', 'relations'] as const;
@@ -68,14 +68,12 @@ export interface Problem {
   source?: { title: string; url: string };
   /** Shown after the ending. */
   help?: Helpline[];
-  /** Set for themes such as borrowing. Don't show these to a 17-year-old in the 17-40 set. */
-  adultsOnly?: true;
 }
 
 /** Within an age set, the problems of one subject are in play order: week 1 first. */
 export const PROBLEMS = [
   ...ages8to12,
-  ...ages13to16,
-  ...ages17to40,
+  ...ages13to17,
+  ...ages18to40,
   ...ages41to75,
 ] as unknown as Problem[];
