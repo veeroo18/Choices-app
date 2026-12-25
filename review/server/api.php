@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 /** Every request that needs the server comes through here. The pages themselves are plain files. */
 
+/** The same as `PAGE` in `review/src/server.ts`. */
+const PAGE = '2';
+
 foreach (['Rules', 'Input', 'Store', 'Login', 'Release'] as $class) {
     require __DIR__ . "/server/lib/$class.php";
 }
@@ -33,6 +36,9 @@ function handle(array $config, string $path, string $method): void
     if ($method === 'GET' && str_starts_with($path, '/release/')) {
         (new Release($store))->send(substr($path, 9));
         return;
+    }
+    if (in_array($path, ['/api/events', '/api/act'], true) && ($_SERVER['HTTP_X_PAGE'] ?? '') !== PAGE) {
+        throw new Refused('This site was updated, so this was not saved. Copy what you were writing, then reload the page.', 426);
     }
     $login = new Login($store, $config);
     if ($method === 'POST') {

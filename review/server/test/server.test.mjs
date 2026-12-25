@@ -13,7 +13,7 @@ class Browser {
   async call(path, body, { method = 'POST', headers = {} } = {}) {
     const answer = await fetch(site + path, {
       method,
-      headers: { Origin: site, 'Content-Type': 'application/json', Cookie: this.cookie, ...headers },
+      headers: { Origin: site, 'Content-Type': 'application/json', 'X-Page': '2', Cookie: this.cookie, ...headers },
       body: method === 'GET' ? undefined : body instanceof Uint8Array ? body : JSON.stringify(body),
     });
     for (const c of answer.headers.getSetCookie()) {
@@ -129,6 +129,12 @@ test('keeps every role to its own steps', async () => {
     null,
   ])
     assert.equal((await admin.act(action)).status, 422, JSON.stringify(action));
+});
+
+test('asks a page from before an update to reload', async () => {
+  const old = { headers: { 'X-Page': '1' } };
+  assert.equal((await admin.call('/api/events', null, { method: 'GET', ...old })).status, 426);
+  assert.equal((await admin.call('/api/act', { action: approve(kid) }, old)).status, 426);
 });
 
 test('refuses requests that come from other sites', async () => {
