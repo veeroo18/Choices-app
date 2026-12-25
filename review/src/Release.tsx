@@ -1,38 +1,48 @@
-import { useState } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import {
   canGoLive,
-  canRelease,
   lettersOf,
   statusOf,
   textOf,
   toSend,
-  type Action,
-  type Person,
   type Settings,
   type State,
   type Status,
 } from './rules';
-import { finishReviews, hearAll, STORIES } from './sample';
+import { Recordings } from './Recordings';
+import { Server, type Dispatch } from './server';
 import { STATUS, when } from './words';
 
 /** What stops a story, in the order the work happens. */
 const STEPS: { status: Status; now: string }[] = [
   { status: 'changes', now: 'You edit the text, then it goes back for review.' },
   { status: 'review', now: 'The reviewers play, read and approve.' },
-  { status: 'record', now: 'You start the recordings.' },
+  { status: 'record', now: 'You add the recordings.' },
   { status: 'listen', now: 'Someone listens to each recording.' },
   { status: 'ready', now: 'Nothing left to do.' },
 ];
 
-export function Release({ state, me, dispatch }: { state: State; me: Person; dispatch: (action: Action) => void }) {
+interface Props {
+  state: State;
+  dispatch: Dispatch;
+  /** Example buttons of the click-through version. */
+  children?: ReactNode;
+}
+
+export function Release({ state, dispatch, children }: Props) {
+  const server = useContext(Server);
   const [sure, setSure] = useState(false);
-  const by = (status: Status) => STORIES.filter((s) => statusOf(state, s) === status);
-  const going = toSend(state, STORIES);
-  const open = STORIES.filter((s) => !canGoLive(state, s)).length;
-  const first = state.releases.length === 0;
-  const possible = canRelease(state, STORIES);
+  const by = (status: Status) => state.stories.filter((s) => statusOf(state, s) === status);
+  const going = toSend(state);
+  const possible = going.length > 0;
+  const isNew = (id: string) => !(id in state.live) && !(id in state.withdrawn);
+  /** The first month that has not gone out yet. */
+  const month = state.months.findIndex((ids) => ids.some(isNew));
+  const newStories = state.stories.filter((s) => state.months[month]?.includes(s.id) && isNew(s.id));
+  const open = newStories.filter((s) => !canGoLive(state, s)).length;
+  const goesOut = going.some((s) => newStories.includes(s));
   const approved = by('record');
   const letters = approved.reduce((sum, s) => sum + lettersOf(textOf(state, s)), 0);
   const last = state.releases.at(-1);
@@ -43,11 +53,11 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
     <main className="page">
       <h1>Release</h1>
       <p className="lead">
-        {last && !going.length
+        {month < 0 && !going.length && last
           ? `The app has everything that is ready. Last release: ${when(last.at)}.`
           : possible
             ? `${going.length} ${going.length === 1 ? 'story is' : 'stories are'} ready to go to the app.`
-            : `${open} of ${STORIES.length} stories still need work before the ${first ? 'month' : 'next version'} can go out.`}
+            : `${open} of ${newStories.length} stories still need work before month ${month + 1} can go out.`}
       </p>
 
       <ol className="flow">
@@ -71,7 +81,7 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
                     </ul>
                   </details>
                 )}
-                {status === 'record' && list.length > 0 && (
+                {status === 'record' && list.length > 0 && !server && (
                   <>
                     <p>
                       {letters.toLocaleString('en-IN')} letters to read. Free with a voice model on our own computer.
@@ -87,8 +97,10 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
         })}
       </ol>
 
+      {server && <Recordings state={state} dispatch={dispatch} list={approved} />}
+
       <div className="panel strong signoff">
-        <h2>{first ? 'Sign off the month' : 'Release corrected stories'}</h2>
+        <h2>{month >= 0 && (goesOut || !possible) ? `Sign off month ${month + 1}` : 'Release corrected stories'}</h2>
         {sure && possible ? (
           <>
             <p>
@@ -99,7 +111,7 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
               <button
                 className="main"
                 onClick={() => {
-                  dispatch({ type: 'release', stories: STORIES });
+                  dispatch({ type: 'release' });
                   setSure(false);
                 }}
               >
@@ -113,8 +125,8 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
         ) : (
           <>
             <p>
-              {first
-                ? 'This opens when all 48 stories are ready. Your sign-off is the last step, and it goes in the record.'
+              {month >= 0
+                ? `This opens when all stories of month ${month + 1} are ready. Your sign-off is the last step, and it goes in the record.`
                 : 'A story that was changed after the release goes out once it is approved again. Until then, the app keeps the approved version.'}
             </p>
             <button className="main" disabled={!possible} onClick={() => setSure(true)}>
@@ -148,23 +160,7 @@ export function Release({ state, me, dispatch }: { state: State; me: Person; dis
         </label>
       </section>
 
-      <section className="settings">
-        <h2>Example shortcuts</h2>
-        <p>Only in this click-through version, so that you can try the release without reviewing 48 stories.</p>
-        <div className="row">
-          <button className="outline" onClick={() => dispatch({ type: 'replace', state: finishReviews(state) })}>
-            Finish all reviews
-          </button>
-          <button
-            className="outline"
-            disabled={!by('listen').length}
-            onClick={() => dispatch({ type: 'replace', state: hearAll(state) })}
-          >
-            Accept all recordings
-          </button>
-        </div>
-      </section>
-      {me.role !== 'admin' && <p>Only the admin can release.</p>}
+      {children}
     </main>
   );
 }

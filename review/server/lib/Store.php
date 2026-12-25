@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+
+/** The database. The state is never stored: it is the list of allowed steps, one after the other. */
+final class Store
+{
+    private const TABLES = [
+        "CREATE TABLE IF NOT EXISTS meta (k VARCHAR(20) PRIMARY KEY)",
+        // The record. The code only ever adds rows here.
+        "CREATE TABLE IF NOT EXISTS events (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, at CHAR(24) NOT NULL, person VARCHAR(40) NOT NULL, action MEDIUMTEXT NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS accounts (
+            person VARCHAR(40) PRIMARY KEY, login VARCHAR(80) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL,
+            secret VARBINARY(20) NULL, last_step BIGINT NOT NULL DEFAULT 0)",
+        // Links and sessions are kept as fingerprints, so a copy of the database lets nobody in.
+        "CREATE TABLE IF NOT EXISTS links (
+            token CHAR(64) PRIMARY KEY, person VARCHAR(40) NOT NULL, until INT UNSIGNED NOT NULL, used TINYINT NOT NULL DEFAULT 0)",
+        "CREATE TABLE IF NOT EXISTS sessions (
+            token CHAR(64) PRIMARY KEY, person VARCHAR(40) NOT NULL, until INT UNSIGNED NOT NULL, KEY (person))",
+        "CREATE TABLE IF NOT EXISTS attempts (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, who CHAR(64) NOT NULL, at INT UNSIGNED NOT NULL, KEY (who, at))",
+        // made = '' while a recording is being uploaded, then the time of its step in the record.
+        "CREATE TABLE IF NOT EXISTS clips (
+            story VARCHAR(100) NOT NULL, version INT UNSIGNED NOT NULL, clip VARCHAR(50) NOT NULL, made CHAR(24) NOT NULL,
+            hash CHAR(64) NOT NULL, public TINYINT NOT NULL DEFAULT 0, body MEDIUMBLOB NOT NULL,
+            PRIMARY KEY (story, version, clip, made), KEY (hash))",
+        "CREATE TABLE IF NOT EXISTS releases (
+            number INT UNSIGNED PRIMARY KEY, at CHAR(24) NOT NULL, hash CHAR(64) NOT NULL, body MEDIUMTEXT NOT NULL)",
+    ];
+
+    public readonly PDO $db;
+
+    public function __construct(private readonly array $config)
+    {
+        $this->db = new PDO($config['db']['dsn'], $config['db']['user'], $config['db']['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        try {
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'lock'")->fetch();
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') {
+                throw $e;
+            }
+            $ready = false;
+        }
+        if (!$ready) {
+            $this->install();
+        }
+    }
+
+    public function run(string $sql, array $values = []): PDOStatement
+    {
+        $statement = $this->db->prepare($sql);
+        $statement->execute($values);
+        return $statement;
+    }
+
+    /** One change at a time: whoever comes second sees what the first one did. */
+    public function locked(callable $work): mixed
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->query("SELECT k FROM meta WHERE k = 'lock' FOR UPDATE")->fetchAll();
+            $result = $work();
+            $this->db->commit();
+            return $result;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** The steps after a number, as JSON texts, ready to send. */
+    public function events(int $after = 0): array
+    {
+        return array_map(
+            fn ($row) => '{"id":' . $row['id'] . ',"at":' . json_encode($row['at']) . ',"by":' . json_encode($row['person'])
+                . ',"action":' . $row['action'] . '}',
+            $this->run('SELECT * FROM events WHERE id > ? ORDER BY id', [$after])->fetchAll(),
+        );
+    }
+
+    public function state(): array
+    {
+        $state = Rules::EMPTY;
+        foreach ($this->run('SELECT * FROM events ORDER BY id')->fetchAll() as $row) {
+            $me = Rules::person($state, $row['person']) ?? Rules::SITE;
+            $action = json_decode($row['action'], true, 32, JSON_THROW_ON_ERROR);
+            $state = Rules::reduce($state, $action, $me, $row['at'])
+                ?? throw new LogicException("Step {$row['id']} of the record does not follow the rules");
+        }
+        return $state;
+    }
+
+    /** Adds a step to the record. Call this inside `locked`. */
+    public function add(array $state, array $action, array $me): array
+    {
+        $at = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z');
+        $next = Rules::reduce($state, $action, $me, $at);
+        if ($next === null) {
+            throw new Refused('That is not possible any more. Someone may have changed the story meanwhile.', 409);
+        }
+        $this->run('INSERT INTO events (at, person, action) VALUES (?, ?, ?)', [$at, $me['id'], self::json($action)]);
+        return $next;
+    }
+
+    public static function json(mixed $value): string
+    {
+        return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /** The first visit makes the tables, the admin and the first month. */
+    private function install(): void
+    {
+        foreach (self::TABLES as $sql) {
+            $this->db->exec("$sql ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+        }
+        $this->run("INSERT IGNORE INTO meta (k) VALUES ('lock')");
+        $this->locked(function () {
+            if ($this->run('SELECT 1 FROM events LIMIT 1')->fetch()) {
+                return;
+            }
+            $admin = ['id' => 'admin', 'name' => $this->config['admin'], 'role' => 'admin'];
+            $stories = json_decode(file_get_contents(dirname(__DIR__) . '/first-month.json'), true, 32, JSON_THROW_ON_ERROR);
+            $state = $this->add(Rules::EMPTY, ['type' => 'addPerson', 'person' => $admin], Rules::SITE);
+            $this->add($state, Input::action(['type' => 'addStories', 'stories' => $stories], $state), Rules::SITE);
+        });
+    }
+}

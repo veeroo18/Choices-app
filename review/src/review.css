@@ -197,3 +197,25 @@ del { display: block; color: var(--soft); font-size: 0.9375rem; text-decoration:
 @media (min-width: 44rem) { .record li { grid-template-columns: 10rem minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- logging in, and the server ---------- */
+.login { max-width: 34rem; }
+.login > .name { margin-bottom: 1.5rem; }
+.login .form { margin-top: 1.5rem; }
+.login fieldset { justify-items: start; margin: 0.5rem 0; border: 0; }
+.login legend { float: left; font-weight: 700; font-size: 1.25rem; }
+.login summary { min-height: 2.75rem; align-content: center; font-weight: 700; cursor: pointer; }
+.login code { overflow-wrap: anywhere; font-size: 1.125rem; }
+.login label { font-weight: 700; }
+.qr { width: 13rem; padding: 0.75rem; border-radius: 12px; background: #fff; }
+.qr svg { display: block; width: 100%; height: auto; }
+[role='alert'] { padding: 0.75rem 1rem; border-radius: 12px; background: #ffe0d6; font-weight: 700; }
+.problem { position: fixed; inset: auto 1rem 1rem; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 44rem; margin-inline: auto; box-shadow: 0 0 0 2px var(--ink); }
+nav button { min-height: 2.75rem; padding: 0; font-weight: 600; }
+.people li > .login-link { display: grid; flex: 1 1 100%; gap: 0.375rem; }
+.login-link label, .flow label { font-weight: 700; }
+.login-link input { flex: 1 1 16rem; width: auto; }
+.recordings { margin-block: 0.5rem 2.5rem; }
+.add-month { padding-block: 0 3rem; max-width: 77.5rem; }
+.add-month input { max-width: 30rem; }
+.add-month p { max-width: 40rem; }

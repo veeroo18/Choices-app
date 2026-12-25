@@ -1,9 +1,10 @@
+import { useContext, useRef, useState } from 'react';
 import { AGE_SETS, type AgeSet } from '../../src/content/problems';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import { Picture } from '../../src/ui/Picture';
 import { approvals, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
-import { STORIES } from './sample';
+import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, STATUS, SUBJECT } from './words';
 
@@ -16,11 +17,16 @@ interface Props {
   age: AgeSet | 'all';
   setFilter: (filter: Filter) => void;
   setAge: (age: AgeSet | 'all') => void;
+  dispatch: Dispatch;
 }
 
-export function Stories({ state, me, filter, age, setFilter, setAge }: Props) {
+export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }: Props) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const server = useContext(Server);
+  const month = Math.min(picked ?? Infinity, state.months.length - 1);
+  const STORIES = state.stories.filter((s) => state.months[month].includes(s.id));
   const expert = me.role !== 'admin';
-  const mine = STORIES.filter((s) => waitsFor(state, s, me));
+  const mine = state.stories.filter((s) => waitsFor(state, s, me));
   const ready = STORIES.filter((s) => statusOf(state, s) === 'ready').length;
   const shown = STORIES.filter(
     (s) =>
@@ -28,13 +34,13 @@ export function Stories({ state, me, filter, age, setFilter, setAge }: Props) {
       (filter === 'all' || (filter === 'mine' ? mine.includes(s) : statusOf(state, s) === filter)),
   );
   const weekOf = (id: string) => {
-    const story = STORIES.find((s) => s.id === id)!;
-    return STORIES.filter((s) => s.ageSet === story.ageSet && s.subject === story.subject).indexOf(story) + 1;
+    const story = state.stories.find((s) => s.id === id)!;
+    return state.stories.filter((s) => s.ageSet === story.ageSet && s.subject === story.subject).indexOf(story) + 1;
   };
   return (
     <main>
       <div className="page top">
-        <h1>First month</h1>
+        <h1>{state.months.length > 1 ? `Month ${month + 1}` : 'First month'}</h1>
         <p className="lead">
           {expert
             ? mine.length
@@ -57,6 +63,18 @@ export function Stories({ state, me, filter, age, setFilter, setAge }: Props) {
           )}
         </div>
         <div className="filters">
+          {state.months.length > 1 && (
+            <>
+              <label htmlFor="month">Month</label>
+              <select id="month" value={month} onChange={(e) => setPicked(Number(e.target.value))}>
+                {state.months.map((_, i) => (
+                  <option key={i} value={i}>
+                    Month {i + 1}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <label htmlFor="filter">Show</label>
           <select id="filter" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
             <option value="all">All stories</option>
@@ -113,6 +131,40 @@ export function Stories({ state, me, filter, age, setFilter, setAge }: Props) {
           </div>
         </section>
       ))}
+      {server && !expert && <AddMonth dispatch={dispatch} month={state.months.length + 1} />}
     </main>
+  );
+}
+
+/** New stories come as one file, in the same form as the files in `src/content/problems`. */
+function AddMonth({ dispatch, month }: { dispatch: Dispatch; month: number }) {
+  const [problem, setProblem] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const add = async (file: File) => {
+    setProblem('');
+    try {
+      await dispatch({ type: 'addStories', stories: JSON.parse(await file.text()) });
+    } catch {
+      setProblem('That file is not a list of stories.');
+    }
+    input.current!.value = '';
+  };
+  return (
+    <section className="page settings add-month">
+      <h2>Add the stories of month {month}</h2>
+      <label htmlFor="stories-file">Story file (.json)</label>
+      <input
+        id="stories-file"
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        onChange={(e) => e.target.files?.[0] && add(e.target.files[0])}
+      />
+      <p className="note">
+        The site checks the ids, the lengths and every path. The new stories then wait for review, and nothing reaches
+        the app before your sign-off.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+    </section>
   );
 }

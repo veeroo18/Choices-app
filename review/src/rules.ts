@@ -6,6 +6,8 @@ export interface Person {
   id: string;
   name: string;
   role: Role;
+  /** Can no longer log in. Earlier reviews by this person still count. */
+  closed?: boolean;
 }
 
 export interface Review {
@@ -54,6 +56,10 @@ export interface Settings {
 
 export interface State {
   people: Person[];
+  /** Every story as it was first added, in play order within an age group and subject. */
+  stories: Problem[];
+  /** The ids of the stories that were added together. A month goes to the app as a whole. */
+  months: string[][];
   /** Every text a story has had after the first one, oldest first. Versions are never changed. */
   edits: Record<string, Problem[]>;
   reviews: Review[];
@@ -61,6 +67,10 @@ export interface State {
   recordings: Record<string, Recording>;
   /** The version of each story that the app has. */
   live: Record<string, number>;
+  /** The recordings that the app has, by the time they were added. */
+  audio: Record<string, string>;
+  /** Stories taken out of the app, with the version that was taken out. Only a later version can go back. */
+  withdrawn: Record<string, number>;
   releases: { at: string; by: string; stories: number }[];
   log: Entry[];
   settings: Settings;
@@ -127,14 +137,32 @@ export function waitsFor(state: State, story: Problem, person: Person): boolean 
   return person.role === 'child-psychologist' || !childExpertMissing || given < needed - 1;
 }
 
-/** Stories whose text in the app is missing or older than the one that is ready. */
-export const toSend = (state: State, stories: Problem[]) =>
-  stories.filter((s) => canGoLive(state, s) && state.live[s.id] !== versionOf(state, s.id));
+/** The recording of the text as it is now, once someone has accepted it. */
+function acceptedAudio(state: State, id: string): string | undefined {
+  const recording = state.recordings[id];
+  return recording?.version === versionOf(state, id) && recording.heardBy ? recording.at : undefined;
+}
 
-/** The first release needs the whole month. After that, a corrected story can go out by itself. */
-export function canRelease(state: State, stories: Problem[]): boolean {
-  if (state.releases.length === 0) return stories.every((s) => canGoLive(state, s));
-  return toSend(state, stories).length > 0;
+/**
+ * The stories that the next release adds or replaces. A new month goes out as a whole, and only after
+ * the months before it. After that, a corrected story can go out by itself.
+ */
+export function toSend(state: State): Problem[] {
+  const send: Problem[] = [];
+  let earlierOut = true;
+  for (const month of state.months) {
+    const stories = state.stories.filter((s) => month.includes(s.id));
+    const isNew = (s: Problem) => !(s.id in state.live) && !(s.id in state.withdrawn);
+    const wholeMonth: boolean = earlierOut && stories.filter(isNew).every((s) => canGoLive(state, s));
+    earlierOut = wholeMonth;
+    for (const s of stories) {
+      const version = versionOf(state, s.id);
+      const audio = acceptedAudio(state, s.id);
+      const differs = state.live[s.id] !== version || (audio !== undefined && state.audio[s.id] !== audio);
+      if (isNew(s) ? wholeMonth : differs && canGoLive(state, s) && state.withdrawn[s.id] !== version) send.push(s);
+    }
+  }
+  return send;
 }
 
 export const LIMITS = {
@@ -210,32 +238,78 @@ export const lettersOf = (story: Problem) =>
 
 /** The steps that change something. Each one is written to the log, which only ever grows. */
 export type Action =
-  | { type: 'review'; storyId: string; verdict: Review['verdict']; comment?: string }
+  | { type: 'addStories'; stories: Problem[] }
+  | { type: 'review'; storyId: string; version: number; verdict: Review['verdict']; comment?: string }
   | { type: 'comment'; storyId: string; part: string; text: string; must: boolean }
   | { type: 'solve'; id: string; done: boolean }
-  | { type: 'edit'; story: Problem }
+  | { type: 'edit'; storyId: string; version: number; changes: { path: string[]; value: string }[] }
   | { type: 'record'; storyIds: string[] }
-  | { type: 'heard'; storyId: string }
-  | { type: 'release'; stories: Problem[] }
+  | { type: 'heard'; storyId: string; recordedAt: string }
+  | { type: 'release' }
+  | { type: 'withdraw'; storyId: string }
   | { type: 'settings'; settings: Settings }
   | { type: 'addPerson'; person: Person }
   | { type: 'removePerson'; id: string }
-  | { type: 'replace'; state: State };
+  | { type: 'closePerson'; id: string; closed: boolean }
+  | { type: 'link'; id: string };
 
+/** A step that was allowed, as the server keeps it. The state is all of them, one after the other. */
+export interface Event {
+  id: number;
+  at: string;
+  by: string;
+  action: Action;
+}
+
+/** Does the steps that come with the site itself: the first admin and the first month. */
+export const SITE: Person = { id: 'site', name: 'The site', role: 'admin' };
+
+export const EMPTY: State = {
+  people: [],
+  stories: [],
+  months: [],
+  edits: {},
+  reviews: [],
+  comments: [],
+  recordings: {},
+  live: {},
+  audio: {},
+  withdrawn: {},
+  releases: [],
+  log: [],
+  settings: { under18: 2, adults: 1, waitForAudio: true },
+};
+
+export const replay = (state: State, events: Event[]): State =>
+  events.reduce((s, e) => reduce(s, e.action, s.people.find((p) => p.id === e.by) ?? SITE, e.at), state);
+
+/**
+ * Returns the same state when a step is not allowed. The server has the same rules in
+ * `review/server/lib/Rules.php`, and a test runs both on the same steps.
+ */
 export function reduce(state: State, action: Action, me: Person, at: string): State {
   const logged = (next: Partial<State>, text: string, storyId?: string): State => ({
     ...state,
     ...next,
-    log: [...state.log, { at, by: me.id, text, storyId }],
+    log: [...state.log, storyId ? { at, by: me.id, text, storyId } : { at, by: me.id, text }],
   });
-  const expert = me.role !== 'admin';
   const refuse = state;
+  if (me.closed) return refuse;
+  const expert = me.role !== 'admin';
+  const story = 'storyId' in action ? state.stories.find((s) => s.id === action.storyId) : undefined;
+  if ('storyId' in action && !story) return refuse;
   switch (action.type) {
+    case 'addStories': {
+      const ids = action.stories.map((s) => s.id);
+      if (expert || !ids.length || state.stories.some((s) => ids.includes(s.id))) return refuse;
+      return logged(
+        { stories: [...state.stories, ...action.stories], months: [...state.months, ids] },
+        `Added ${ids.length} ${ids.length === 1 ? 'story' : 'stories'}`,
+      );
+    }
     case 'review': {
-      if (!expert) return refuse;
-      const { storyId, verdict } = action;
-      const version = versionOf(state, storyId);
-      const approved = verdict === 'approve';
+      const { storyId, version, verdict } = action;
+      if (!expert || version !== versionOf(state, storyId)) return refuse;
       return logged(
         {
           reviews: [...state.reviews, { storyId, version, by: me.id, verdict, at }],
@@ -243,7 +317,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
             ? [...state.comments, newComment(state, storyId, 'story', action.comment, true, me, at)]
             : state.comments,
         },
-        `${approved ? 'Approved' : 'Asked for changes to'} version ${version}`,
+        `${verdict === 'approve' ? 'Approved' : 'Asked for changes to'} version ${version}`,
         storyId,
       );
     }
@@ -255,58 +329,105 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       );
     case 'solve': {
       const comment = state.comments.find((c) => c.id === action.id);
+      if (!comment || (expert && comment.by !== me.id)) return refuse;
       return logged(
-        { comments: state.comments.map((c) => (c.id === action.id ? { ...c, done: action.done } : c)) },
+        { comments: state.comments.map((c) => (c === comment ? { ...c, done: action.done } : c)) },
         action.done ? 'Marked a comment as solved' : 'Opened a comment again',
-        comment?.storyId,
+        comment.storyId,
       );
     }
     case 'edit': {
-      if (expert) return refuse;
-      const { id } = action.story;
-      const edits = { ...state.edits, [id]: [...(state.edits[id] ?? []), action.story] };
-      return logged({ edits }, `Changed the text. Version ${edits[id].length + 1} needs review`, id);
+      const { storyId, version, changes } = action;
+      if (expert || !changes.length || version !== versionOf(state, storyId)) return refuse;
+      const changed = withText(textOf(state, story!), changes);
+      const edits = { ...state.edits, [storyId]: [...(state.edits[storyId] ?? []), changed] };
+      return logged({ edits }, `Changed the text. Version ${version + 1} needs review`, storyId);
     }
     case 'record': {
-      if (expert || !action.storyIds.length) return refuse;
+      const { storyIds } = action;
+      const approved = (id: string) => {
+        const found = state.stories.find((s) => s.id === id);
+        return found && !['review', 'changes'].includes(statusOf(state, found));
+      };
+      if (expert || !storyIds.length || !storyIds.every(approved)) return refuse;
       const recordings = { ...state.recordings };
-      for (const id of action.storyIds) recordings[id] = { version: versionOf(state, id), at };
-      const [only] = action.storyIds;
-      return action.storyIds.length === 1
-        ? logged({ recordings }, `Made the recording of version ${versionOf(state, only)}`, only)
-        : logged({ recordings }, `Made the recordings of ${action.storyIds.length} stories`);
+      for (const id of storyIds) recordings[id] = { version: versionOf(state, id), at };
+      return storyIds.length === 1
+        ? logged({ recordings }, `Added the recording of version ${versionOf(state, storyIds[0])}`, storyIds[0])
+        : logged({ recordings }, `Added the recordings of ${storyIds.length} stories`);
     }
     case 'heard': {
-      const recording = state.recordings[action.storyId];
-      if (!recording) return refuse;
+      const { storyId } = action;
+      const recording = state.recordings[storyId];
+      // Only the recording that was played can be accepted, not one that replaced it meanwhile.
+      if (recording?.version !== versionOf(state, storyId) || recording.at !== action.recordedAt) return refuse;
       return logged(
-        { recordings: { ...state.recordings, [action.storyId]: { ...recording, heardBy: me.id } } },
+        { recordings: { ...state.recordings, [storyId]: { ...recording, heardBy: me.id } } },
         `Listened to the recording of version ${recording.version} and accepted it`,
-        action.storyId,
+        storyId,
       );
     }
     case 'release': {
-      if (expert || !canRelease(state, action.stories)) return refuse;
-      const sent = toSend(state, action.stories);
+      const sent = toSend(state);
+      if (expert || !sent.length) return refuse;
       const live = { ...state.live };
-      for (const s of sent) live[s.id] = versionOf(state, s.id);
+      const audio = { ...state.audio };
+      const withdrawn = { ...state.withdrawn };
+      for (const s of sent) {
+        const accepted = acceptedAudio(state, s.id);
+        if (accepted) audio[s.id] = accepted;
+        else if (live[s.id] !== versionOf(state, s.id)) delete audio[s.id];
+        live[s.id] = versionOf(state, s.id);
+        delete withdrawn[s.id];
+      }
       return logged(
-        { live, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
+        { live, audio, withdrawn, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
         `Signed off and released ${sent.length} ${sent.length === 1 ? 'story' : 'stories'}`,
+      );
+    }
+    case 'withdraw': {
+      const { storyId } = action;
+      const { [storyId]: version, ...live } = state.live;
+      const { [storyId]: _, ...audio } = state.audio;
+      if (expert || version === undefined) return refuse;
+      return logged(
+        {
+          live,
+          audio,
+          withdrawn: { ...state.withdrawn, [storyId]: version },
+          releases: [...state.releases, { at, by: me.id, stories: 0 }],
+        },
+        `Took version ${version} out of the app`,
+        storyId,
       );
     }
     case 'settings':
       return expert ? refuse : logged({ settings: action.settings }, 'Changed the approval rules');
-    case 'addPerson':
-      return expert ? refuse : logged({ people: [...state.people, action.person] }, `Added ${action.person.name}`);
-    case 'removePerson': {
-      // Someone who has reviewed stays in the record, so only people without reviews can go.
-      if (expert || state.log.some((e) => e.by === action.id)) return refuse;
-      const name = state.people.find((p) => p.id === action.id)?.name;
-      return logged({ people: state.people.filter((p) => p.id !== action.id) }, `Removed ${name}`);
+    case 'addPerson': {
+      const { person } = action;
+      if (expert || state.people.some((p) => p.id === person.id)) return refuse;
+      if (person.role === 'admin' && me.id !== SITE.id) return refuse;
+      return logged({ people: [...state.people, person] }, `Added ${person.name}`);
     }
-    case 'replace':
-      return action.state;
+    case 'removePerson': {
+      // Someone who has done something stays in the record. Their access can be closed instead.
+      const person = state.people.find((p) => p.id === action.id);
+      if (expert || !person || person.role === 'admin' || state.log.some((e) => e.by === person.id)) return refuse;
+      return logged({ people: state.people.filter((p) => p !== person) }, `Removed ${person.name}`);
+    }
+    case 'closePerson': {
+      const person = state.people.find((p) => p.id === action.id);
+      if (expert || !person || person.role === 'admin' || Boolean(person.closed) === action.closed) return refuse;
+      return logged(
+        { people: state.people.map((p) => (p === person ? { ...p, closed: action.closed } : p)) },
+        `${action.closed ? 'Closed' : 'Opened'} the access of ${person.name}`,
+      );
+    }
+    case 'link': {
+      const person = state.people.find((p) => p.id === action.id);
+      if (expert || !person || person.closed) return refuse;
+      return logged({}, `Made a login link for ${person.name}`);
+    }
   }
 }
 

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { HELPLINES, type Problem } from '../../src/content/problems';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
+import { clipName, clipsOf } from './clips';
 import { PathMap } from './PathMap';
 import { Player } from './Player';
 import {
@@ -12,11 +13,10 @@ import {
   textOf,
   verdicts,
   versionOf,
-  withText,
-  type Action,
   type Person,
   type State,
 } from './rules';
+import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, partName, ROLE, SUBJECT, when } from './words';
 
@@ -26,7 +26,7 @@ interface Props {
   me: Person;
   seen: string[];
   onSeen: (ending: string) => void;
-  dispatch: (action: Action) => void;
+  dispatch: Dispatch;
   next?: Problem;
 }
 
@@ -86,8 +86,8 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
           {editing ? (
             <Editor
               story={story}
-              onSave={(changed) => {
-                if (changed) dispatch({ type: 'edit', story: changed });
+              onSave={async (changes) => {
+                if (changes && !(await dispatch({ type: 'edit', storyId: id, version, changes }))) return;
                 setEditing(false);
                 scrollTo(0, 0);
               }}
@@ -134,7 +134,7 @@ interface PartProps {
   state: State;
   me: Person;
   comments: State['comments'];
-  dispatch: (action: Action) => void;
+  dispatch: Dispatch;
 }
 
 function Part({ part, story, original, state, me, comments, dispatch }: PartProps) {
@@ -209,9 +209,8 @@ function Part({ part, story, original, state, me, comments, dispatch }: PartProp
         <CommentForm
           id={`comment-${part}`}
           onCancel={() => setWriting(false)}
-          onSend={(text, must) => {
-            dispatch({ type: 'comment', storyId: story.id, part, text, must });
-            setWriting(false);
+          onSend={async (text, must) => {
+            if (await dispatch({ type: 'comment', storyId: story.id, part, text, must })) setWriting(false);
           }}
         />
       ) : (
@@ -224,7 +223,7 @@ function Part({ part, story, original, state, me, comments, dispatch }: PartProp
   );
 }
 
-function Comments(props: { comments: State['comments']; state: State; me: Person; dispatch: (action: Action) => void }) {
+function Comments(props: { comments: State['comments']; state: State; me: Person; dispatch: Dispatch }) {
   const { comments, state, me, dispatch } = props;
   return comments.map((c) => (
     <div className="comment" key={c.id} data-done={c.done}>
@@ -274,7 +273,7 @@ function CommentForm(props: { id: string; onSend: (text: string, must: boolean) 
 }
 
 /** The admin changes the text here. The limits are what fits on a phone in the app. */
-function Editor({ story, onSave }: { story: Problem; onSave: (changed: Problem | null) => void }) {
+function Editor({ story, onSave }: { story: Problem; onSave: (changes: { path: string[]; value: string }[] | null) => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const all = partsOf(story).flatMap((part) => fieldsOf(story, part));
   const now = (key: string, value: string) => (values[key] ?? value).trim();
@@ -287,7 +286,7 @@ function Editor({ story, onSave }: { story: Problem; onSave: (changed: Problem |
       className="editor"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(changes.length ? withText(story, changes) : null);
+        onSave(changes.length ? changes.map(({ path, value }) => ({ path, value })) : null);
       }}
     >
       <p className="notice">Saving makes a new version. Its earlier approvals and recording no longer count.</p>
@@ -340,7 +339,7 @@ interface DecideProps {
   story: Problem;
   state: State;
   me: Person;
-  dispatch: (action: Action) => void;
+  dispatch: Dispatch;
   next?: Problem;
 }
 
@@ -379,7 +378,7 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
       )}
 
       {(status === 'listen' || status === 'ready') && (
-        <Recording key={version} {...{ story, state, dispatch, status }} />
+        <Recording key={state.recordings[id].at} {...{ story, state, dispatch, status }} />
       )}
 
       <div className="panel">
@@ -410,7 +409,7 @@ interface VerdictProps {
   version: number;
   mine?: State['reviews'][number];
   next?: Problem;
-  dispatch: (action: Action) => void;
+  dispatch: Dispatch;
 }
 
 function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
@@ -449,7 +448,7 @@ function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
           className="form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim()) dispatch({ type: 'review', storyId: id, verdict: 'changes', comment: text.trim() });
+            if (text.trim()) dispatch({ type: 'review', storyId: id, version, verdict: 'changes', comment: text.trim() });
           }}
         >
           <label htmlFor="ask">What has to change?</label>
@@ -477,7 +476,7 @@ function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
           <button
             className="main"
             disabled={ticks.length < QUESTIONS.length}
-            onClick={() => dispatch({ type: 'review', storyId: id, verdict: 'approve' })}
+            onClick={() => dispatch({ type: 'review', storyId: id, version, verdict: 'approve' })}
           >
             Approve
           </button>
@@ -494,9 +493,11 @@ function AdminSteps(props: {
   original: Problem;
   state: State;
   status: ReturnType<typeof statusOf>;
-  dispatch: (action: Action) => void;
+  dispatch: Dispatch;
 }) {
   const { original, state, status, dispatch } = props;
+  const [sure, setSure] = useState(false);
+  const server = useContext(Server);
   const live = state.live[original.id];
   return (
     <div className="panel strong">
@@ -506,9 +507,15 @@ function AdminSteps(props: {
       {status === 'record' && (
         <>
           <p>The text is approved, so its recording can be made.</p>
-          <button className="main" onClick={() => dispatch({ type: 'record', storyIds: [original.id] })}>
-            Make the recording
-          </button>
+          {server ? (
+            <a className="main" href="#release">
+              Go to release
+            </a>
+          ) : (
+            <button className="main" onClick={() => dispatch({ type: 'record', storyIds: [original.id] })}>
+              Make the recording
+            </button>
+          )}
         </>
       )}
       {status === 'listen' && <p>Someone has to listen to the recording before it can go out.</p>}
@@ -518,63 +525,107 @@ function AdminSteps(props: {
       {live !== undefined && live !== versionOf(state, original.id) && (
         <p>The app keeps version {live} until this one is released.</p>
       )}
+      {state.withdrawn[original.id] !== undefined && (
+        <p>Version {state.withdrawn[original.id]} was taken out of the app. Only a changed and approved text can go back.</p>
+      )}
+      {live !== undefined &&
+        (sure ? (
+          <>
+            <p>Players who don’t have it on their phone yet won’t get it, and the others lose it the next time they are online.</p>
+            <button
+              className="main"
+              onClick={() => {
+                dispatch({ type: 'withdraw', storyId: original.id });
+                setSure(false);
+              }}
+            >
+              Yes, take it out
+            </button>
+            <button className="outline" onClick={() => setSure(false)}>
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button className="quiet" onClick={() => setSure(true)}>
+            Take it out of the app
+          </button>
+        ))}
     </div>
   );
 }
 
-/** Stands in for the real recording with the voice of this device. */
-function Recording(props: { story: Problem; state: State; status: 'listen' | 'ready'; dispatch: (action: Action) => void }) {
+/** Plays the files on the server. In the click-through version the voice of this device stands in for them. */
+function Recording(props: { story: Problem; state: State; status: 'listen' | 'ready'; dispatch: Dispatch }) {
   const { story, state, status, dispatch } = props;
   const [playing, setPlaying] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string[]>([]);
   const run = useRef(0);
+  const audio = useRef<HTMLAudioElement>(null);
+  const server = useContext(Server);
+  const clips = clipsOf(story);
+  const recording = state.recordings[story.id];
   const stop = () => {
     run.current++;
+    audio.current?.pause();
     window.speechSynthesis?.cancel();
     setPlaying(null);
   };
   useEffect(() => stop, []);
-  const play = (parts: string[]) => {
+  const play = (ids: string[]) => {
     stop();
     const mine = run.current;
-    const [part, ...rest] = parts;
-    if (!part || !window.speechSynthesis) return;
-    const speech = new SpeechSynthesisUtterance(
-      fieldsOf(story, part)
-        .map((f) => (/[.!?]["']?$/.test(f.value) ? f.value : `${f.value}.`))
-        .join(' '),
-    );
-    speech.lang = 'en-IN';
-    speech.onend = speech.onerror = () => {
-      if (run.current === mine) play(rest);
+    const [id, ...rest] = ids;
+    if (!id) return;
+    const done = () => {
+      if (run.current !== mine) return;
+      setHeard((h) => (h.includes(id) ? h : [...h, id]));
+      play(rest);
     };
-    setPlaying(part);
-    speechSynthesis.speak(speech);
+    setPlaying(id);
+    if (server) {
+      const player = audio.current!;
+      player.src = server.clipUrl(story.id, id, recording.at);
+      player.onended = done;
+      player.play().catch(() => run.current === mine && stop());
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(clips.find((c) => c.id === id)!.text);
+    speech.lang = 'en-IN';
+    speech.onend = done;
+    window.speechSynthesis?.speak(speech);
   };
-  const parts = partsOf(story);
-  const heard = state.recordings[story.id].heardBy;
+  const left = server ? clips.length - heard.length : 0;
   return (
     <div className="panel">
       <h2>Recording</h2>
-      <p className="note">Example: your device’s own voice stands in for the recording.</p>
+      {!server && <p className="note">Example: your device’s own voice stands in for the recording.</p>}
+      <audio ref={audio} />
       <div className="row">
-        <button className="outline" onClick={() => (playing ? stop() : play(parts))}>
+        <button className="outline" onClick={() => (playing ? stop() : play(clips.map((c) => c.id)))}>
           <Icon name={playing ? 'close' : 'speak'} />
           {playing ? 'Stop' : 'Play all'}
         </button>
       </div>
       <div className="clips">
-        {parts.map((part) => (
-          <button key={part} aria-pressed={playing === part} onClick={() => (playing === part ? stop() : play([part]))}>
-            {partName(part)}
+        {clips.map(({ id }) => (
+          <button key={id} aria-pressed={playing === id} onClick={() => (playing === id ? stop() : play([id]))}>
+            {clipName(id)}
           </button>
         ))}
       </div>
       {status === 'listen' ? (
-        <button className="main" onClick={() => dispatch({ type: 'heard', storyId: story.id })}>
-          I listened to all of it, it’s good
-        </button>
+        <>
+          <button
+            className="main"
+            disabled={left > 0}
+            onClick={() => dispatch({ type: 'heard', storyId: story.id, recordedAt: recording.at })}
+          >
+            I listened to all of it, it’s good
+          </button>
+          {left > 0 && <p className="note">{left} parts to listen to first.</p>}
+        </>
       ) : (
-        <p>Accepted by {state.people.find((p) => p.id === heard)?.name}.</p>
+        <p>Accepted by {state.people.find((p) => p.id === recording.heardBy)?.name}.</p>
       )}
     </div>
   );
