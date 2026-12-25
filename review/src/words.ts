@@ -1,5 +1,5 @@
 import type { AgeSet, Subject } from '../../src/content/problems';
-import type { Role, Status } from './rules';
+import type { AppAnswers, NoteKind, Role, Status } from './rules';
 
 export const AGE: Record<AgeSet, string> = {
   '8-12': 'Ages 8 to 12',
@@ -27,6 +27,15 @@ export const STATUS: Record<Status, string> = {
   record: 'Needs a recording',
   listen: 'Needs a listen',
   ready: 'Ready',
+};
+
+export const NOTE: Record<NoteKind, string> = { review: 'Review', suggestion: 'Suggestion', correction: 'Correction' };
+
+export const APP_QUESTION: Record<keyof AppAnswers, string> = {
+  idea: 'What do you think of the idea of the app?',
+  good: 'What works well?',
+  worry: 'What worries you, or could harm someone?',
+  change: 'What would you change or add?',
 };
 
 export const partName = (part: string) =>

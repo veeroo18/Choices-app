@@ -179,6 +179,25 @@ test('counts an approval once when it is sent many times, and only one of two ed
   assert.equal((await upload()).status, 200);
 });
 
+test('keeps notes about a story and feedback about the app, from everyone', async () => {
+  const notes = [
+    { kind: 'review', part: 'story', text: ' Kind and clear. ' },
+    { kind: 'correction', part: 'ending-2', text: 'Say <b>who</b> zebra.' },
+  ];
+  const write = (more) => experts.Psych.act({ type: 'notes', storyId: kid, version: 1, notes, ...more }, 0);
+  const { action } = (await write()).body.at(-1);
+  assert.deepEqual(action.notes, [{ ...notes[0], text: 'Kind and clear.' }, notes[1]]);
+  assert.equal((await write({ version: 2 })).status, 409);
+  assert.equal((await write({ notes: [] })).status, 409);
+  assert.equal((await write({ notes: [{ kind: 'x', part: 'story', text: 'x' }] })).status, 422);
+  assert.equal((await write({ notes: [{ kind: 'review', part: '99', text: 'x' }] })).status, 422);
+  const tell = (answers) => experts.Child.act({ type: 'feedback', answers }, 0);
+  assert.deepEqual((await tell({ idea: 'Good', other: 'x' })).body.at(-1).action.answers, { idea: 'Good' });
+  for (const [answers, status] of [[{}, 409], [null, 409], ['text', 409], [{ idea: '' }, 422], [{ idea: ['x'] }, 422]])
+    assert.equal((await tell(answers)).status, status, JSON.stringify(answers));
+  assert.equal((await nobody.act({ type: 'feedback', answers: { idea: 'x' } })).status, 401);
+});
+
 const clipsOf = (s) => [
   'opening',
   ...Object.entries(s.cards).flatMap(([id, c]) => [id, `${id}-left`, `${id}-right`, ...(c.pause ? [`${id}-pause`] : [])]),
@@ -221,7 +240,7 @@ test('releases only what is approved, without names, comments or drafts', async 
   assert.deepEqual(release.stories.map((s) => s.id), month.map((s) => s.id), 'in play order, without month 2');
   assert.deepEqual(release.stories.find((s) => s.id === kid), { ...month.find((s) => s.id === kid), version: 1 });
   assert.equal(release.stories.find((s) => s.id === grown).title, 'Changed <b>');
-  assert.doesNotMatch(text, /private note|Psych|Child"|Test admin/);
+  assert.doesNotMatch(text, /private note|Kind and clear|zebra|Psych|Child"|Test admin/);
   const sound = `${site}/release/audio/${release.audio[kid].opening}.mp3`;
   assert.equal(await (await fetch(sound)).text(), 'ID3better');
   const replaced = createHash('sha256').update(mp3('opening')).digest('hex');

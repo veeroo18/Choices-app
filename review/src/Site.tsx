@@ -129,7 +129,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
           }
         }}
         account={
-          <button onClick={() => server.logOut().then(onOut, setProblem)}>Log out</button>
+          <button className="account" onClick={() => server.logOut().then(onOut, setProblem)}>Log out</button>
         }
       />
       {alert}

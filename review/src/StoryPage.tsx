@@ -3,6 +3,7 @@ import { HELPLINES, type Problem } from '../../src/content/problems';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import { clipName, clipsOf } from './clips';
+import { Notes } from './Notes';
 import { PathMap } from './PathMap';
 import { Player } from './Player';
 import {
@@ -18,7 +19,7 @@ import {
 } from './rules';
 import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
-import { AGE, partName, ROLE, SUBJECT, when } from './words';
+import { AGE, NOTE, partName, ROLE, SUBJECT, when } from './words';
 
 interface Props {
   original: Problem;
@@ -39,6 +40,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const [tab, setTab] = useState<keyof typeof TABS>('play');
   const [at, setAt] = useState('opening');
   const [editing, setEditing] = useState(false);
+  const [noting, setNoting] = useState(false);
   const comments = state.comments.filter((c) => c.storyId === id);
   const open = comments.filter((c) => !c.done);
 
@@ -69,10 +71,34 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
 
       <div className="columns" data-tab={tab}>
         <section className="col-play">
-          <Player key={version} story={story} seen={seen} onSeen={onSeen} onAt={setAt} />
-          <p className="note">
-            You have seen {seen.length} of {Object.keys(story.endings).length} endings.
-          </p>
+          <div hidden={noting}>
+            <Player
+              key={version}
+              story={story}
+              seen={seen}
+              onSeen={onSeen}
+              onAt={setAt}
+              onNotes={() => {
+                setNoting(true);
+                scrollTo(0, 0);
+              }}
+            />
+            <p className="note">
+              You have seen {seen.length} of {Object.keys(story.endings).length} endings.
+            </p>
+          </div>
+          <div hidden={!noting}>
+            <Notes
+              key={version}
+              {...{ story, version, me, dispatch }}
+              onBack={() => setNoting(false)}
+              onDecide={() => {
+                setNoting(false);
+                setTab('decide');
+                scrollTo(0, 0);
+              }}
+            />
+          </div>
         </section>
 
         <section className="col-read">
@@ -223,14 +249,15 @@ function Part({ part, story, original, state, me, comments, dispatch }: PartProp
   );
 }
 
-function Comments(props: { comments: State['comments']; state: State; me: Person; dispatch: Dispatch }) {
+export function Comments(props: { comments: State['comments']; state: State; me: Person; dispatch: Dispatch }) {
   const { comments, state, me, dispatch } = props;
   return comments.map((c) => (
     <div className="comment" key={c.id} data-done={c.done}>
       <p>{c.text}</p>
       <p className="note">
         {state.people.find((p) => p.id === c.by)?.name}, {when(c.at)}, version {c.version}.{' '}
-        {c.done ? 'Solved.' : c.must ? 'Must change.' : 'Suggestion.'}
+        {c.kind ? `${NOTE[c.kind]}. ` : c.must ? 'Must change. ' : 'Suggestion. '}
+        {c.done && 'Solved.'}
       </p>
       {(me.role === 'admin' || me.id === c.by) && (
         <button className="quiet" onClick={() => dispatch({ type: 'solve', id: c.id, done: !c.done })}>

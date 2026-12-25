@@ -28,9 +28,29 @@ export interface Comment {
   text: string;
   /** Has to be solved before this reviewer approves. */
   must: boolean;
+  /** Set for a note that was written after playing the story. */
+  kind?: NoteKind;
   by: string;
   at: string;
   done?: boolean;
+}
+
+export type NoteKind = 'review' | 'suggestion' | 'correction';
+
+export interface Note {
+  kind: NoteKind;
+  part: string;
+  text: string;
+}
+
+/** The questions about the app as a whole. An answer that was left empty is not there. */
+export const APP_QUESTIONS = ['idea', 'good', 'worry', 'change'] as const;
+export type AppAnswers = Partial<Record<(typeof APP_QUESTIONS)[number], string>>;
+
+export interface AppFeedback {
+  by: string;
+  at: string;
+  answers: AppAnswers;
 }
 
 export interface Recording {
@@ -64,6 +84,8 @@ export interface State {
   edits: Record<string, Problem[]>;
   reviews: Review[];
   comments: Comment[];
+  /** What people think of the app itself. */
+  feedback: AppFeedback[];
   recordings: Record<string, Recording>;
   /** The version of each story that the app has. */
   live: Record<string, number>;
@@ -241,6 +263,8 @@ export type Action =
   | { type: 'addStories'; stories: Problem[] }
   | { type: 'review'; storyId: string; version: number; verdict: Review['verdict']; comment?: string }
   | { type: 'comment'; storyId: string; part: string; text: string; must: boolean }
+  | { type: 'notes'; storyId: string; version: number; notes: Note[] }
+  | { type: 'feedback'; answers: AppAnswers }
   | { type: 'solve'; id: string; done: boolean }
   | { type: 'edit'; storyId: string; version: number; changes: { path: string[]; value: string }[] }
   | { type: 'record'; storyIds: string[] }
@@ -271,6 +295,7 @@ export const EMPTY: State = {
   edits: {},
   reviews: [],
   comments: [],
+  feedback: [],
   recordings: {},
   live: {},
   audio: {},
@@ -326,6 +351,26 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
         { comments: [...state.comments, newComment(state, action.storyId, action.part, action.text, action.must, me, at)] },
         'Commented',
         action.storyId,
+      );
+    case 'notes': {
+      const { storyId, version, notes } = action;
+      // Notes on an older text are kept too. Nobody should lose what they wrote.
+      if (!notes.length || version < 1 || version > versionOf(state, storyId)) return refuse;
+      const written = notes.map(({ kind, part, text }, i): Comment => {
+        const id = `c${state.comments.length + 1 + i}`;
+        return { id, storyId, version, part, text, must: false, by: me.id, at, kind };
+      });
+      return logged(
+        { comments: [...state.comments, ...written] },
+        `Wrote ${notes.length} ${notes.length === 1 ? 'note' : 'notes'} after playing version ${version}`,
+        storyId,
+      );
+    }
+    case 'feedback':
+      if (!Object.keys(action.answers).length) return refuse;
+      return logged(
+        { feedback: [...state.feedback, { by: me.id, at, answers: action.answers }] },
+        'Gave feedback about the app',
       );
     case 'solve': {
       const comment = state.comments.find((c) => c.id === action.id);

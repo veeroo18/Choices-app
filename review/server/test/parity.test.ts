@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { PROBLEMS } from '../../../src/content/problems';
 import { clipsOf } from '../../src/clips';
-import { EMPTY, reduce, SITE, statusOf, toSend, versionOf, type Action, type State } from '../../src/rules';
+import { EMPTY, reduce, SITE, statusOf, toSend, versionOf, type Action, type Note, type State } from '../../src/rules';
 
 const php = spawnSync('php', ['--version']).status === 0;
 
@@ -38,6 +38,8 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
     ...Array.from({ length: 12 }, () => (): Action => ({ type: 'review', storyId, version, verdict: 'approve' })),
     () => ({ type: 'review', storyId, version, verdict: 'changes', comment: `Please change ${i}` }),
     () => ({ type: 'comment', storyId, part: '1', text: `Comment ${i}`, must: pick(2) === 0 }),
+    () => ({ type: 'notes', storyId, version, notes: [{ kind: 'review', part: 'story', text: `Good ${i}` }, { kind: 'correction', part: '1', text: `Wrong ${i}` }].slice(pick(3)) as Note[] }),
+    () => ({ type: 'feedback', answers: pick(3) ? { idea: `Idea ${i}`, worry: 'None' } : {} }),
     () => ({ type: 'solve', id: `c${pick(6)}`, done: pick(2) === 0 }),
     () => ({ type: 'edit', storyId, version, changes: [{ path: ['cards', '1', 'left', 'label'], value: `Label ${i} ₹` }] }),
     () => ({ type: 'record', storyIds: pick(2) ? [storyId] : state.stories.filter((s) => statusOf(state, s) === 'record').map((s) => s.id) }),
@@ -95,6 +97,6 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
 
 it.skipIf(!php)('has tried every step in those rounds', () => {
   expect([...covered].sort()).toEqual(
-    ['addPerson', 'addStories', 'closePerson', 'comment', 'edit', 'heard', 'link', 'record', 'release', 'removePerson', 'review', 'settings', 'solve', 'withdraw'],
+    ['addPerson', 'addStories', 'closePerson', 'comment', 'edit', 'feedback', 'heard', 'link', 'notes', 'record', 'release', 'removePerson', 'review', 'settings', 'solve', 'withdraw'],
   );
 });

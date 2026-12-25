@@ -16,6 +16,7 @@ final class Rules
         'edits' => [],
         'reviews' => [],
         'comments' => [],
+        'feedback' => [],
         'recordings' => [],
         'live' => [],
         'audio' => [],
@@ -166,6 +167,25 @@ final class Rules
             case 'comment':
                 $state['comments'][] = self::comment($state, $id, $action['part'], $action['text'], $action['must'], $me, $at);
                 return $log($state, 'Commented', $id);
+
+            case 'notes':
+                $played = $action['version'];
+                $notes = $action['notes'];
+                if (!$notes || $played < 1 || $played > $version) {
+                    return null;
+                }
+                foreach ($notes as ['kind' => $kind, 'part' => $part, 'text' => $text]) {
+                    $note = self::comment($state, $id, $part, $text, false, $me, $at);
+                    $state['comments'][] = ['version' => $played, 'kind' => $kind] + $note;
+                }
+                return $log($state, 'Wrote ' . count($notes) . (count($notes) === 1 ? ' note' : ' notes') . " after playing version $played", $id);
+
+            case 'feedback':
+                if (!$action['answers']) {
+                    return null;
+                }
+                $state['feedback'][] = ['by' => $me['id'], 'at' => $at, 'answers' => $action['answers']];
+                return $log($state, 'Gave feedback about the app');
 
             case 'solve':
                 foreach ($state['comments'] as $i => $comment) {

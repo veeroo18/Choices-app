@@ -19,6 +19,8 @@ final class Input
     private const SKILLS = ['notice', 'widen', 'weigh', 'check'];
     private const HELPLINES = ['cyber-fraud', 'child'];
     private const MAX_SWIPES = 5;
+    private const NOTES = ['review', 'suggestion', 'correction'];
+    private const APP_QUESTIONS = ['idea', 'good', 'worry', 'change'];
 
     public static function action(mixed $raw, array $state): array
     {
@@ -40,13 +42,28 @@ final class Input
                 ] + ($approve ? [] : ['comment' => self::text($raw, 'comment', 2000)]);
             case 'comment':
                 $id = $storyId();
-                $part = self::text($raw, 'part', 40);
-                $story = Rules::story($state, $id);
-                if (!$story || !in_array($part, self::partsOf($story), true)) {
-                    throw new Refused('That part of the story does not exist.');
-                }
+                $part = self::part($raw, $id, $state);
                 $text = self::text($raw, 'text', 2000);
                 return ['type' => $type, 'storyId' => $id, 'part' => $part, 'text' => $text, 'must' => self::yes($raw, 'must')];
+            case 'notes':
+                $id = $storyId();
+                $notes = [];
+                foreach (is_array($raw['notes'] ?? null) ? array_slice($raw['notes'], 0, 40) : [] as $note) {
+                    if (!is_array($note) || !in_array($note['kind'] ?? null, self::NOTES, true)) {
+                        throw new Refused('That kind of note is not known.');
+                    }
+                    $part = self::part($note, $id, $state);
+                    $notes[] = ['kind' => $note['kind'], 'part' => $part, 'text' => self::text($note, 'text', 2000)];
+                }
+                return ['type' => $type, 'storyId' => $id, 'version' => self::number($raw, 'version'), 'notes' => $notes];
+            case 'feedback':
+                $answers = [];
+                foreach (self::APP_QUESTIONS as $key) {
+                    if (isset($raw['answers'][$key])) {
+                        $answers[$key] = self::text($raw['answers'], $key, 5000);
+                    }
+                }
+                return ['type' => $type, 'answers' => $answers];
             case 'solve':
                 return ['type' => $type, 'id' => self::text($raw, 'id', 20), 'done' => self::yes($raw, 'done')];
             case 'edit':
@@ -134,6 +151,16 @@ final class Input
             throw new Refused("That text is too long. It can have $max letters.");
         }
         return $text;
+    }
+
+    private static function part(array $from, string $id, array $state): string
+    {
+        $part = self::text($from, 'part', 40);
+        $story = Rules::story($state, $id);
+        if (!$story || !in_array($part, self::partsOf($story), true)) {
+            throw new Refused('That part of the story does not exist.');
+        }
+        return $part;
     }
 
     private static function number(array $from, string $key): int

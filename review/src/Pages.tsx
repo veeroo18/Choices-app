@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { AgeSet } from '../../src/content/problems';
+import { Feedback } from './Feedback';
 import { People, Record as RecordPage } from './People';
 import { Release } from './Release';
 import { waitsFor, type Person, type State } from './rules';
@@ -47,6 +48,7 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
   const links: [string, string][] = [
     ['stories', 'Stories'],
     ...(admin ? ([['release', 'Release'], ['people', 'People']] as [string, string][]) : []),
+    ['feedback', 'Feedback'],
     ['record', 'Record'],
   ];
   return (
@@ -61,8 +63,8 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
               {label}
             </a>
           ))}
-          {account}
         </nav>
+        {account}
       </header>
       {story ? (
         <StoryPage
@@ -84,6 +86,8 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
         </Release>
       ) : page === 'people' && admin ? (
         <People state={state} dispatch={dispatch} />
+      ) : page === 'feedback' ? (
+        <Feedback state={state} me={me} dispatch={dispatch} />
       ) : page === 'record' ? (
         <RecordPage state={state} />
       ) : (
