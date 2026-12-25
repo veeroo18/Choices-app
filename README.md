@@ -31,6 +31,10 @@ npm run build      # files to publish, in dist/
 
 Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
 
+## Story review site
+
+`review/` is a click-through version of a separate website where experts review the stories before a release. `npm run review` opens it and `npm run review:build` writes it to `dist-review/`. It keeps its examples in the browser and is not connected to the app. The approval rules are in `review/src/rules.ts`.
+
 ## Publish it
 
 Run `npm run build` and upload everything in `dist/`, including the hidden `.htaccess` file, to the root folder of the site. It needs HTTPS to install and work offline. `.htaccess` sets this up on Apache and LiteSpeed hosting, such as Hostinger.

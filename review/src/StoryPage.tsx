@@ -1,0 +1,581 @@
+import { useEffect, useRef, useState } from 'react';
+import { HELPLINES, type Problem } from '../../src/content/problems';
+import { typeset } from '../../src/content/typography';
+import { Icon } from '../../src/ui/icons';
+import { PathMap } from './PathMap';
+import { Player } from './Player';
+import {
+  approvals,
+  fieldsOf,
+  partsOf,
+  statusOf,
+  textOf,
+  verdicts,
+  versionOf,
+  withText,
+  type Action,
+  type Person,
+  type State,
+} from './rules';
+import { StatusChip } from './StatusChip';
+import { AGE, partName, ROLE, SUBJECT, when } from './words';
+
+interface Props {
+  original: Problem;
+  state: State;
+  me: Person;
+  seen: string[];
+  onSeen: (ending: string) => void;
+  dispatch: (action: Action) => void;
+  next?: Problem;
+}
+
+const TABS = { play: 'Play', read: 'Read every path', decide: 'Decide' };
+
+export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }: Props) {
+  const { id } = original;
+  const story = textOf(state, original);
+  const version = versionOf(state, id);
+  const [tab, setTab] = useState<keyof typeof TABS>('play');
+  const [at, setAt] = useState('opening');
+  const [editing, setEditing] = useState(false);
+  const comments = state.comments.filter((c) => c.storyId === id);
+  const open = comments.filter((c) => !c.done);
+
+  return (
+    <main className="page">
+      <a className="back" href="#stories">
+        <Icon name="left" />
+        All stories
+      </a>
+      <header className="story-head">
+        <div>
+          <h1>{typeset(story.title)}</h1>
+          <p>
+            {AGE[story.ageSet]}, {SUBJECT[story.subject].toLowerCase()}. Version {version}.
+          </p>
+        </div>
+        <StatusChip status={statusOf(state, original)} />
+      </header>
+
+      <div className="tabs" role="group" aria-label="Parts of this page">
+        {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+            {TABS[t]}
+            {t === 'read' && open.length > 0 && <span className="count">{open.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className="columns" data-tab={tab}>
+        <section className="col-play">
+          <Player key={version} story={story} seen={seen} onSeen={onSeen} onAt={setAt} />
+          <p className="note">
+            You have seen {seen.length} of {Object.keys(story.endings).length} endings.
+          </p>
+        </section>
+
+        <section className="col-read">
+          <PathMap
+            story={story}
+            at={at}
+            seen={seen}
+            marked={open.map((c) => c.part)}
+            onPick={(part) => document.getElementById(`part-${part}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          />
+          {editing ? (
+            <Editor
+              story={story}
+              onSave={(changed) => {
+                if (changed) dispatch({ type: 'edit', story: changed });
+                setEditing(false);
+                scrollTo(0, 0);
+              }}
+            />
+          ) : (
+            <>
+              {me.role === 'admin' && (
+                <button className="outline wide" onClick={() => setEditing(true)}>
+                  Edit the text
+                </button>
+              )}
+              {partsOf(story).map((part) => (
+                <Part key={part} {...{ part, story, state, me, comments, dispatch }} original={original} />
+              ))}
+              {story.source && (
+                <p className="note">
+                  Facts from{' '}
+                  <a href={story.source.url} target="_blank" rel="noreferrer">
+                    {story.source.title}
+                  </a>
+                </p>
+              )}
+              {story.help?.map((line) => (
+                <p key={line} className="note">
+                  Helpline shown after the story: {HELPLINES[line].phone}. {HELPLINES[line].text}
+                </p>
+              ))}
+            </>
+          )}
+        </section>
+
+        <aside className="col-decide">
+          <Decide {...{ original, story, state, me, dispatch, next }} />
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+interface PartProps {
+  part: string;
+  story: Problem;
+  original: Problem;
+  state: State;
+  me: Person;
+  comments: State['comments'];
+  dispatch: (action: Action) => void;
+}
+
+function Part({ part, story, original, state, me, comments, dispatch }: PartProps) {
+  const [writing, setWriting] = useState(false);
+  const version = versionOf(state, story.id);
+  const before = version > 1 ? fieldsOf(textOf(state, original, version - 1), part) : null;
+  const was = (path: string[]) => {
+    const old = before?.find((f) => f.path.join() === path.join())?.value;
+    const now = fieldsOf(story, part).find((f) => f.path.join() === path.join())?.value;
+    return old !== undefined && old !== now ? <del>Before: {typeset(old)}</del> : null;
+  };
+  const card = story.cards[part];
+  const ending = story.endings[part];
+  return (
+    <article className="part" id={`part-${part}`}>
+      <h2>{partName(part)}</h2>
+      {part === 'opening' && (
+        <>
+          <p>{typeset(story.opening)}</p>
+          {was(['title'])}
+          {was(['opening'])}
+        </>
+      )}
+      {part === 'takeaway' && (
+        <>
+          <p>{typeset(story.takeaway)}</p>
+          {was(['takeaway'])}
+        </>
+      )}
+      {card && (
+        <>
+          <p>{typeset(card.text)}</p>
+          {was(['cards', part, 'text'])}
+          <div className="ways">
+            {(['left', 'right'] as const).map((side) => (
+              <div key={side} data-side={side}>
+                <strong>{typeset(card[side].label)}</strong>
+                {was(['cards', part, side, 'label'])}
+                <p>{typeset(card[side].result)}</p>
+                {was(['cards', part, side, 'result'])}
+                <a
+                  href={`#part-${card[side].next}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(`part-${card[side].next}`)?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  Goes to {partName(card[side].next).toLowerCase()}
+                </a>
+                {card[side].safer && <span className="safer">Marked as the safer choice</span>}
+              </div>
+            ))}
+          </div>
+          {card.pause && (
+            <p className="pause-line">
+              <strong>Pause before the answer counts:</strong> {typeset(card.pause)}
+            </p>
+          )}
+          {was(['cards', part, 'pause'])}
+        </>
+      )}
+      {ending && (
+        <>
+          <h3>{typeset(ending.title)}</h3>
+          {was(['endings', part, 'title'])}
+          <p>{typeset(ending.text)}</p>
+          {was(['endings', part, 'text'])}
+        </>
+      )}
+      <Comments {...{ state, me, dispatch }} comments={comments.filter((c) => c.part === part)} />
+      {writing ? (
+        <CommentForm
+          id={`comment-${part}`}
+          onCancel={() => setWriting(false)}
+          onSend={(text, must) => {
+            dispatch({ type: 'comment', storyId: story.id, part, text, must });
+            setWriting(false);
+          }}
+        />
+      ) : (
+        <button className="quiet" onClick={() => setWriting(true)}>
+          <Icon name="plus" />
+          Comment
+        </button>
+      )}
+    </article>
+  );
+}
+
+function Comments(props: { comments: State['comments']; state: State; me: Person; dispatch: (action: Action) => void }) {
+  const { comments, state, me, dispatch } = props;
+  return comments.map((c) => (
+    <div className="comment" key={c.id} data-done={c.done}>
+      <p>{c.text}</p>
+      <p className="note">
+        {state.people.find((p) => p.id === c.by)?.name}, {when(c.at)}, version {c.version}.{' '}
+        {c.done ? 'Solved.' : c.must ? 'Must change.' : 'Suggestion.'}
+      </p>
+      {(me.role === 'admin' || me.id === c.by) && (
+        <button className="quiet" onClick={() => dispatch({ type: 'solve', id: c.id, done: !c.done })}>
+          {c.done ? 'Open again' : 'Mark as solved'}
+        </button>
+      )}
+    </div>
+  ));
+}
+
+function CommentForm(props: { id: string; onSend: (text: string, must: boolean) => void; onCancel: () => void }) {
+  const [text, setText] = useState('');
+  const [must, setMust] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => box.current?.focus(), []);
+  return (
+    <form
+      className="form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) props.onSend(text.trim(), must);
+      }}
+    >
+      <label htmlFor={props.id}>Your comment</label>
+      <textarea id={props.id} ref={box} rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+      <label className="tick">
+        <input id={`${props.id}-must`} type="checkbox" checked={must} onChange={(e) => setMust(e.target.checked)} />
+        This must change before I approve
+      </label>
+      <div className="row">
+        <button className="main" disabled={!text.trim()}>
+          Add comment
+        </button>
+        <button type="button" className="outline" onClick={props.onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The admin changes the text here. The limits are what fits on a phone in the app. */
+function Editor({ story, onSave }: { story: Problem; onSave: (changed: Problem | null) => void }) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const all = partsOf(story).flatMap((part) => fieldsOf(story, part));
+  const now = (key: string, value: string) => (values[key] ?? value).trim();
+  const changes = all
+    .map((f) => ({ path: f.path, value: now(f.path.join(), f.value), old: f.value, max: f.max }))
+    .filter((f) => f.value !== f.old);
+  const wrong = changes.some((f) => !f.value || f.value.length > f.max);
+  return (
+    <form
+      className="editor"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(changes.length ? withText(story, changes) : null);
+      }}
+    >
+      <p className="notice">Saving makes a new version. Its earlier approvals and recording no longer count.</p>
+      {partsOf(story).map((part) => (
+        <fieldset key={part}>
+          <legend>{partName(part)}</legend>
+          {fieldsOf(story, part).map((f) => {
+            const key = f.path.join();
+            const id = `edit-${f.path.join('-')}`;
+            const length = now(key, f.value).length;
+            return (
+              <div key={key} data-wrong={length === 0 || length > f.max}>
+                <label htmlFor={id}>{f.name}</label>
+                <textarea
+                  id={id}
+                  rows={f.max > 100 ? 3 : 1}
+                  value={values[key] ?? f.value}
+                  aria-describedby={`${id}-n`}
+                  onChange={(e) => setValues({ ...values, [key]: e.target.value.replace(/\n/g, ' ') })}
+                />
+                <span id={`${id}-n`} className="note">
+                  {length === 0 ? 'This can’t be empty' : `${length} of ${f.max} letters${length > f.max ? '. Too long for the screen' : ''}`}
+                </span>
+              </div>
+            );
+          })}
+        </fieldset>
+      ))}
+      <div className="row save">
+        <button className="main" disabled={wrong || !changes.length}>
+          Save new version
+        </button>
+        <button type="button" className="outline" onClick={() => onSave(null)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const QUESTIONS = [
+  'It suits this age group.',
+  'Nobody could come to harm by following it.',
+  'The advice is right, as far as my field goes.',
+  'It is kind to every choice and shames nobody.',
+];
+
+interface DecideProps {
+  original: Problem;
+  story: Problem;
+  state: State;
+  me: Person;
+  dispatch: (action: Action) => void;
+  next?: Problem;
+}
+
+function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
+  const { id } = original;
+  const version = versionOf(state, id);
+  const status = statusOf(state, original);
+  const latest = verdicts(state, id);
+  const mine = latest.find((r) => r.by === me.id);
+  const { given, needed, childExpertMissing } = approvals(state, original);
+  const nameOf = (by: string) => state.people.find((p) => p.id === by)?.name;
+  return (
+    <>
+      <div className="panel">
+        <h2>Approvals</h2>
+        <p>
+          {given} of {needed} for version {version}.
+          {childExpertMissing && ' One has to come from a child psychologist.'}
+        </p>
+        <ul className="plain">
+          {latest.map((r) => (
+            <li key={r.by}>
+              <strong>{r.verdict === 'approve' ? 'Approved' : 'Changes asked'}</strong>
+              <span className="note">
+                {nameOf(r.by)}, {when(r.at)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {me.role === 'admin' ? (
+        <AdminSteps {...{ original, state, dispatch, status }} />
+      ) : (
+        <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
+      )}
+
+      {(status === 'listen' || status === 'ready') && (
+        <Recording key={version} {...{ story, state, dispatch, status }} />
+      )}
+
+      <div className="panel">
+        <h2>History</h2>
+        <Comments {...{ state, me, dispatch }} comments={state.comments.filter((c) => c.storyId === id && c.part === 'story')} />
+        <ul className="plain">
+          {state.log
+            .filter((e) => e.storyId === id)
+            .reverse()
+            .map((e, i) => (
+              <li key={i}>
+                {e.text}
+                <span className="note">
+                  {nameOf(e.by)}, {when(e.at)}
+                </span>
+              </li>
+            ))}
+        </ul>
+        {!state.log.some((e) => e.storyId === id) && <p className="note">Nobody has reviewed this story yet.</p>}
+      </div>
+    </>
+  );
+}
+
+interface VerdictProps {
+  id: string;
+  me: Person;
+  version: number;
+  mine?: State['reviews'][number];
+  next?: Problem;
+  dispatch: (action: Action) => void;
+}
+
+function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
+  const [ticks, setTicks] = useState<string[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [text, setText] = useState('');
+  const [again, setAgain] = useState(false);
+  if (mine && !again)
+    return (
+      <div className="panel strong" role="status">
+        <h2>{mine.verdict === 'approve' ? 'You approved this version' : 'You asked for changes'}</h2>
+        <p>
+          {mine.verdict === 'approve'
+            ? 'If the text changes, it comes back to you.'
+            : 'You will see it again when the text has changed.'}
+        </p>
+        {next && (
+          <a className="main" href={`#story-${next.id}`}>
+            Next story
+            <Icon name="right" />
+          </a>
+        )}
+        <button className="outline" onClick={() => setAgain(true)}>
+          Change my answer
+        </button>
+      </div>
+    );
+  return (
+    <div className="panel strong">
+      <h2>Your review</h2>
+      <p className="note">
+        As {ROLE[me.role].toLowerCase()}, for version {version}
+      </p>
+      {asking ? (
+        <form
+          className="form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (text.trim()) dispatch({ type: 'review', storyId: id, verdict: 'changes', comment: text.trim() });
+          }}
+        >
+          <label htmlFor="ask">What has to change?</label>
+          <textarea id="ask" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+          <button className="main" disabled={!text.trim()}>
+            Ask for changes
+          </button>
+          <button type="button" className="outline" onClick={() => setAsking(false)}>
+            Go back
+          </button>
+        </form>
+      ) : (
+        <div className="form">
+          {QUESTIONS.map((q, i) => (
+            <label key={q} className="tick">
+              <input
+                id={`question-${i}`}
+                type="checkbox"
+                checked={ticks.includes(q)}
+                onChange={(e) => setTicks(e.target.checked ? [...ticks, q] : ticks.filter((t) => t !== q))}
+              />
+              {q}
+            </label>
+          ))}
+          <button
+            className="main"
+            disabled={ticks.length < QUESTIONS.length}
+            onClick={() => dispatch({ type: 'review', storyId: id, verdict: 'approve' })}
+          >
+            Approve
+          </button>
+          <button className="outline" onClick={() => setAsking(true)}>
+            Ask for changes
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminSteps(props: {
+  original: Problem;
+  state: State;
+  status: ReturnType<typeof statusOf>;
+  dispatch: (action: Action) => void;
+}) {
+  const { original, state, status, dispatch } = props;
+  const live = state.live[original.id];
+  return (
+    <div className="panel strong">
+      <h2>Next step</h2>
+      {status === 'review' && <p>Waiting for the reviewers. As admin you can edit, but you can’t approve for them.</p>}
+      {status === 'changes' && <p>Read the comments and edit the text. The new version then goes back for review.</p>}
+      {status === 'record' && (
+        <>
+          <p>The text is approved, so its recording can be made.</p>
+          <button className="main" onClick={() => dispatch({ type: 'record', storyIds: [original.id] })}>
+            Make the recording
+          </button>
+        </>
+      )}
+      {status === 'listen' && <p>Someone has to listen to the recording before it can go out.</p>}
+      {status === 'ready' && (
+        <p>{live === versionOf(state, original.id) ? 'This version is in the app.' : 'Ready for release.'}</p>
+      )}
+      {live !== undefined && live !== versionOf(state, original.id) && (
+        <p>The app keeps version {live} until this one is released.</p>
+      )}
+    </div>
+  );
+}
+
+/** Stands in for the real recording with the voice of this device. */
+function Recording(props: { story: Problem; state: State; status: 'listen' | 'ready'; dispatch: (action: Action) => void }) {
+  const { story, state, status, dispatch } = props;
+  const [playing, setPlaying] = useState<string | null>(null);
+  const run = useRef(0);
+  const stop = () => {
+    run.current++;
+    window.speechSynthesis?.cancel();
+    setPlaying(null);
+  };
+  useEffect(() => stop, []);
+  const play = (parts: string[]) => {
+    stop();
+    const mine = run.current;
+    const [part, ...rest] = parts;
+    if (!part || !window.speechSynthesis) return;
+    const speech = new SpeechSynthesisUtterance(
+      fieldsOf(story, part)
+        .map((f) => (/[.!?]["']?$/.test(f.value) ? f.value : `${f.value}.`))
+        .join(' '),
+    );
+    speech.lang = 'en-IN';
+    speech.onend = speech.onerror = () => {
+      if (run.current === mine) play(rest);
+    };
+    setPlaying(part);
+    speechSynthesis.speak(speech);
+  };
+  const parts = partsOf(story);
+  const heard = state.recordings[story.id].heardBy;
+  return (
+    <div className="panel">
+      <h2>Recording</h2>
+      <p className="note">Example: your device’s own voice stands in for the recording.</p>
+      <div className="row">
+        <button className="outline" onClick={() => (playing ? stop() : play(parts))}>
+          <Icon name={playing ? 'close' : 'speak'} />
+          {playing ? 'Stop' : 'Play all'}
+        </button>
+      </div>
+      <div className="clips">
+        {parts.map((part) => (
+          <button key={part} aria-pressed={playing === part} onClick={() => (playing === part ? stop() : play([part]))}>
+            {partName(part)}
+          </button>
+        ))}
+      </div>
+      {status === 'listen' ? (
+        <button className="main" onClick={() => dispatch({ type: 'heard', storyId: story.id })}>
+          I listened to all of it, it’s good
+        </button>
+      ) : (
+        <p>Accepted by {state.people.find((p) => p.id === heard)?.name}.</p>
+      )}
+    </div>
+  );
+}
