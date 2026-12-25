@@ -137,6 +137,40 @@ test('a voice on the device takes over when an online voice does not answer', as
   await expect(button(page, 'Stop')).toBeVisible();
 });
 
+test('the first read waits for the list of voices, and children never get an online one', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    const voices: object[] = [];
+    Object.assign(window, { spoken, list: (name: string, lang: string, localService: boolean) => {
+      voices.push({ name, lang, voiceURI: name, localService });
+      speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    } });
+    speechSynthesis.getVoices = () => [...voices] as SpeechSynthesisVoice[];
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {} });
+    speechSynthesis.speak = (words) => void spoken.push(words.lang);
+  });
+  const list = (name: string, local: boolean) =>
+    page.evaluate(([n, l]) => (window as any).list(n, 'en-GB', l), [name, local] as const);
+  const spoken = () => page.evaluate(() => (window as any).spoken);
+  await page.reload();
+  await setUp(page, '8 to 12');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await button(page, 'Listen').waitFor();
+  await page.evaluate(() => {
+    // Within the same moment, so that the wait can't run out first.
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Listen')!.click();
+    (window as any).before = [...(window as any).spoken];
+    (window as any).list('Online', 'en-GB', false);
+  });
+  expect(await page.evaluate(() => (window as any).before)).toEqual([]);
+  await expect(page.getByText('This device has no English reading voice')).toBeVisible();
+  await expect(button(page, 'Listen')).toBeDisabled();
+  expect(await spoken()).toEqual([]);
+  await list('Own voice', true);
+  await button(page, 'Listen').click();
+  expect(await spoken()).toEqual(['en-GB']);
+});
+
 for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
   test(`${age}: stories that were not played are added to the next week`, async ({ page }) => {
     await setUp(page, age);

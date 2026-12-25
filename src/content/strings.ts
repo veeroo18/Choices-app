@@ -198,6 +198,7 @@ export const strings = {
   voiceBest: 'Best on this device',
   voiceListen: 'Listen',
   voiceStop: 'Stop',
+  voiceNone: 'This device has no English reading voice of its own. You can add one in its settings.',
   voiceOnline: ', online',
   voiceOnlineNote: 'Online voices send the text to the company that makes them. Without internet, a voice on this device reads instead.',
   voiceHelpTitle: 'Get a more natural voice on this phone',

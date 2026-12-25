@@ -1374,6 +1374,11 @@ div.play-text {
   align-self: end;
 }
 
+.voice .outline:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .voice > :is(p, details) {
   flex-basis: 100%;
 }

@@ -13,6 +13,23 @@ export interface Listener {
 /** How long an online voice may take to start before one on the device takes over. */
 const ONLINE_WAIT_MS = 4000;
 
+/** How long to wait for the list of voices. Some browsers never give one. */
+const LIST_WAIT_MS = 1000;
+let waitedForList = false;
+
+/** Runs at once when the voices are known, or else as soon as they are. */
+function whenListed(next: () => void) {
+  if (waitedForList || speechSynthesis.getVoices().length) return next();
+  const go = () => {
+    clearTimeout(timer);
+    speechSynthesis.removeEventListener?.('voiceschanged', go);
+    waitedForList = true;
+    next();
+  };
+  const timer = setTimeout(go, LIST_WAIT_MS);
+  speechSynthesis.addEventListener?.('voiceschanged', go);
+}
+
 /** What is being read now. Anything that finishes or fails later than this is ignored. */
 let current: { words?: SpeechSynthesisUtterance } | null = null;
 const listeners = new Set<() => void>();
@@ -29,12 +46,19 @@ export function hush() {
 }
 
 /** The only way anything is read aloud, so recorded stories can be added here. */
-export function say(text: string, { age, voice: chosen }: Listener) {
+export function say(text: string, listener: Listener) {
   if (!canSpeak) return;
   hush();
   const reading: NonNullable<typeof current> = {};
   setCurrent(reading);
-  const voices = goodVoices(speechSynthesis.getVoices(), age);
+  whenListed(() => {
+    if (current === reading) read(text, listener, reading);
+  });
+}
+
+function read(text: string, { age, voice: chosen }: Listener, reading: NonNullable<typeof current>) {
+  const all = speechSynthesis.getVoices();
+  const voices = goodVoices(all, age);
 
   const speak = ([part, ...rest]: string[], voice: SpeechSynthesisVoice | undefined) => {
     if (part === undefined) return setCurrent(null);
@@ -70,6 +94,9 @@ export function say(text: string, { age, voice: chosen }: Listener) {
   };
 
   const voice = pickVoice(voices, chosen, navigator.onLine);
+  // Left to itself, the browser could use an online voice that nobody chose. Stay silent instead.
+  // A browser that lists nothing at all hands the text to the phone's own speech engine.
+  if (!voice && all.length) return setCurrent(null);
   const words = spokenText(text);
   // Online voices in Chrome stop after 15 seconds of speech, so they get one sentence at a time.
   speak(voice?.localService === false ? sentencesOf(words) : [words], voice);
@@ -103,8 +130,11 @@ function subscribeToVoices(listener: () => void) {
   return () => speechSynthesis.removeEventListener?.('voiceschanged', update);
 }
 
-/** The voices to choose from, best first. */
+/** The voices to choose from, best first, and whether the device has none of its own in English. */
 export function useVoices(age: AgeSet) {
   const all = useSyncExternalStore(subscribeToVoices, () => found);
-  return useMemo(() => goodVoices(all, age), [all, age]);
+  return useMemo(() => {
+    const voices = goodVoices(all, age);
+    return { voices, noneOnDevice: all.length > 0 && !voices.some((v) => v.localService) };
+  }, [all, age]);
 }

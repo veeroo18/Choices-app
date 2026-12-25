@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function VoiceSetting({ age, voice, onChange }: Props) {
-  const voices = useVoices(age);
+  const { voices, noneOnDevice } = useVoices(age);
   const speaking = useSpeaking();
   useEffect(() => hush, []);
 
@@ -40,9 +40,10 @@ export function VoiceSetting({ age, voice, onChange }: Props) {
           ))}
         </select>
       </label>
-      <button className="outline" onClick={() => (speaking ? hush() : listen(known))}>
+      <button className="outline" disabled={!known && noneOnDevice} onClick={() => (speaking ? hush() : listen(known))}>
         {speaking ? strings.voiceStop : strings.voiceListen}
       </button>
+      {noneOnDevice && <p className="small">{strings.voiceNone}</p>}
       {voices.some((v) => !v.localService) && <p className="small">{strings.voiceOnlineNote}</p>}
       {/* Android lets a web page choose the accent only. The voice itself is picked in the phone's settings. */}
       {/Android/.test(navigator.userAgent) && (
