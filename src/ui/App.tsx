@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { strings } from '../content/strings';
-import { picksNeeded } from '../content/subjects';
+import { picksNeeded, storyById, storyIn } from '../content/subjects';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
 import { AgePicker } from './AgePicker';
@@ -10,6 +9,7 @@ import { ParentNote } from './ParentNote';
 import { Settings } from './Settings';
 import { Story } from './Story';
 import { Subjects } from './Subjects';
+import { TextContext, textIn } from './text';
 import { useFreshScreen } from './useFreshScreen';
 import { go, useRoute } from './useRoute';
 import { useToday } from './useToday';
@@ -21,6 +21,16 @@ export function App({ store }: { store: ProgressStore }) {
   const today = useToday();
   const age = progress?.age ?? null;
   const player = age ? progress?.players[age] : undefined;
+
+  // A story without a translation plays in English, with English buttons and an English voice.
+  const language = progress?.language ?? 'en';
+  const open = route === 'story' && player?.session ? storyById(player.session.storyId) : undefined;
+  const shown = !open || storyIn(open, language) ? language : 'en';
+  const text = textIn(shown);
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = shown;
+  }, [shown]);
 
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
@@ -52,11 +62,18 @@ export function App({ store }: { store: ProgressStore }) {
   if (!progress) return <main ref={main} />;
 
   const page = () => {
-    if (!age || !player) return <AgePicker lastAge={progress.lastAge} onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })} />;
+    if (!age || !player) return (
+        <AgePicker
+          lastAge={progress.lastAge}
+          onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })}
+          language={language}
+          dispatch={dispatch}
+        />
+      );
     if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
     if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
     const props = { age, player, dispatch };
-    if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} />;
+    if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;
     const tab = route === 'story' ? 'week' : route;
     return (
       <>
@@ -70,9 +87,11 @@ export function App({ store }: { store: ProgressStore }) {
   };
 
   return (
-    <main className="screen" ref={main}>
-      {page()}
-      {saveFailed && <p role="status">{strings.notSaved}</p>}
-    </main>
+    <TextContext value={text}>
+      <main className="screen" ref={main}>
+        {page()}
+        {saveFailed && <p role="status">{text.strings.notSaved}</p>}
+      </main>
+    </TextContext>
   );
 }

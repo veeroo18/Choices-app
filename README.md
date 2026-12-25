@@ -21,6 +21,8 @@ npm run build      # files to publish, in dist/
 | What | Where |
 | --- | --- |
 | Stories and helplines | `src/content/problems/`, `src/content/problems.ts` |
+| Languages, and the words of each | `src/content/languages.ts`, `src/content/strings.mr.ts`, `src/content/strings.hi.ts` |
+| Translated stories | `src/content/translations/` |
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
@@ -31,6 +33,8 @@ npm run build      # files to publish, in dist/
 | Saving on the device | `src/storage/` |
 
 Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
+
+Players choose English, Marathi or Hindi on the first page or in the settings. The choice changes only the words, never the progress. A translation in `src/content/translations/` holds the texts of a story and nothing else: paths, skills, safer choices and sources come from the English story. `of` is the version of the English story it was made from. When a release brings another version, or a story has no translation, the story plays in English and says so. A release can carry translations in the same form, in `translations`, by language and story id. The privacy page has one file for each language in `public/`.
 
 Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
 

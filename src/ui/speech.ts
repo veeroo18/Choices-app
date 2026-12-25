@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import type { Language } from '../content/languages';
 import type { AgeSet } from '../content/problems';
-import { goodVoices, languageOf, PACE, pickVoice, sentencesOf, spokenText } from './voices';
+import { useText } from './text';
+import { goodVoices, languageOf, PACE, pickVoice, sentencesOf, speaks, spokenText } from './voices';
 
 export const canSpeak = 'speechSynthesis' in window;
 
@@ -8,6 +10,7 @@ export const canSpeak = 'speechSynthesis' in window;
 export interface Listener {
   age: AgeSet;
   voice: string;
+  language: Language;
 }
 
 /** How long an online voice may take to start before one on the device takes over. */
@@ -56,15 +59,15 @@ export function say(text: string, listener: Listener) {
   });
 }
 
-function read(text: string, { age, voice: chosen }: Listener, reading: NonNullable<typeof current>) {
+function read(text: string, { age, voice: chosen, language }: Listener, reading: NonNullable<typeof current>) {
   const all = speechSynthesis.getVoices();
-  const voices = goodVoices(all, age);
+  const voices = goodVoices(all, age, language);
 
   const speak = ([part, ...rest]: string[], voice: SpeechSynthesisVoice | undefined) => {
     if (part === undefined) return setCurrent(null);
     const words = new SpeechSynthesisUtterance(part);
     // Chrome on Android looks only at the language, and other browsers at the voice.
-    words.lang = voice ? languageOf(voice) : 'en-IN';
+    words.lang = voice ? languageOf(voice) : `${language}-IN`;
     if (voice) words.voice = voice;
     words.rate = PACE[age];
 
@@ -97,7 +100,7 @@ function read(text: string, { age, voice: chosen }: Listener, reading: NonNullab
   // Left to itself, the browser could use an online voice that nobody chose. Stay silent instead.
   // A browser that lists nothing at all hands the text to the phone's own speech engine.
   if (!voice && all.length) return setCurrent(null);
-  const words = spokenText(text);
+  const words = spokenText(text, language);
   // Online voices in Chrome stop after 15 seconds of speech, so they get one sentence at a time.
   speak(voice?.localService === false ? sentencesOf(words) : [words], voice);
 }
@@ -111,10 +114,11 @@ export const useSpeaking = () => useSyncExternalStore(subscribe, () => current !
 
 /** Speaks the text of a page when it opens, and stops when the player moves on. */
 export function useReadAloud(text: string, age: AgeSet, { readAloud, voice }: { readAloud: boolean; voice: string }) {
+  const { language } = useText();
   useEffect(() => {
-    if (readAloud) say(text, { age, voice });
+    if (readAloud) say(text, { age, voice, language });
     return hush;
-  }, [text, readAloud, age, voice]);
+  }, [text, readAloud, age, voice, language]);
 }
 
 // Browsers load the list in the background, and start when it is first asked for.
@@ -130,11 +134,16 @@ function subscribeToVoices(listener: () => void) {
   return () => speechSynthesis.removeEventListener?.('voiceschanged', update);
 }
 
-/** The voices to choose from, best first, and whether the device has none of its own in English. */
-export function useVoices(age: AgeSet) {
+/** The voices to choose from, best first, and whether the device has none of its own, or only one of a similar language. */
+export function useVoices(age: AgeSet, language: Language) {
   const all = useSyncExternalStore(subscribeToVoices, () => found);
   return useMemo(() => {
-    const voices = goodVoices(all, age);
-    return { voices, noneOnDevice: all.length > 0 && !voices.some((v) => v.localService) };
-  }, [all, age]);
+    const voices = goodVoices(all, age, language);
+    const own = voices.filter((v) => v.localService);
+    return {
+      voices,
+      noneOnDevice: all.length > 0 && own.length === 0,
+      borrowed: own.length > 0 && !own.some((v) => speaks(v, language)),
+    };
+  }, [all, age, language]);
 }

@@ -1,5 +1,5 @@
 import type { Badge } from '../game/progress';
-import type { AgeSet, Skill } from './problems';
+import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
 import type { SubjectId } from './subjects';
 
 /** Interface text that changes with the age of the player. */
@@ -16,6 +16,10 @@ export interface AgeStrings {
   otherEnding: string;
   subjects: Record<SubjectId, string>;
 }
+
+/** The number stays in the digits of the rest of the app, also where a language has its own. */
+export const dayAndMonth = (date: string, locale: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString(`${locale}-u-nu-latn`, { day: 'numeric', month: 'long' });
 
 const SUBJECTS: Record<SubjectId, string> = {
   'cyber-security': 'Cyber security',
@@ -102,8 +106,19 @@ export const badges: Record<Badge, { name: string; how: string }> = {
   allSkills: { name: 'All four skills', how: 'Reach level 2 in every skill' },
 };
 
+export const helplines: Record<Helpline, string> = {
+  'cyber-fraud': HELPLINES['cyber-fraud'].text,
+  child: HELPLINES.child.text,
+};
+
 /** Interface text that is the same for everyone. */
 export const strings = {
+  languageTitle: 'Language',
+  /** Shown below the choice of language. Empty for the language the app was written in. */
+  languageNote: '',
+  onlyEnglish: 'In English for now',
+  storyInEnglish: 'This story is not in your language yet, so it plays in English.',
+
   ageTitle: 'Who is playing?',
   ageSubtitle: 'Pick an age. The stories, colours and text size change to fit.',
   ageBack: 'You can switch at any time. Each age keeps its own progress.',
@@ -150,8 +165,7 @@ export const strings = {
   storyLength: '5 swipes, about 3 minutes',
   saved: (n: number) => `Saved stories (${n})`,
   finishedBefore: (n: number) => `Finished before (${n})`,
-  hereUntil: (date: string) =>
-    `Here until ${new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`,
+  hereUntil: (date: string) => `Here until ${dayAndMonth(date, 'en-IN')}`,
   nothingNew: 'This week’s stories are still being written. Everything you finished is open for replays.',
 
   testVersion: 'Test version',
@@ -159,12 +173,15 @@ export const strings = {
   testNextWeekNote: 'Only in the test version, so you don’t have to wait for Monday.',
   testNoMore: 'Next week’s stories are still being written.',
   privacy: 'Privacy',
+  privacyPage: 'privacy.html',
 
   leave: 'Leave the story',
   readAloud: 'Read aloud',
   stopReading: 'Stop reading aloud',
   begin: 'Begin',
   swipeOf: (n: number, total: number) => `Swipe ${n} of ${total}`,
+  /** How the two answers of a card are read aloud. */
+  either: (left: string, right: string) => `${left}, or ${right}?`,
   firstThoughtHint: 'What is your first thought?',
   againHint: 'Now decide again. This one counts.',
   yourFirstThought: 'Your first thought',
@@ -199,6 +216,8 @@ export const strings = {
   voiceListen: 'Listen',
   voiceStop: 'Stop',
   voiceNone: 'This device has no English reading voice of its own. You can add one in its settings.',
+  /** Marathi read by a Hindi voice. The other languages never borrow a voice. */
+  voiceBorrowed: '',
   voiceOnline: ', online',
   voiceOnlineNote: 'Online voices send the text to the company that makes them. Without internet, a voice on this device reads instead.',
   voiceHelpTitle: 'Get a more natural voice on this phone',
@@ -229,3 +248,11 @@ export const strings = {
   removeNo: 'Keep it',
   notSaved: 'This browser is not letting the app save your progress.',
 };
+
+export interface Strings {
+  byAge: Record<AgeSet, AgeStrings>;
+  skills: typeof skills;
+  badges: typeof badges;
+  helplines: typeof helplines;
+  strings: typeof strings;
+}

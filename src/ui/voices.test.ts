@@ -53,3 +53,20 @@ it('splits text into sentences without losing any', () => {
   const text = 'She says, "Really?" You wait. Send it, or keep it';
   expect(sentencesOf(text)).toEqual(['She says, "Really?"', 'You wait.', 'Send it, or keep it']);
 });
+
+it('reads Marathi and Hindi with their own voices, and Marathi with a Hindi one only when there is no other', () => {
+  const marathi = voice('Marathi India', 'mar-IN-f000');
+  expect(names(goodVoices([...ANDROID, marathi], '8-12', 'mr'))).toEqual(['Marathi India']);
+  expect(names(goodVoices([...ANDROID, marathi], '8-12', 'hi'))).toEqual(['Hindi India']);
+  expect(names(goodVoices(ANDROID, '8-12', 'mr'))).toEqual(['Hindi India']);
+  expect(goodVoices([ANDROID[1]], '8-12', 'mr')).toEqual([]);
+  const online = voice('Aarohi Online (Natural)', 'mr-IN', false);
+  const list = goodVoices([...ANDROID, online], '18-40', 'mr');
+  expect(pickVoice(list, '', true)?.name).toBe('Hindi India');
+  expect(pickVoice(list, online.voiceURI, true)).toBe(online);
+});
+
+it('says amounts and splits sentences in Hindi and Marathi too', () => {
+  expect(spokenText('₹15 लाख और ₹8,000 दो।', 'hi')).toBe('15 लाख रुपये और 8,000 रुपये दो।');
+  expect(sentencesOf('फ़ोन रखो। साँस लो। "ठीक है?"')).toEqual(['फ़ोन रखो।', 'साँस लो।', '"ठीक है?"']);
+});

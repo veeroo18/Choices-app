@@ -23,6 +23,15 @@ const start = (age: AgeSet = '18-40') =>
     { type: 'agree' },
     { type: 'pickSubjects', picks: ['finances', 'relations'] },
   );
+it('keeps the language when a backup is opened or everything is deleted, and nothing else changes with it', () => {
+  const before = start();
+  const hindi = run(before, { type: 'setLanguage', language: 'hi' });
+  expect(hindi).toEqual({ ...before, language: 'hi' });
+  const backup = parseBackup(JSON.stringify(before))!;
+  expect(run(hindi, { type: 'restore', progress: backup }).language).toBe('hi');
+  expect(run(hindi, { type: 'deleteAll' })).toEqual({ ...NEW_PROGRESS, language: 'hi' });
+});
+
 const player = (p: Progress) => p.players[p.age!]!;
 const left: Action = { type: 'swipe', side: 'left' };
 const right: Action = { type: 'swipe', side: 'right' };

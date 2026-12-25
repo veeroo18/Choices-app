@@ -9,13 +9,21 @@
 }
 
 [data-age] {
-  --font-text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', 'Noto Sans Devanagari Variable', 'Segoe UI', system-ui, sans-serif;
+  /* Added to every line height. */
+  --tall: 0;
+}
+
+/* Devanagari has signs above and below the letters, and a line along the top that spacing would break. */
+[data-age]:is(:lang(mr), :lang(hi)) {
+  --tall: 0.2;
+  --tracking: 0;
 }
 
 body {
   background: var(--ground);
   color: var(--ink);
-  font: var(--size-body) / 1.42 var(--font-text);
+  font: var(--size-body) / calc(1.42 + var(--tall)) var(--font-text);
   overflow-wrap: break-word;
   overflow-x: hidden;
 }
@@ -31,7 +39,7 @@ body {
 }
 
 h1 {
-  font: var(--weight-display) var(--size-title) / 1.12 var(--font-display);
+  font: var(--weight-display) var(--size-title) / calc(1.12 + var(--tall)) var(--font-display);
   letter-spacing: var(--tracking);
   text-wrap: balance;
 }
@@ -41,7 +49,7 @@ h1:focus {
 }
 
 h2 {
-  font: 700 var(--size-body) / 1.25 var(--font-text);
+  font: 700 var(--size-body) / calc(1.25 + var(--tall)) var(--font-text);
 }
 
 ul,
@@ -57,7 +65,7 @@ p {
 .small {
   color: var(--soft);
   font-size: var(--size-small);
-  line-height: 1.35;
+  line-height: calc(1.35 + var(--tall));
 }
 
 .center {
@@ -171,7 +179,7 @@ button[aria-disabled='true'] {
   color: var(--on-mix);
   font-size: var(--size-button);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: calc(1.2 + var(--tall));
   transition:
     transform 140ms var(--ease-out),
     opacity 250ms var(--ease-out);
@@ -202,7 +210,7 @@ button[aria-disabled='true'] {
   border: 2px solid var(--soft);
   border-radius: var(--r-button);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: calc(1.2 + var(--tall));
   text-align: center;
   cursor: pointer;
 }
@@ -360,7 +368,7 @@ nav a {
   /* Four labels have to fit side by side, also with larger text. */
   font-size: min(var(--size-small), 4.2vw, 1.0625rem);
   font-weight: 600;
-  line-height: 1;
+  line-height: calc(1 + var(--tall));
   text-decoration: none;
 }
 
@@ -388,6 +396,26 @@ nav a[aria-current] {
 
 /* ---------- first visit ---------- */
 
+.languages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.languages .outline {
+  padding-inline: 0.25rem;
+}
+
+.languages [aria-pressed='true'] {
+  border-color: var(--mix);
+  background: var(--mix);
+  color: var(--on-mix);
+}
+
+.setting.language {
+  display: grid;
+}
+
 .age {
   display: grid;
   grid-template-columns: 7rem 1fr;
@@ -408,11 +436,11 @@ nav a[aria-current] {
   gap: 0.2rem;
   padding: 0.75rem 1rem;
   font-size: var(--size-small);
-  line-height: 1.3;
+  line-height: calc(1.3 + var(--tall));
 }
 
 .age strong {
-  font: var(--weight-display) calc(var(--size-title) * 0.85) / 1.1 var(--font-display);
+  font: var(--weight-display) calc(var(--size-title) * 0.85) / calc(1.1 + var(--tall)) var(--font-display);
   letter-spacing: var(--tracking);
 }
 
@@ -475,7 +503,7 @@ nav a[aria-current] {
   flex: 1;
   flex-direction: column;
   gap: 0.125rem;
-  line-height: 1.2;
+  line-height: calc(1.2 + var(--tall));
 }
 
 .subject-text span {
@@ -588,7 +616,7 @@ nav a[aria-current] {
 }
 
 [data-age='18-40'] .subject strong {
-  font: var(--weight-display) calc(var(--size-body) * 1.2) / 1.1 var(--font-display);
+  font: var(--weight-display) calc(var(--size-body) * 1.2) / calc(1.1 + var(--tall)) var(--font-display);
 }
 
 [data-age='18-40'] .subject .picture {
@@ -673,7 +701,7 @@ summary {
 }
 
 .story-text strong {
-  font: var(--weight-display) calc(var(--size-body) * 1.2) / 1.1 var(--font-display);
+  font: var(--weight-display) calc(var(--size-body) * 1.2) / calc(1.1 + var(--tall)) var(--font-display);
 }
 
 .story-start {
@@ -928,7 +956,7 @@ div.play-text {
 
 .card-title {
   font-size: var(--size-card);
-  line-height: 1.2;
+  line-height: calc(1.2 + var(--tall));
   text-wrap: pretty;
 }
 
@@ -960,7 +988,7 @@ div.play-text {
   border-radius: var(--r-button);
   font-size: var(--size-button);
   font-weight: 700;
-  line-height: 1.18;
+  line-height: calc(1.18 + var(--tall));
 }
 
 .choices [data-side='left'] {
@@ -1066,7 +1094,7 @@ div.play-text {
   gap: 0.25rem;
   width: min(9.5rem, 50%);
   color: var(--on-mix);
-  line-height: 1.15;
+  line-height: calc(1.15 + var(--tall));
 }
 
 .pause-lens .small {
@@ -1079,13 +1107,13 @@ div.play-text {
 }
 
 .pause-lens strong {
-  font: var(--weight-display) calc(var(--size-body) * 1.15) / 1.12 var(--font-display);
+  font: var(--weight-display) calc(var(--size-body) * 1.15) / calc(1.12 + var(--tall)) var(--font-display);
 }
 
 .pause-question {
   font-size: calc(var(--size-body) * 1.2);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: calc(1.3 + var(--tall));
 }
 
 .ending {
@@ -1128,7 +1156,7 @@ div.play-text {
   padding: 0.875rem 1rem;
   border-radius: calc(var(--r-card) * 0.8);
   background: var(--mix-soft);
-  line-height: 1.3;
+  line-height: calc(1.3 + var(--tall));
 }
 
 .path {
@@ -1153,7 +1181,7 @@ div.play-text {
 }
 
 .path p {
-  line-height: 1.35;
+  line-height: calc(1.35 + var(--tall));
 }
 
 .road {
@@ -1253,7 +1281,7 @@ div.play-text {
 .new-badges li > span:last-child,
 .badges li > span:last-child {
   display: grid;
-  line-height: 1.25;
+  line-height: calc(1.25 + var(--tall));
 }
 
 .help {
@@ -1305,7 +1333,7 @@ div.play-text {
 }
 
 .skills h2 {
-  font: var(--weight-display) calc(var(--size-body) * 1.2) / 1.15 var(--font-display);
+  font: var(--weight-display) calc(var(--size-body) * 1.2) / calc(1.15 + var(--tall)) var(--font-display);
 }
 
 .badges {

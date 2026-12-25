@@ -1,3 +1,4 @@
+import type { Language } from '../content/languages';
 import { SKILLS, type AgeSet, type Problem, type Skill } from '../content/problems';
 import {
   ALL_SUBJECTS,
@@ -60,17 +61,20 @@ export interface Player {
 /** Everything the app remembers. Each age set has its own player, so switching loses nothing. */
 export interface Progress {
   version: 2;
+  /** The same for every age on this device. */
+  language: Language;
   age: AgeSet | null;
   /** The age played before the age page was opened. */
   lastAge: AgeSet | null;
   players: Partial<Record<AgeSet, Player>>;
 }
 
-export const NEW_PROGRESS: Progress = { version: 2, age: null, lastAge: null, players: {} };
+export const NEW_PROGRESS: Progress = { version: 2, language: 'en', age: null, lastAge: null, players: {} };
 
 export type Action =
   | { type: 'pickAge'; age: AgeSet; today: string }
   | { type: 'changeAge' }
+  | { type: 'setLanguage'; language: Language }
   | { type: 'visit'; today: string }
   | { type: 'agree' }
   | { type: 'pickSubjects'; picks: SubjectId[] }
@@ -118,10 +122,13 @@ export function reduce(progress: Progress, action: Action): Progress {
       const played = progress.age && progress.players[progress.age]?.parentAgreed;
       return { ...progress, age: null, lastAge: played ? progress.age : progress.lastAge };
     }
+    case 'setLanguage':
+      return { ...progress, language: action.language };
+    // The page keeps the language it is in, whatever the backup was made in.
     case 'restore':
-      return action.progress;
+      return { ...action.progress, language: progress.language };
     case 'deleteAll':
-      return NEW_PROGRESS;
+      return { ...NEW_PROGRESS, language: progress.language };
   }
   const { age } = progress;
   const player = age && progress.players[age];
@@ -129,7 +136,7 @@ export function reduce(progress: Progress, action: Action): Progress {
   return { ...progress, players: { ...progress.players, [age]: reducePlayer(player, age, action) } };
 }
 
-type PlayerAction = Exclude<Action, { type: 'pickAge' | 'changeAge' | 'restore' | 'deleteAll' }>;
+type PlayerAction = Exclude<Action, { type: 'pickAge' | 'changeAge' | 'setLanguage' | 'restore' | 'deleteAll' }>;
 
 function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player {
   const { session } = player;
