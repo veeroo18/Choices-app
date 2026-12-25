@@ -1,37 +1,52 @@
 /*
- * Everything that looks different between age groups. The values are placeholders until the
- * visual design is ready: change them here and every screen follows.
+ * Colours and corners come from ../kit/tokens.css. This file adds the bundled fonts and the sizes,
+ * in rem so that they follow the text size the player set in their browser or phone.
  */
-:root {
-  --primary: #1f6f5c;
-  --tint: #cdebe1;
-  --background: #f1f6f4;
-  --paper: #ffffff;
-  --ink: #17211e;
-  --ink-soft: #45524e;
-  --text-scale: 1;
-  --card-radius: 1.5rem;
-  --button-radius: 1rem;
-  --button-height: 3.5rem;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+[data-age='18-40'] {
+  --on-overlap: #ffffff;
+  --font-display: 'Bricolage Grotesque Variable', 'Noto Sans Devanagari Variable', 'Arial Narrow', sans-serif;
+  --tracking: -0.03em;
+  --size-body: 1.0625rem;
+  --size-small: 0.9375rem;
+  --size-title: 2.25rem;
+  --size-card: 1.5rem;
+  --size-button: 1.0625rem;
+  --button-height: 4.5rem;
 }
 
-:root[data-age='8-16'] {
-  --primary: #5b3fd1;
-  --tint: #e3dcff;
-  --background: #f5f2ff;
-  --text-scale: 1.1;
-  --card-radius: 2rem;
-  --button-radius: 1.75rem;
-  --button-height: 3.75rem;
+[data-age='8-12'] {
+  --on-overlap: #ffffff;
+  --font-display: 'Baloo 2 Variable', 'Trebuchet MS', sans-serif;
+  --tracking: -0.01em;
+  --size-body: 1.125rem;
+  --size-small: 1rem;
+  --size-title: 1.875rem;
+  --size-card: 1.625rem;
+  --size-button: 1.1875rem;
+  --button-height: 5.5rem;
 }
 
-:root[data-age='41-75'] {
-  --primary: #1d4f91;
-  --tint: #d6e5fa;
-  --background: #f3f6fa;
-  --text-scale: 1.25;
-  --button-radius: 0.75rem;
-  --card-radius: 1rem;
-  --button-height: 4.25rem;
+[data-age='13-17'] {
+  --on-overlap: #161a2c;
+  --font-display: 'Bricolage Grotesque Variable', 'Noto Sans Devanagari Variable', 'Arial Narrow', sans-serif;
+  --tracking: -0.02em;
+  --size-body: 1.0625rem;
+  --size-small: 0.9375rem;
+  --size-title: 2rem;
+  --size-card: 1.4375rem;
+  --size-button: 1.125rem;
+  --button-height: 4.75rem;
+}
+
+[data-age='41-75'] {
+  --on-overlap: #ffffff;
+  --font-display: 'Bricolage Grotesque Variable', 'Noto Sans Devanagari Variable', 'Arial Narrow', sans-serif;
+  --tracking: -0.015em;
+  --size-body: 1.25rem;
+  --size-small: 1.125rem;
+  --size-title: 2.125rem;
+  --size-card: 1.5625rem;
+  --size-button: 1.3125rem;
+  --button-height: 4.5rem;
 }

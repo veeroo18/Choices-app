@@ -1,40 +1,97 @@
-import { useEffect } from 'react';
-import { scenariosFor } from '../content/scenarios';
-import { strings } from '../content/strings';
-import { AGE_GROUPS } from '../game/types';
+import { useEffect, useLayoutEffect } from 'react';
+import { picksNeeded, storyById, storyIn } from '../content/subjects';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
-import { Play } from './Play';
+import { AgePicker } from './AgePicker';
+import { Growth } from './Growth';
+import { Nav } from './Nav';
+import { ParentNote } from './ParentNote';
+import { Settings } from './Settings';
+import { Story } from './Story';
+import { Subjects } from './Subjects';
+import { TextContext, textIn } from './text';
+import { useFreshScreen } from './useFreshScreen';
+import { go, useRoute } from './useRoute';
+import { useToday } from './useToday';
+import { Week } from './Week';
 
 export function App({ store }: { store: ProgressStore }) {
   const { progress, dispatch, saveFailed } = useProgress(store);
-  const ageGroup = progress?.ageGroup;
+  const route = useRoute();
+  const today = useToday();
+  const age = progress?.age ?? null;
+  const player = age ? progress?.players[age] : undefined;
+
+  // A story without a translation plays in English, with English buttons and an English voice.
+  const language = progress?.language ?? 'en';
+  const open = route === 'story' && player?.session ? storyById(player.session.storyId) : undefined;
+  const shown = !open || storyIn(open, language) ? language : 'en';
+  const text = textIn(shown);
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = shown;
+  }, [shown]);
+
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    // The pages before an age is picked use the neutral look.
+    dataset.age = age ?? '18-40';
+    dataset.calm = String(player?.calm ?? false);
+    const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
+  }, [age, player?.calm]);
+
+  // Only what puts other buttons on the screen counts, not a switch in the settings.
+  const session = route === 'story' ? player?.session : null;
+  const screen = [
+    Boolean(progress), age, player?.parentAgreed, player?.picks.length, player?.extraWeeks, route,
+    session?.storyId, session?.stage, session?.swipes.length,
+  ].join();
+  const main = useFreshScreen(screen);
 
   useEffect(() => {
-    document.documentElement.dataset.age = ageGroup ?? '';
-  }, [ageGroup]);
+    if (age) dispatch({ type: 'visit', today });
+  }, [age, today, dispatch]);
 
-  if (!progress) return null;
+  // A story that is over, or an old link to one, leads back to the week.
+  const lost = Boolean(progress) && route === 'story' && !player?.session;
+  useEffect(() => {
+    if (lost) go('week', true);
+  }, [lost]);
+
+  if (!progress) return <main ref={main} />;
+
+  const page = () => {
+    if (!age || !player) return (
+        <AgePicker
+          lastAge={progress.lastAge}
+          onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })}
+          language={language}
+          dispatch={dispatch}
+        />
+      );
+    if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
+    if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
+    const props = { age, player, dispatch };
+    if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;
+    const tab = route === 'story' ? 'week' : route;
+    return (
+      <>
+        {tab === 'week' && <Week {...props} today={today} />}
+        {tab === 'subjects' && <Subjects {...props} />}
+        {tab === 'growth' && <Growth {...props} today={today} />}
+        {tab === 'settings' && <Settings {...props} progress={progress} />}
+        <Nav current={tab} />
+      </>
+    );
+  };
 
   return (
-    <main className="screen">
-      {ageGroup ? (
-        <Play progress={progress} scenarios={scenariosFor(ageGroup)} dispatch={dispatch} />
-      ) : (
-        <div className="message">
-          <h1>{strings.ageTitle}</h1>
-          <p>{strings.ageSubtitle}</p>
-          {AGE_GROUPS.map((group) => (
-            <button key={group} onClick={() => dispatch({ type: 'pickAge', ageGroup: group })}>
-              {strings.ageLabels[group]}
-            </button>
-          ))}
-        </div>
-      )}
-      <footer>
-        {strings.testVersion} · <a href="privacy.html">{strings.privacy}</a>
-      </footer>
-      {saveFailed && <p role="status">{strings.notSaved}</p>}
-    </main>
+    <TextContext value={text}>
+      <main className="screen" ref={main}>
+        {page()}
+        {saveFailed && <p role="status">{text.strings.notSaved}</p>}
+      </main>
+    </TextContext>
   );
 }

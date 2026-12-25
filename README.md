@@ -1,10 +1,8 @@
 # Smart Choices
 
-A card game that helps people practise smarter choices in real-life situations. It has decks for ages 8 to 16, 17 to 40 and 41 to 75.
+A game that helps people practise smarter choices in real-life situations. Players pick their subjects and get one short story from each of them every week, with up to five swipes. What their choices led to is shown at the end. There are stories and a look for ages 8 to 12, 13 to 17, 18 to 40 and 41 to 75.
 
 It is a web app that runs in any modern browser, installs to the home screen, works offline and keeps progress on the device. There is no account and no server.
-
-The cards and colours are placeholders for now.
 
 ## Run it
 
@@ -22,13 +20,23 @@ npm run build      # files to publish, in dist/
 
 | What | Where |
 | --- | --- |
-| Cards | `src/content/scenarios.json` |
+| Stories and helplines | `src/content/problems/`, `src/content/problems.ts` |
+| Languages, and the words of each | `src/content/languages.ts`, `src/content/strings.mr.ts`, `src/content/strings.hi.ts` |
+| Translated stories | `src/content/translations/` |
+| Subjects, and how many a player picks | `src/content/subjects.ts` |
+| New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
-| Colours, text size and shapes for each age group | `src/ui/themes.css` |
+| Pictures, sounds and colours for each age group | `src/kit/`, see its README |
+| Text size and fonts for each age group | `src/ui/themes.css` |
+| Reading voice and pace for each age group | `src/ui/voices.ts`, `src/ui/speech.ts` |
 | Rules of the game | `src/game/` |
 | Saving on the device | `src/storage/` |
 
-A card's `id` is saved with the player's answer, so don't rename or reuse one.
+Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
+
+Players choose English, Marathi or Hindi on the first page or in the settings. The choice changes only the words, never the progress. A translation in `src/content/translations/` holds the texts of a story and nothing else: paths, skills, safer choices and sources come from the English story. `of` is the version of the English story it was made from. When a release brings another version, or a story has no translation, the story plays in English and says so. A release can carry translations in the same form, in `translations`, by language and story id. The privacy page has one file for each language in `public/`.
+
+Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
 
 ## Publish it
 
@@ -37,3 +45,19 @@ Run `npm run build` and upload everything in `dist/`, including the hidden `.hta
 ## Android and iOS packages later
 
 The same build can be wrapped with [Capacitor](https://capacitorjs.com). To store data natively there, add another `ProgressStore` next to `src/storage/indexedDbStore.ts` and choose it in `src/main.tsx`.
+
+## Story review site
+
+`review/` is a separate website where experts review the stories before a release. It runs at review.webio.in on PHP and MySQL.
+
+```sh
+npm run review          # click-through version with examples, no server
+npm run review:site     # the real site, in dist-review-site/
+npm run review:test     # tests the real site with a database of its own (needs PHP and MariaDB)
+```
+
+The approval rules exist twice, in `review/src/rules.ts` for the pages and in `review/server/lib/Rules.php` for the server. Change them together: `npm test` runs both on the same random steps when PHP is installed. The database only holds the list of allowed steps, and everything else is worked out from it.
+
+To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
+
+The app looks at `/release/latest.json` each time it starts, which names the newest file and its SHA-256. It checks and stores a new release (`src/storage/releases.ts`) and shows it at the next start. Offline, or if a check fails, it keeps the stories it has. The app does not play released recordings yet.

@@ -1,45 +1,159 @@
-import { describe, expect, it } from 'vitest';
-import { scenariosFor, SCENARIOS } from '../content/scenarios';
-import { deckView, NEW_PROGRESS, reduce } from './progress';
-import { AGE_GROUPS } from './types';
+import { expect, it } from 'vitest';
+import type { AgeSet } from '../content/problems';
+import {
+  earnedBadges,
+  NEW_PROGRESS,
+  parseBackup,
+  reduce,
+  skillLevels,
+  STORIES_PER_SUBJECT,
+  unfinishedStories,
+  weekIndex,
+  weekView,
+  type Action,
+  type Progress,
+} from './progress';
 
-const deck = scenariosFor('8-16');
-const [first, second] = deck;
-const smartSide = (s: typeof first) => (s.left.smart ? 'left' : 'right');
-
-describe('progress', () => {
-  it('shows feedback after a choice, then the next card', () => {
-    const chosen = reduce(NEW_PROGRESS, { type: 'choose', scenarioId: first.id, side: smartSide(first) });
-    expect(deckView(chosen, deck)).toMatchObject({ reviewing: first, answered: 1, smart: 1 });
-
-    const next = reduce(chosen, { type: 'next' });
-    expect(deckView(next, deck)).toMatchObject({ reviewing: undefined, current: second });
-  });
-
-  it('keeps the first answer when a card is answered twice', () => {
-    const once = reduce(NEW_PROGRESS, { type: 'choose', scenarioId: first.id, side: 'left' });
-    expect(reduce(once, { type: 'choose', scenarioId: first.id, side: 'right' })).toBe(once);
-  });
-
-  it('restarts one deck without touching another', () => {
-    const other = scenariosFor('41-75')[0];
-    let progress = reduce(NEW_PROGRESS, { type: 'choose', scenarioId: first.id, side: 'left' });
-    progress = reduce(progress, { type: 'choose', scenarioId: other.id, side: 'left' });
-    progress = reduce(progress, { type: 'restart', scenarios: deck });
-    expect(progress.answers).toEqual({ [other.id]: 'left' });
-  });
+const FRIDAY = '2026-12-25';
+const run = (progress: Progress, ...actions: Action[]) => actions.reduce(reduce, progress);
+const start = (age: AgeSet = '18-40') =>
+  run(
+    NEW_PROGRESS,
+    { type: 'pickAge', age, today: FRIDAY },
+    { type: 'agree' },
+    { type: 'pickSubjects', picks: ['finances', 'relations'] },
+  );
+it('keeps the language when a backup is opened or everything is deleted, and nothing else changes with it', () => {
+  const before = start();
+  const hindi = run(before, { type: 'setLanguage', language: 'hi' });
+  expect(hindi).toEqual({ ...before, language: 'hi' });
+  const backup = parseBackup(JSON.stringify(before))!;
+  expect(run(hindi, { type: 'restore', progress: backup }).language).toBe('hi');
+  expect(run(hindi, { type: 'deleteAll' })).toEqual({ ...NEW_PROGRESS, language: 'hi' });
 });
 
-describe('content', () => {
-  it('has unique ids and complete cards for every age group', () => {
-    expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(SCENARIOS.length);
-    for (const group of AGE_GROUPS) expect(scenariosFor(group).length).toBeGreaterThan(0);
-    for (const s of SCENARIOS) {
-      expect(AGE_GROUPS).toContain(s.ageGroup);
-      for (const text of [s.topic, s.situation, s.left.label, s.left.feedback, s.right.label, s.right.feedback]) {
-        expect(text?.trim(), s.id).toBeTruthy();
-      }
-      expect(s.left.smart || s.right.smart, `${s.id} needs a smart option`).toBe(true);
-    }
-  });
+const player = (p: Progress) => p.players[p.age!]!;
+const left: Action = { type: 'swipe', side: 'left' };
+const right: Action = { type: 'swipe', side: 'right' };
+const play = (p: Progress, storyId: string) =>
+  run(p, { type: 'openStory', storyId }, { type: 'begin' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
+
+it('gives the same number of new stories a week for each open subject', () => {
+  const { stories, done, saved } = weekView(player(start()), '18-40', FRIDAY);
+  const count = (subject: string) => stories.filter((s) => s.subject === subject).length;
+  expect(count('cyber-security')).toBe(STORIES_PER_SUBJECT);
+  expect(count('finances')).toBe(STORIES_PER_SUBJECT);
+  expect(count('relations')).toBe(STORIES_PER_SUBJECT);
+  expect(stories).toHaveLength(3 * STORIES_PER_SUBJECT);
+  expect(done).toBe(0);
+  expect(saved).toEqual([]);
+});
+
+it('adds unplayed stories to the next weeks, and lets them go after four', () => {
+  let p = start();
+  const [played, ...unplayed] = weekView(player(p), '18-40', FRIDAY).stories;
+  p = run(play(p, played.id), { type: 'closeStory' });
+  const ids = (date: string) => weekView(player(p), '18-40', date).saved.map((s) => s.story.id);
+  expect(ids('2026-12-28')).toEqual(unplayed.map((s) => s.id));
+  // Four weeks count from Monday 21 December, so Sunday 17 January is the last day.
+  expect(weekView(player(p), '18-40', '2026-12-28').saved[0].until).toBe('2027-01-17');
+  expect(ids('2027-01-17')).toEqual(expect.arrayContaining(unplayed.map((s) => s.id)));
+  for (const s of unplayed) expect(ids('2027-01-18')).not.toContain(s.id);
+  // Finished ones stay for replays, and so does one that is half played.
+  expect(weekView(player(p), '18-40', '2027-01-18').finishedBefore.map((s) => s.id)).toEqual([played.id]);
+  p = run(p, { type: 'openStory', storyId: unplayed[0].id }, { type: 'begin' }, left);
+  expect(ids('2027-01-18')).toContain(unplayed[0].id);
+});
+
+it('copes with weeks that have no stories yet', () => {
+  const view = weekView(player(start()), '18-40', '2036-01-01');
+  expect(view).toMatchObject({ stories: [], done: 0, saved: [], moreWritten: false });
+});
+
+it('needs two subjects, and only takes ones that have stories', () => {
+  const p = start();
+  expect(reduce(p, { type: 'pickSubjects', picks: ['finances'] })).toEqual(p);
+  expect(reduce(p, { type: 'pickSubjects', picks: ['finances', 'mind-wellness'] })).toEqual(p);
+});
+
+it('starts a new week on Monday, whatever day the player began', () => {
+  const p = player(start());
+  expect(weekIndex(p, '2026-12-27')).toBe(0);
+  expect(weekIndex(p, '2026-12-28')).toBe(1);
+  expect(weekIndex(p, '2027-01-04')).toBe(2);
+  expect(weekIndex(p, '2026-01-01')).toBe(0);
+});
+
+it('plays a story through the pause to the ending and remembers it', () => {
+  const p = start();
+  const story = weekView(player(p), '18-40', FRIDAY).stories[0];
+  const paused = run(p, { type: 'openStory', storyId: story.id }, { type: 'begin' }, left, left, left, right);
+  expect(player(paused).session?.stage).toBe('pause');
+  expect(reduce(paused, left)).toEqual(paused);
+  const done = player(play(p, story.id));
+  expect(done.session?.stage).toBe('ending');
+  expect(done.stories[story.id].endings).toHaveLength(1);
+  expect(done.secondThoughts).toBe(1);
+  expect(weekView(done, '18-40', FRIDAY).done).toBe(1);
+  expect(earnedBadges(done, '18-40')).toEqual(expect.arrayContaining(['firstStory', 'secondThought']));
+});
+
+it('does not raise skills again for the same decisions', () => {
+  const story = weekView(player(start()), '18-40', FRIDAY).stories[0];
+  const once = play(start(), story.id);
+  const twice = run(once, { type: 'replay', from: 'start' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
+  expect(skillLevels(player(twice).stories)).toEqual(skillLevels(player(once).stories));
+  expect(player(twice).secondThoughts).toBe(1);
+  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [] });
+});
+
+it('reports the levels that a story raised', () => {
+  let p = start();
+  for (const s of weekView(player(p), '18-40', FRIDAY).stories) p = play(p, s.id);
+  const levels = skillLevels(player(p).stories);
+  const { gained } = player(p).session!;
+  for (const { skill, level } of gained!.levels) expect(levels[skill].level).toBe(level);
+  expect(gained!.badges).toContain('fullWeek');
+  expect(earnedBadges(player(p), '18-40')).toContain('fullWeek');
+});
+
+it('keeps each age separate, and asks a parent only for the young ones', () => {
+  const p = run(start(), { type: 'changeAge' }, { type: 'pickAge', age: '8-12', today: FRIDAY });
+  expect(player(p)).toMatchObject({ parentAgreed: false, picks: [], readAloud: true });
+  const back = run(p, { type: 'pickAge', age: '18-40', today: FRIDAY });
+  expect(player(back).picks).toEqual(['finances', 'relations']);
+});
+
+it('restores a backup and refuses other files', () => {
+  const p = start();
+  expect(parseBackup(JSON.stringify(p))).toEqual(p);
+  const noStories = JSON.stringify({ ...p, players: { '18-40': { ...player(p), stories: null } } });
+  const broken = (change: object) => JSON.stringify({ ...p, players: { '18-40': { ...player(p), ...change } } });
+  const picks = [['nonsense', 'finances'], ['finances', 'finances'], ['cyber-security', 'finances']].map((x) => broken({ picks: x }));
+  const others = [...picks, broken({ extraWeeks: 'two' }), broken({ startedOn: 'soon' })];
+  for (const bad of ['', '{}', 'null', '{"version":2,"players":{"8-12":{}}}', noStories, ...others]) expect(parseBackup(bad)).toBeNull();
+});
+
+it('keeps every story that was left part of the way through', () => {
+  let p = start();
+  const [a, b] = weekView(player(p), '18-40', FRIDAY).stories;
+  p = run(p, { type: 'openStory', storyId: a.id }, { type: 'begin' }, left, right);
+  p = run(p, { type: 'openStory', storyId: b.id }, { type: 'begin' }, left);
+  expect(unfinishedStories(player(p)).sort()).toEqual([a.id, b.id].sort());
+  p = run(p, { type: 'openStory', storyId: a.id });
+  expect(player(p).session).toMatchObject({ storyId: a.id, swipes: ['left', 'right'], stage: 'card' });
+  expect(unfinishedStories(player(p)).sort()).toEqual([a.id, b.id].sort());
+});
+
+it('welcomes a player back on the day they return after a week or more', () => {
+  const visit = (p: Progress, today: string) => player(reduce(p, { type: 'visit', today })).backOn;
+  expect(visit(start(), FRIDAY)).toBeNull();
+  expect(visit(start(), '2026-12-31')).toBeNull();
+  expect(visit(start(), '2027-01-01')).toBe('2027-01-01');
+});
+
+it('remembers the age that was played before, once a parent has agreed', () => {
+  const picked = run(NEW_PROGRESS, { type: 'pickAge', age: '8-12', today: FRIDAY }, { type: 'changeAge' });
+  expect(picked.lastAge).toBeNull();
+  expect(run(start('8-12'), { type: 'changeAge' }).lastAge).toBe('8-12');
 });

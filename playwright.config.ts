@@ -7,5 +7,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
+    // Not the real releases: a new one must not change what the tests see.
+    env: { VITE_RELEASES: 'http://localhost:4173/release/' },
   },
 });

@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from 'react';
-import { NEW_PROGRESS, reduce, type Action, type Progress } from '../game/progress';
+import { deviceLanguage } from '../content/languages';
+import { NEW_PROGRESS, reduce, withDefaults, type Action, type Progress } from '../game/progress';
 import type { ProgressStore } from './ProgressStore';
 
 type State = Progress | null;
@@ -23,7 +24,7 @@ export function useProgress(store: ProgressStore) {
         return undefined;
       })
       .then((saved) => {
-        if (active) dispatch({ type: 'loaded', progress: saved ?? NEW_PROGRESS });
+        if (active) dispatch({ type: 'loaded', progress: saved ? withDefaults(saved) : { ...NEW_PROGRESS, language: deviceLanguage() } });
       });
     return () => {
       active = false;
