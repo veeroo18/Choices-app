@@ -6,6 +6,7 @@ import { FocusedHeading } from './FocusedHeading';
 import { Footer } from './Nav';
 import { canSpeak } from './speech';
 import { go } from './useRoute';
+import { VoiceSetting } from './VoiceSetting';
 
 interface Props {
   age: AgeSet;
@@ -57,6 +58,9 @@ export function Settings({ age, player, progress, dispatch }: Props) {
             on={player.readAloud}
             onChange={(on) => dispatch({ type: 'set', setting: 'readAloud', on })}
           />
+        )}
+        {canSpeak && (
+          <VoiceSetting age={age} voice={player.voice} onChange={(voice) => dispatch({ type: 'setVoice', voice })} />
         )}
         <Toggle
           title={strings.soundTitle}

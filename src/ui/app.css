@@ -1342,6 +1342,55 @@ div.play-text {
   gap: 0.125rem;
 }
 
+.voice {
+  flex-wrap: wrap;
+}
+
+.voice label {
+  display: grid;
+  flex: 1 1 11rem;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.voice select {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--soft);
+  border-radius: var(--r-button);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.voice option {
+  background: Canvas;
+  color: CanvasText;
+}
+
+.voice .outline {
+  align-self: end;
+}
+
+.voice > :is(p, details) {
+  flex-basis: 100%;
+}
+
+.voice summary {
+  padding-block: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice ol {
+  display: grid;
+  gap: 0.375rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
 .switch {
   flex: none;
   width: 3.75rem;
