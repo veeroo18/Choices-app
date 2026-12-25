@@ -30,6 +30,10 @@ npm run build      # files to publish, in dist/
 
 A card's `id` is saved with the player's answer, so don't rename or reuse one.
 
+## Publish it
+
+Run `npm run build` and upload everything in `dist/`, including the hidden `.htaccess` file, to the root folder of the site. It needs HTTPS to install and work offline. `.htaccess` sets this up on Apache and LiteSpeed hosting, such as Hostinger.
+
 ## Android and iOS packages later
 
 The same build can be wrapped with [Capacitor](https://capacitorjs.com). To store data natively there, add another `ProgressStore` next to `src/storage/indexedDbStore.ts` and choose it in `src/main.tsx`.
