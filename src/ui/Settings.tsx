@@ -59,12 +59,6 @@ export function Settings({ age, player, progress, dispatch }: Props) {
           />
         )}
         <Toggle
-          title={strings.soundTitle}
-          note={strings.soundNote}
-          on={player.sound}
-          onChange={(on) => dispatch({ type: 'set', setting: 'sound', on })}
-        />
-        <Toggle
           title={strings.calmTitle}
           note={strings.calmNote}
           on={player.calm}

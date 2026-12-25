@@ -272,8 +272,9 @@ button[aria-disabled='true'] {
 }
 
 .picture .subject-icon {
+  position: absolute;
   width: min(70%, 11rem);
-  max-height: 85%;
+  height: 85%;
 }
 
 .check {
@@ -881,7 +882,7 @@ div.play-text {
   position: absolute;
   display: grid;
   gap: 0.25rem;
-  width: 9.5rem;
+  width: min(9.5rem, 50%);
   color: var(--on-overlap);
   line-height: 1.15;
 }
@@ -903,7 +904,7 @@ div.play-text {
 .ending {
   position: relative;
   display: flex;
-  flex: 1 1 14rem;
+  flex: 1 0 auto;
   flex-direction: column;
   min-height: 14rem;
   overflow: hidden;
@@ -921,8 +922,7 @@ div.play-text {
 }
 
 .ending .picture {
-  flex: 1;
-  min-height: 9rem;
+  flex: 1 0 9rem;
 }
 
 .ending-title {
