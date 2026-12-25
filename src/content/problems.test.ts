@@ -23,10 +23,13 @@ it('has unique ids', () => {
   expect(new Set(PROBLEMS.map((p) => p.id)).size).toBe(PROBLEMS.length);
 });
 
-it('covers every subject in every age set', () => {
+it('has four weeks of every subject for every age set', () => {
   for (const ageSet of AGE_SETS)
     for (const subject of SUBJECTS)
-      expect(PROBLEMS.some((p) => p.ageSet === ageSet && p.subject === subject), `${ageSet} ${subject}`).toBe(true);
+      expect(
+        PROBLEMS.filter((p) => p.ageSet === ageSet && p.subject === subject).length,
+        `${ageSet} ${subject}`,
+      ).toBeGreaterThanOrEqual(4);
 });
 
 describe.each(PROBLEMS)('$id', (problem) => {
@@ -45,20 +48,25 @@ describe.each(PROBLEMS)('$id', (problem) => {
     expect(new Set(all.map((p) => p.ending))).toEqual(new Set(Object.keys(problem.endings)));
   });
 
-  it('has complete text that fits on a card', () => {
+  it('has complete text that fits its place on the screen', () => {
     const cards = Object.values(problem.cards);
     const choices = cards.flatMap((c) => [c.left, c.right]);
-    const texts = [
-      problem.title,
-      problem.opening,
-      problem.takeaway,
-      ...cards.map((c) => c.text),
-      ...choices.flatMap((c) => [c.label, c.result]),
-      ...Object.values(problem.endings).flatMap((e) => [e.title, e.text]),
-    ];
-    for (const text of texts) expect(text?.trim()).toBeTruthy();
+    const endings = Object.values(problem.endings);
+    const fits = (max: number, texts: string[]) => {
+      for (const text of texts) {
+        expect(text.trim()).toBeTruthy();
+        expect(text.length, text).toBeLessThanOrEqual(max);
+      }
+    };
+    fits(175, [problem.opening]);
+    fits(160, cards.map((c) => c.text));
+    fits(28, choices.map((c) => c.label));
+    fits(80, cards.flatMap((c) => c.pause ?? []));
+    fits(116, choices.map((c) => c.result));
+    fits(26, endings.map((e) => e.title));
+    fits(210, endings.map((e) => e.text));
+    fits(80, [problem.takeaway]);
     for (const card of cards) expect(SKILLS).toContain(card.skill);
-    for (const { label } of choices) expect(label.length, label).toBeLessThanOrEqual(30);
   });
 
   it('names a source, a helpline and the safer choices when it is about cyber security', () => {

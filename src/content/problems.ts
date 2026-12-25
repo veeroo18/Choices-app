@@ -68,8 +68,11 @@ export interface Problem {
   source?: { title: string; url: string };
   /** Shown after the ending. */
   help?: Helpline[];
+  /** Set for themes such as borrowing. Don't show these to a 17-year-old in the 17-40 set. */
+  adultsOnly?: true;
 }
 
+/** Within an age set, the problems of one subject are in play order: week 1 first. */
 export const PROBLEMS = [
   ...ages8to12,
   ...ages13to16,
