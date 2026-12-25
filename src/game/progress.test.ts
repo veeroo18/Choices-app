@@ -3,6 +3,8 @@ import type { AgeSet } from '../content/problems';
 import {
   earnedBadges,
   NEW_PROGRESS,
+  newThisWeek,
+  nextStory,
   parseBackup,
   reduce,
   skillLevels,
@@ -104,7 +106,7 @@ it('does not raise skills again for the same decisions', () => {
   const twice = run(once, { type: 'replay', from: 'start' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
   expect(skillLevels(player(twice).stories)).toEqual(skillLevels(player(once).stories));
   expect(player(twice).secondThoughts).toBe(1);
-  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [] });
+  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [], firstFinish: false });
 });
 
 it('reports the levels that a story raised', () => {
@@ -115,6 +117,43 @@ it('reports the levels that a story raised', () => {
   for (const { skill, level } of gained!.levels) expect(levels[skill].level).toBe(level);
   expect(gained!.badges).toContain('fullWeek');
   expect(earnedBadges(player(p), '18-40')).toContain('fullWeek');
+});
+
+it('shows what is new since the week began, and starts again on Monday', () => {
+  const visit = (p: Progress, today: string) => reduce(p, { type: 'visit', today });
+  let p = visit(start(), FRIDAY);
+  expect(newThisWeek(player(p))).toEqual({ stories: 0, skills: [] });
+  for (const s of weekView(player(p), '18-40', FRIDAY).stories) p = play(p, s.id);
+  p = visit(p, '2026-12-27');
+  expect(newThisWeek(player(p)).stories).toBe(3);
+  expect(newThisWeek(player(p)).skills.length).toBeGreaterThan(0);
+
+  p = visit(p, '2026-12-28');
+  expect(newThisWeek(player(p))).toEqual({ stories: 0, skills: [] });
+  p = play(p, weekView(player(p), '18-40', '2026-12-28').stories[0].id);
+  expect(newThisWeek(player(p)).stories).toBe(1);
+  // A backup keeps it, and one that was made before it existed still opens.
+  expect(newThisWeek(player(parseBackup(JSON.stringify(p))!)).stories).toBe(1);
+  const { weekStart: _, ...old } = player(p);
+  const older = parseBackup(JSON.stringify({ ...p, players: { '18-40': old } }))!;
+  expect(newThisWeek(player(older))).toEqual({ stories: 0, skills: [] });
+});
+
+it('counts how far each skill is on the way to the next level', () => {
+  const none = skillLevels({});
+  expect(none.notice).toEqual({ level: 1, have: 0, need: 2 });
+  for (const { have, need } of Object.values(skillLevels(player(play(start(), weekView(player(start()), '18-40', FRIDAY).stories[0].id)).stories)))
+    expect(have).toBeLessThan(need);
+});
+
+it('offers a started story first, then the ones of this week, then nothing', () => {
+  let p = start();
+  const { stories } = weekView(player(p), '18-40', FRIDAY);
+  expect(nextStory(player(p), '18-40', FRIDAY)).toEqual(stories[0]);
+  p = run(p, { type: 'openStory', storyId: stories[2].id }, { type: 'begin' }, left);
+  expect(nextStory(player(p), '18-40', FRIDAY)?.id).toBe(stories[2].id);
+  for (const s of stories) p = play(run(p, { type: 'closeStory' }), s.id);
+  expect(nextStory(player(p), '18-40', FRIDAY)).toBeUndefined();
 });
 
 it('keeps each age separate, and asks a parent only for the young ones', () => {

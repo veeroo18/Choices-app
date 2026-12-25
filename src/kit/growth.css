@@ -1,0 +1,51 @@
+/* The growth page. Colours, type and shape come from tokens.css. */
+.g-page { --badge: var(--a); --leading: 0; display: flex; flex-direction: column; gap: 1.5rem; box-sizing: border-box; padding: 1.4rem 1.125rem 1.5rem; color: var(--ink); background: var(--ground); font: 400 var(--size-body) / calc(1.4 + var(--leading)) var(--font-text); }
+.g-page:lang(hi), .g-page:lang(mr) { --leading: 0.15; }
+.g-page :is(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
+.g-page ul { list-style: none; }
+.g-page section { display: flex; flex-direction: column; gap: 0.75rem; }
+.g-page h1 { font: var(--weight-display) calc(var(--size-title) * 1.12) / calc(1.1 + var(--leading)) var(--font-display); letter-spacing: -0.01em; }
+.g-page h2 { font: var(--weight-display) calc(var(--size-body) * 1.35) / calc(1.15 + var(--leading)) var(--font-display); }
+.g-page h3 { font: 700 calc(var(--size-body) * 1.06) / calc(1.2 + var(--leading)) var(--font-text); }
+.g-soft, .g-small { font-size: var(--size-small); line-height: calc(1.32 + var(--leading)); }
+.g-soft { color: var(--soft); }
+.g-small { font-weight: 600; }
+.g-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; }
+.g-tag { display: inline-block; border-radius: 99px; padding: 0.12rem 0.65rem; background: var(--mix-soft); color: var(--ink); font-size: var(--size-small); font-weight: 700; }
+
+.g-page .g-hero { gap: 0; overflow: hidden; border-radius: var(--r-card); background: var(--paper); }
+.g-picture { aspect-ratio: 340 / 250; }
+.growth { display: block; width: 100%; height: 100%; }
+.g-words { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1rem 1rem; }
+.g-words button { margin-top: 0.35rem; }
+.g-count { font: var(--weight-display) calc(var(--size-body) * 1.35) / 1.2 var(--font-display); }
+.g-page button { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 4rem; border: 0; border-radius: var(--r-button); padding: 0.5rem 1.1rem; background: var(--mix); color: var(--on-mix); font: 700 calc(var(--size-body) * 1.06) / calc(1.2 + var(--leading)) var(--font-text); text-align: left; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.g-page button:active { transform: scale(0.98); }
+.g-page button small { display: block; font-size: var(--size-small); font-weight: 400; }
+.g-page button svg { flex: none; }
+
+.g-skills { display: flex; flex-direction: column; border-radius: var(--r-card); background: var(--paper); padding: 0.35rem 1rem !important; }
+.g-skills li { display: flex; gap: 0.85rem; padding: 0.95rem 0; }
+.g-skills li + li { border-top: 1px solid var(--line); }
+.g-icon { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: min(var(--r-button), 1rem); background: var(--mix-soft); }
+.g-skill { display: flex; flex: 1; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.g-bar { display: flex; gap: 0.25rem; margin-top: 0.15rem; }
+.g-bar i { flex: 1; height: 0.8rem; box-sizing: border-box; border: 2px solid var(--soft); border-radius: 0.4rem; }
+.g-bar i.on { border-color: var(--mix); background: var(--mix); }
+.g-badges { display: flex; flex-direction: column; gap: 0.9rem; }
+.g-badges li { display: flex; align-items: center; gap: 0.9rem; }
+.g-badges li > svg { flex: none; color: var(--on-a); }
+.g-badges li.g-coming > svg { color: var(--soft); }
+
+/* The page after a story: the whole picture where it fits, a little cropped where help numbers need the room */
+.g-moment { flex: 1; align-self: center; min-height: 0; max-height: 100%; gap: 0; overflow: hidden; border-radius: var(--r-card); padding: 0; background: var(--paper); }
+.g-moment .g-picture { flex: 0 1 auto; min-height: 0; }
+.g-moment .g-words { flex: none; }
+.g-moment h1 { font-size: calc(var(--size-body) * 1.4); }
+
+/* A new thing settles into the picture, and new bar parts fill. Seen once, after a story. */
+.g-new { transform-box: fill-box; transform-origin: 50% 100%; animation: g-new 600ms cubic-bezier(0.23, 1, 0.32, 1) 250ms backwards; }
+@keyframes g-new { from { opacity: 0; transform: scale(0.9) translateY(8px); } }
+[data-calm='true'] .g-new { animation-name: g-fade; }
+@keyframes g-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .g-new { animation-name: g-fade; } .g-page button { transition: none; } }

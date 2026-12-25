@@ -20,7 +20,7 @@ export interface Session {
   swipes: Side[];
   stage: Stage;
   /** What this play-through earned, for the page after the story. Replays earn nothing twice. */
-  gained?: { levels: { skill: Skill; level: number }[]; badges: Badge[] };
+  gained?: { levels: { skill: Skill; level: number }[]; badges: Badge[]; firstFinish?: boolean };
 }
 
 /** What is remembered about a story that was finished at least once. */
@@ -29,6 +29,13 @@ export interface StoryRecord {
   /** The cards decided on so far. Each one counts once towards its skill, so replays can't farm levels. */
   cards: string[];
   lastSwipes: Side[];
+}
+
+/** Where the player stood when a week began, to show what is new since then. */
+export interface WeekStart {
+  week: number;
+  stories: number;
+  points: Record<Skill, number>;
 }
 
 export interface Player {
@@ -53,6 +60,7 @@ export interface Player {
   /** Other stories that were left part of the way through, by story id. */
   paused: Record<string, Session>;
   stories: Record<string, StoryRecord>;
+  weekStart: WeekStart | null;
   /** Times a different answer was given after the pause. */
   secondThoughts: number;
   saferChoices: number;
@@ -105,6 +113,7 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   session: null,
   paused: {},
   stories: {},
+  weekStart: null,
   secondThoughts: 0,
   saferChoices: 0,
 });
@@ -142,9 +151,10 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
   const { session } = player;
   switch (action.type) {
     case 'visit': {
-      if (action.today === player.visitedOn) return player;
+      const weekStart = weekStartOn(player, action.today);
+      if (action.today === player.visitedOn) return weekStart === player.weekStart ? player : { ...player, weekStart };
       const away = daysSince1970(action.today) - daysSince1970(player.visitedOn);
-      return { ...player, visitedOn: action.today, backOn: away >= BREAK_DAYS ? action.today : null };
+      return { ...player, weekStart, visitedOn: action.today, backOn: away >= BREAK_DAYS ? action.today : null };
     }
     case 'agree':
       return { ...player, parentAgreed: true };
@@ -175,8 +185,10 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return { ...player, [action.setting]: action.on };
     case 'setVoice':
       return { ...player, voice: action.voice };
-    case 'openNextWeek':
-      return { ...player, extraWeeks: player.extraWeeks + 1 };
+    case 'openNextWeek': {
+      const next = { ...player, extraWeeks: player.extraWeeks + 1 };
+      return { ...next, weekStart: weekStartOn(next, player.visitedOn) };
+    }
   }
 }
 
@@ -232,6 +244,7 @@ function swipe(player: Player, age: AgeSet, session: Session, side: Side): Playe
       level: levels[skill].level,
     })),
     badges: earnedBadges(after, age).filter((b) => !oldBadges.includes(b)),
+    firstFinish: !(problem.id in player.stories),
   };
   return { ...after, session: { ...next.session, gained } };
 }
@@ -275,6 +288,15 @@ export function storiesOfWeek(player: Player, age: AgeSet, week: number): Proble
 const weeksWritten = (player: Player, age: AgeSet) =>
   Math.ceil(Math.max(...openSubjects(player).map((s) => storiesOf(age, s).length)) / STORIES_PER_SUBJECT);
 
+/** Kept for the whole week, and taken again when a new one begins. */
+function weekStartOn(player: Player, today: string): WeekStart {
+  const week = weekIndex(player, today);
+  if (player.weekStart && player.weekStart.week >= week) return player.weekStart;
+  // In the first week everything is new.
+  const stories = week === 0 ? {} : player.stories;
+  return { week, stories: Object.keys(stories).length, points: skillPoints(stories) };
+}
+
 export function weekView(player: Player, age: AgeSet, today: string) {
   const week = weekIndex(player, today);
   const finished = (story: Problem) => story.id in player.stories;
@@ -306,25 +328,62 @@ export function weekView(player: Player, age: AgeSet, today: string) {
   };
 }
 
+/** The story to play next: one that was started, then this week's, then the saved ones. */
+export function nextStory(player: Player, age: AgeSet, today: string): Problem | undefined {
+  const { stories, saved, finishedBefore } = weekView(player, age, today);
+  const started = unfinishedStories(player);
+  const waiting = [...stories, ...saved.map((s) => s.story)];
+  return (
+    [...waiting, ...finishedBefore].find((s) => started.includes(s.id)) ??
+    waiting.find((s) => !(s.id in player.stories))
+  );
+}
+
 /* ---------- growth ---------- */
 
 /** Decisions needed for each level. Level 1 is where everyone starts. */
 const LEVELS = [0, 2, 5, 9, 14, 20, 27, 35];
-export const MAX_LEVEL = LEVELS.length;
 
 /** Points come from making decisions, never from which side was chosen. */
-export function skillLevels(stories: Player['stories']): Record<Skill, { level: number; toNext: number }> {
+function skillPoints(stories: Player['stories']): Record<Skill, number> {
   const points: Record<Skill, number> = { notice: 0, widen: 0, weigh: 0, check: 0 };
   for (const [id, record] of Object.entries(stories))
     for (const cardId of record.cards) {
       const skill = storyById(id)?.cards[cardId]?.skill;
       if (skill) points[skill]++;
     }
-  const levels = SKILLS.map((skill) => {
-    const level = LEVELS.filter((needed) => points[skill] >= needed).length;
-    return [skill, { level, toNext: level < MAX_LEVEL ? LEVELS[level] - points[skill] : 0 }];
-  });
-  return Object.fromEntries(levels);
+  return points;
+}
+
+export interface SkillLevel {
+  level: number;
+  /** Decisions made since this level began. */
+  have: number;
+  /** Decisions from this level to the next one, or 0 at the top level. */
+  need: number;
+}
+
+function levelAt(points: number): SkillLevel {
+  const level = LEVELS.filter((needed) => points >= needed).length;
+  const from = LEVELS[level - 1];
+  return level < LEVELS.length ? { level, have: points - from, need: LEVELS[level] - from } : { level, have: 0, need: 0 };
+}
+
+const levelsAt = (points: Record<Skill, number>) =>
+  Object.fromEntries(SKILLS.map((skill) => [skill, levelAt(points[skill])])) as Record<Skill, SkillLevel>;
+
+export const skillLevels = (stories: Player['stories']) => levelsAt(skillPoints(stories));
+
+/** What was added since the week began. */
+export function newThisWeek(player: Player): { stories: number; skills: Skill[] } {
+  const { stories, weekStart } = player;
+  if (!weekStart) return { stories: 0, skills: [] };
+  const before = levelsAt(weekStart.points);
+  const now = skillLevels(stories);
+  return {
+    stories: Math.max(0, Object.keys(stories).length - weekStart.stories),
+    skills: SKILLS.filter((skill) => now[skill].level > before[skill].level),
+  };
 }
 
 export const BADGES = ['firstStory', 'secondThought', 'safer', 'fullWeek', 'everyEnding', 'allSkills'] as const;
@@ -372,6 +431,11 @@ const isPlayer = (saved: Record<string, unknown>, age: AgeSet): boolean => {
   );
 };
 
+const isWeekStart = (value: unknown): value is WeekStart => {
+  const { week, stories, points } = (value ?? {}) as Partial<WeekStart>;
+  return [week, stories, ...SKILLS.map((skill) => points?.[skill])].every((n) => typeof n === 'number');
+};
+
 /** Checks a backup file before it replaces what is saved. */
 export function parseBackup(text: string): Progress | null {
   try {
@@ -382,7 +446,8 @@ export function parseBackup(text: string): Progress | null {
       const saved = data.players[age];
       if (!saved) continue;
       if (!isPlayer(saved, age)) return null;
-      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, session: null, paused: {} };
+      const weekStart = isWeekStart(saved.weekStart) ? saved.weekStart : null;
+      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, weekStart, session: null, paused: {} };
     }
     return { ...NEW_PROGRESS, age: data.age in players ? data.age : null, players };
   } catch {

@@ -4,7 +4,7 @@ import type { SubjectId } from '../content/subjects';
 import { scene, subjectIcon, subjectScene } from '../kit/scenes';
 
 /** The drawings are decoration, made by our own code in ../kit, so their markup is safe to insert. */
-function Drawing({ className, svg }: { className: string; svg: string }) {
+export function Drawing({ className, svg }: { className: string; svg: string }) {
   return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 

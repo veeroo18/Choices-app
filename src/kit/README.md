@@ -17,6 +17,13 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 - Depth while dragging: move `[data-depth]` groups by `progress * -14 * depth` px, where progress runs from -1 to 1.
 - Loops stop with `[data-calm="true"]` on an ancestor and with the phone's reduced motion setting.
 
+## Growth page
+- `growth.js` draws the picture that grows (`growthPicture`), the skill icons and the badges. `growth.css` lays out the page and needs `tokens.css`.
+- Each finished story adds one of 12 things to the picture. The next one is shown faintly. Nothing is taken away, and replays add nothing.
+- Pass `fresh: 1` only right after a story, so the new thing settles in once. Calmer motion makes it a fade.
+- After 12 stories the picture is complete. A second picture is not drawn yet.
+- The app builds the page in `src/ui/Growth.tsx`. `growthPage.js` builds the same page for the design canvas and stays in the design folder.
+
 ## Sounds
 - `play('swipe-left', age, { n })` with `n` = 0 to 4. The five swipes play a tune and `ending` finishes it. Without `n`, each swipe plays the first note.
 - Left and right are equally loud and the same note. Every ending sounds the same. Please keep it so: no sound for a wrong choice, none that calls the player back.

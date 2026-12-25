@@ -203,6 +203,22 @@ test('under 18s start with a parent, and nobody is offered an upgrade', async ({
   }
 });
 
+test('the growth page starts with a faint first thing, and a finished story adds it', async ({ page }) => {
+  await setUp(page, '8 to 12');
+  const growth = page.getByRole('link', { name: 'Growth', exact: true });
+  await growth.click();
+  await expect(page.getByRole('main')).toContainText('0 of 12');
+  await button(page, 'Play next').click();
+  await button(page, 'Begin').click();
+  await playToTheEnd(page);
+  await expect(page.getByRole('main')).toContainText('1 of 12');
+  await expect(page.locator('.g-new')).toHaveCount(1);
+  await button(page, 'All done').click();
+  await growth.click();
+  await expect(page.getByRole('main')).toContainText('1 new this week');
+  await expect(page.locator('.g-new')).toHaveCount(0);
+});
+
 test('a small drag puts the card back', async ({ page }) => {
   await setUp(page, '18 to 40');
   await openStory(page, 'Just in case');
