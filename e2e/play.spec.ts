@@ -50,6 +50,10 @@ test('progress is kept and the app opens without a connection', async ({ page, c
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText('Card 2 of 2')).toBeVisible();
+  await page.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { name: 'Privacy' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to the app' }).click();
+  await expect(page.getByText('Card 2 of 2')).toBeVisible();
 });
 
 test('the last tap is kept when the phone kills the app straight away', async ({ page, context, browser }) => {

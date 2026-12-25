@@ -177,6 +177,18 @@ header {
   gap: 0.75rem;
 }
 
+footer {
+  color: var(--ink-soft);
+  font-size: 0.9em;
+  text-align: center;
+}
+
+footer a {
+  display: inline-block;
+  padding: 0.75rem 0.5rem;
+  color: inherit;
+}
+
 .message {
   display: flex;
   flex: 1;

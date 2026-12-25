@@ -15,5 +15,7 @@ export const strings = {
   score: (smart: number, total: number) =>
     `${smart} smart ${smart === 1 ? 'choice' : 'choices'} out of ${total}`,
   playAgain: 'Play again',
+  testVersion: 'Test version',
+  privacy: 'Privacy',
   notSaved: 'This browser is not letting the app save your progress.',
 };

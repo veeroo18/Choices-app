@@ -31,6 +31,9 @@ export function App({ store }: { store: ProgressStore }) {
           ))}
         </div>
       )}
+      <footer>
+        {strings.testVersion} · <a href="privacy.html">{strings.privacy}</a>
+      </footer>
       {saveFailed && <p role="status">{strings.notSaved}</p>}
     </main>
   );

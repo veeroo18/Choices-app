@@ -17,6 +17,8 @@ AddType application/manifest+json .webmanifest
   <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+  # Remove at launch, here and in index.html, so that search engines list the site.
+  Header set X-Robots-Tag "noindex, nofollow"
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "no-referrer"
 </IfModule>
