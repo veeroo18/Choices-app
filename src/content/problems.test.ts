@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { AGE_SETS, FIRST_CARD, MAX_SWIPES, PROBLEMS, SKILLS, SUBJECTS, type Problem } from './problems';
+import {
+  AGE_SETS,
+  FIRST_CARD,
+  HELPLINES,
+  MAX_SWIPES,
+  PROBLEMS,
+  SKILLS,
+  SUBJECTS,
+  type Problem,
+} from './problems';
 
 /** Follows every path through a problem and returns the cards of each one, and its ending. */
 function paths(problem: Problem, id = FIRST_CARD, seen: string[] = []): { cards: string[]; ending: string }[] {
@@ -52,9 +61,11 @@ describe.each(PROBLEMS)('$id', (problem) => {
     for (const { label } of choices) expect(label.length, label).toBeLessThanOrEqual(30);
   });
 
-  it('names a source and the safer choices when it is about cyber security', () => {
+  it('names a source, a helpline and the safer choices when it is about cyber security', () => {
     if (problem.subject !== 'cyber-security') return;
     expect(problem.source?.url).toMatch(/^https:\/\//);
+    expect(problem.help?.length).toBeGreaterThan(0);
+    for (const line of problem.help ?? []) expect(HELPLINES).toHaveProperty(line);
     expect(Object.values(problem.cards).some((c) => c.left.safer || c.right.safer)).toBe(true);
   });
 });

@@ -12,6 +12,21 @@ export type Subject = (typeof SUBJECTS)[number];
 export const SKILLS = ['notice', 'widen', 'weigh', 'check'] as const;
 export type Skill = (typeof SKILLS)[number];
 
+/** Official Indian helplines, checked on 25 December 2026. Check them again before each release. */
+export const HELPLINES = {
+  'cyber-fraud': {
+    phone: '1930',
+    text: 'If money was taken online, call the national cyber crime helpline or report it at cybercrime.gov.in. Call as soon as you can.',
+    source: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2290377',
+  },
+  child: {
+    phone: '1098',
+    text: 'Children can call the child helpline for free, day or night.',
+    source: 'https://pib.gov.in/PressReleasePage.aspx?PRID=1942873',
+  },
+} as const;
+export type Helpline = keyof typeof HELPLINES;
+
 /** Every problem starts at the card with this id. */
 export const FIRST_CARD = '1';
 export const MAX_SWIPES = 5;
@@ -51,6 +66,8 @@ export interface Problem {
   takeaway: string;
   /** Where the facts in the story come from. */
   source?: { title: string; url: string };
+  /** Shown after the ending. */
+  help?: Helpline[];
 }
 
 export const PROBLEMS = [

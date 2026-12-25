@@ -4,19 +4,19 @@
     "ageSet": "13-16",
     "subject": "cyber-security",
     "title": "One small password",
-    "opening": "Leo wants everything to be easy. Maya runs your gaming server and trusts nobody. It is Thursday evening.",
+    "opening": "Vivaan wants everything to be easy. Zoya runs your gaming server and trusts nobody. It is Thursday evening.",
     "cards": {
       "1": {
         "skill": "widen",
-        "text": "Leo asks for your streaming password \"just for tonight\". You use the same password in two other places.",
+        "text": "Vivaan asks for your streaming password \"just for tonight\". You use the same password in two other places.",
         "left": {
           "label": "Send it",
-          "result": "Your password now lived in Leo's messages. Anyone who got into his account could read it.",
+          "result": "Your password now lived in Vivaan's messages. Anyone who got into his account could read it.",
           "next": "2a"
         },
         "right": {
           "label": "Offer to log in for him",
-          "result": "You logged in for Leo and kept the password. It cost you one minute.",
+          "result": "You logged in for Vivaan and kept the password. It cost you one minute.",
           "next": "2b",
           "safer": true
         }
@@ -31,17 +31,17 @@
           "safer": true
         },
         "right": {
-          "label": "It's probably Leo",
-          "result": "You guessed it was Leo. It was a stranger, and the app only shut them out the next day.",
+          "label": "It's probably Vivaan",
+          "result": "You guessed it was Vivaan. It was a stranger, and the app only shut them out the next day.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "notice",
-        "text": "On Friday, a new player joins the server. jay_07 says you are the only one who gets them, and wants to talk in a private app.",
+        "text": "On Friday, a new player joins the server. jay_07 says you are the only one who gets them, and wants to chat in a private app.",
         "left": {
           "label": "Move to the private app",
-          "result": "You left the place where Maya and the others could notice that something was off.",
+          "result": "You left the place where Zoya and the others could notice that something was off.",
           "next": "3"
         },
         "right": {
@@ -68,7 +68,7 @@
       },
       "4a": {
         "skill": "widen",
-        "text": "You typed your details in. Now you can't log in, and your friend Kai writes, \"Why are you sending me weird links?\"",
+        "text": "You typed your details in. Now you can't log in, and your friend Rohan writes, \"Why are you sending me weird links?\"",
         "pause": "Who else could be hurt while you wait?",
         "left": {
           "label": "Hope it goes away",
@@ -77,18 +77,18 @@
         },
         "right": {
           "label": "Tell everyone and get help",
-          "result": "You warned your friends and asked for help. Kai deleted the link before he opened it.",
+          "result": "You warned your friends and asked for help. Rohan deleted the link before he opened it.",
           "next": "ending-1",
           "safer": true
         }
       },
       "4b": {
         "skill": "weigh",
-        "text": "The message was fake. Maya asks, \"Can you post a warning?\" You would have to say that you nearly fell for it.",
+        "text": "The message was fake. Zoya asks, \"Can you post a warning?\" You would have to say that you nearly fell for it.",
         "pause": "Who is helped by a warning? What does it cost you to write one?",
         "left": {
           "label": "Post it with the story",
-          "result": "You said that you had nearly clicked. Leo read it and didn't click on his.",
+          "result": "You said that you had nearly clicked. Vivaan read it and didn't click on his.",
           "next": "ending-3",
           "safer": true
         },
@@ -102,7 +102,7 @@
     "endings": {
       "ending-1": {
         "title": "Saturday, 11 a.m.",
-        "text": "It takes an hour and your dad's help, but the account is yours again. You change the other two passwords as well. Maya writes, \"Took you long enough,\" with a heart."
+        "text": "It takes an hour and Papa's help, but the account is yours again. You change the other two passwords as well. Zoya writes, \"Took you long enough,\" with a heart."
       },
       "ending-2": {
         "title": "The long weekend",
@@ -110,46 +110,50 @@
       },
       "ending-3": {
         "title": "The pinned post",
-        "text": "Your post gets pinned. Two people write that they had clicked, and Maya helps them. Leo asks how you make a good password. You answer in one word: \"Alone.\""
+        "text": "Your post gets pinned. Two people write that they had clicked, and Zoya helps them. Vivaan asks how you make a good password. You answer in one word: \"Alone.\""
       },
       "ending-4": {
         "title": "Quietly safe",
-        "text": "Your account is fine. On Monday, Leo tells you that he lost his to the same message. You help him get it back, and you wonder about that warning."
+        "text": "Your account is fine. On Monday, Vivaan tells you that he lost his to the same message. You help him get it back, and you wonder about that warning."
       }
     },
     "takeaway": "Go in by your own route, never through the link.",
     "source": {
-      "title": "FTC, Net Cetera: Chatting with Kids About Being Online",
-      "url": "https://consumer.ftc.gov/sites/default/files/articles/pdf/netcetera_2018.pdf"
-    }
+      "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
+      "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"
+    },
+    "help": [
+      "child",
+      "cyber-fraud"
+    ]
   },
   {
-    "id": "13-16-finances-first-pay",
+    "id": "13-16-finances-diwali-money",
     "ageSet": "13-16",
     "subject": "finances",
-    "title": "First pay",
-    "opening": "You worked all month at aunt Rosa's café. Today, you hold your first pay. Kai has already heard about it.",
+    "title": "Diwali money",
+    "opening": "Your aunts and uncles gave you money for Diwali. You have ₹3,000, more than you have ever had. Your friend Rohan has already heard about it.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "The trainers you have wanted for months are in the shop window, on sale.",
+        "text": "The sports shoes you have wanted for months are in the shop window. They are on sale for ₹2,400.",
         "left": {
           "label": "Buy them now",
-          "result": "The trainers took most of the money. You loved them on the first day and on the thirtieth.",
+          "result": "The shoes took most of the money. You loved them on the first day and on the thirtieth.",
           "next": "2a"
         },
         "right": {
           "label": "Wait until tomorrow",
-          "result": "You gave it one night. The trainers were still there, and so was the money.",
+          "result": "You gave it one night. The shoes were still there, and so was the money.",
           "next": "2b"
         }
       },
       "2a": {
         "skill": "widen",
-        "text": "You are wearing the trainers. Kai asks if you are coming to the cinema with everyone. You have very little left.",
+        "text": "You are wearing the shoes. Rohan asks if you are coming to the cinema with everyone. You have ₹600 left for the month.",
         "left": {
           "label": "Suggest a film at yours",
-          "result": "You asked them over. Six people came, and Kai burned the popcorn.",
+          "result": "You asked them over. Six people came, and Rohan burned the popcorn.",
           "next": "3"
         },
         "right": {
@@ -160,10 +164,10 @@
       },
       "2b": {
         "skill": "check",
-        "text": "A game you play sells a mystery box. \"I got a rare one in three tries!\" says a comment.",
+        "text": "A game you play sells a mystery box for ₹99. \"I got a rare one in three tries!\" says a comment.",
         "left": {
           "label": "Try three boxes",
-          "result": "Three boxes gave you three things you didn't want. Only the winners write comments.",
+          "result": "You spent ₹297 on three things you didn't want. People post their wins more often than their losses.",
           "next": "3"
         },
         "right": {
@@ -174,21 +178,21 @@
       },
       "3": {
         "skill": "widen",
-        "text": "Kai asks to borrow some money. He still owes you from last time. \"You're rich now,\" he says.",
+        "text": "Rohan asks to borrow ₹500. He still owes you ₹300 from last time. \"You're rich now,\" he says.",
         "left": {
           "label": "Lend it",
-          "result": "You lent Kai some money. From then on, you noticed everything he bought.",
+          "result": "You lent Rohan ₹500. From then on, you noticed everything he bought.",
           "next": "4a"
         },
         "right": {
           "label": "Offer something smaller",
-          "result": "You bought Kai lunch and asked him to pay back the first loan before a new one.",
+          "result": "You bought Rohan a vada pav and asked him to pay back the first ₹300 before a new loan.",
           "next": "4b"
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "Two weeks later, Kai has new headphones and hasn't mentioned the money.",
+        "text": "Two weeks later, Rohan has new earphones and hasn't mentioned the money.",
         "pause": "What do you want back: the money, the friendship, or both?",
         "left": {
           "label": "Ask him about it",
@@ -203,16 +207,16 @@
       },
       "4b": {
         "skill": "weigh",
-        "text": "Rosa offers you extra shifts next month. You have exams then.",
-        "pause": "Which of these can you do again next month?",
+        "text": "You still have some Diwali money. Ma asks, \"Do you want to put it in the bank with me, or keep it in your drawer?\"",
+        "pause": "Which one will you be glad about in January?",
         "left": {
-          "label": "Take all the shifts",
-          "result": "You took all the shifts. You studied on the bus, with sore feet.",
+          "label": "Keep it in the drawer",
+          "result": "You kept it in the drawer. It was easy to reach, and you reached for it often.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Take one a week",
-          "result": "You took one shift a week. Rosa found someone for the rest.",
+          "label": "Put it in the bank",
+          "result": "You put it in the bank with Ma. It was harder to reach, and that was the point.",
           "next": "ending-4"
         }
       }
@@ -220,33 +224,33 @@
     "endings": {
       "ending-1": {
         "title": "Half on Friday",
-        "text": "Kai goes red. \"I forgot. I really did.\" He gives you half on Friday and the rest a month later. He never calls you rich again."
+        "text": "Rohan goes red. \"I forgot. I really did.\" He gives you half on Friday and the rest a month later. He never calls you rich again."
       },
       "ending-2": {
         "title": "The joke",
-        "text": "At a party, you make a joke about Kai's headphones, and it comes out too sharp. He pays you back the next day. You both wish you had just talked about it."
+        "text": "At a birthday party, you make a joke about Rohan's earphones, and it comes out too sharp. He pays you back the next day. You both wish you had just talked about it."
       },
       "ending-3": {
-        "title": "More money, less sleep",
-        "text": "Your next pay is the biggest yet. Your exam results are lower than you wanted. Rosa looks at you and says, \"Next time, tell me when you have exams.\""
+        "title": "Where did it go?",
+        "text": "By January, the drawer is empty. There was a samosa here and an auto ride there, and you can't name the rest. You had fun. Next Diwali, you want to be able to say what you did with it."
       },
       "ending-4": {
-        "title": "Enough of both",
-        "text": "Your pay is smaller, and your exams go fine. You start to save a little each month. You haven't decided what for, and that feels good."
+        "title": "Something for later",
+        "text": "The money in the bank is still there in January. You missed a few treats, and you remember one of them. You haven't decided what to save for yet, and that feels good."
       }
     },
-    "takeaway": "Wait a night, ask what for, and offer what you can afford to lose."
+    "takeaway": "Wait a night, ask what for, and lend only what you can afford to lose."
   },
   {
     "id": "13-16-relations-two-sides",
     "ageSet": "13-16",
     "subject": "relations",
     "title": "Two sides",
-    "opening": "Kai and Priya are your two best friends. They have stopped talking to each other. Both of them talk to you.",
+    "opening": "Rohan and Priya are your two best friends. They have stopped talking to each other. Both of them talk to you.",
     "cards": {
       "1": {
         "skill": "check",
-        "text": "Priya asks, \"Did Kai call me fake?\" You weren't there.",
+        "text": "Priya asks, \"Did Rohan call me fake?\" You weren't there.",
         "left": {
           "label": "\"Probably\"",
           "result": "You said \"probably\". Priya heard \"yes\".",
@@ -260,10 +264,10 @@
       },
       "2a": {
         "skill": "notice",
-        "text": "By lunch, Priya has blocked Kai. He asks you, \"What did you say to her?\"",
+        "text": "By lunch, Priya has blocked Rohan. He asks you, \"What did you say to her?\"",
         "left": {
           "label": "Tell him the truth",
-          "result": "You told Kai what you had said. He was annoyed, and he believed you after that.",
+          "result": "You told Rohan what you had said. He was annoyed, and he believed you after that.",
           "next": "3"
         },
         "right": {
@@ -274,21 +278,21 @@
       },
       "2b": {
         "skill": "check",
-        "text": "Someone sends you a screenshot. In it, Kai really does write, \"She's so fake.\"",
+        "text": "Someone sends you a screenshot. In it, Rohan really does write, \"She's so fake.\"",
         "left": {
           "label": "Show it to Priya",
           "result": "You sent it on. It had started a second fight before anyone asked what it was about.",
           "next": "3"
         },
         "right": {
-          "label": "Ask Kai what it's about",
-          "result": "Kai showed you the whole chat. He was talking about a character in a game, but Priya wanted to hear that from him.",
+          "label": "Ask Rohan what it's about",
+          "result": "Rohan showed you the whole chat. He was talking about a character in a game, but Priya wanted to hear that from him.",
           "next": "3"
         }
       },
       "3": {
         "skill": "widen",
-        "text": "Kai and Priya are both having people over on Saturday. Both say, \"You're coming to mine, right?\"",
+        "text": "Rohan and Priya are both having people over on Saturday evening. Both say, \"You're coming to mine, right?\"",
         "left": {
           "label": "Pick one, hide it",
           "result": "You picked one and kept quiet. It worked until someone posted a photo.",
@@ -317,7 +321,7 @@
       },
       "4b": {
         "skill": "widen",
-        "text": "You are at the second party, and it's late. Priya says, \"I miss how it was. Don't tell Kai I said so.\"",
+        "text": "You are at the second party, and it's late. Priya says, \"I miss how it was. Don't tell Rohan I said so.\"",
         "pause": "Is this secret yours to pass on? Is it yours to fix?",
         "left": {
           "label": "Keep it to yourself",
@@ -326,7 +330,7 @@
         },
         "right": {
           "label": "Ask if she'd tell him",
-          "result": "You asked her to say it to Kai herself. She threw a cushion at you, then thought about it.",
+          "result": "You asked her to say it to Rohan herself. She threw a cushion at you, then thought about it.",
           "next": "ending-4"
         }
       }
@@ -342,11 +346,11 @@
       },
       "ending-3": {
         "title": "Still two sides",
-        "text": "Kai and Priya start to say hello again in the corridor. It is slow. You are tired of standing in the middle, and next time you will say that too."
+        "text": "Rohan and Priya start to say hello again in the corridor. It is slow. You are tired of standing in the middle, and next time you will say that too."
       },
       "ending-4": {
         "title": "\"Hey.\"",
-        "text": "At midnight, Priya sends Kai one word: \"Hey.\" He answers in four seconds. By Monday, they are both making fun of how slow you are at replying."
+        "text": "At midnight, Priya sends Rohan one word: \"Hey.\" He answers in four seconds. By Monday, they are both making fun of how slow you are at replying."
       }
     },
     "takeaway": "You can care about both sides without telling either one a story."
