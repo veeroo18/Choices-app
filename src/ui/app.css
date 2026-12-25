@@ -131,6 +131,11 @@ label:focus-within {
   outline-offset: 2px;
 }
 
+/* Touches that were meant for the screen before. A card can still be caught. */
+[data-fresh] :is(button, a, label, summary) {
+  pointer-events: none;
+}
+
 button[aria-disabled='true'] {
   cursor: default;
 }
@@ -258,6 +263,10 @@ button[aria-disabled='true'] {
   isolation: isolate;
 }
 
+.lens .core {
+  fill: var(--mix);
+}
+
 .lens {
   width: 3.75rem;
 }
@@ -361,6 +370,10 @@ nav a[aria-current] {
   font-weight: 700;
 }
 
+[data-age='41-75'] nav a {
+  font-size: min(var(--size-small), 5vw);
+}
+
 .footer {
   color: var(--soft);
   font-size: var(--size-small);
@@ -401,6 +414,23 @@ nav a[aria-current] {
 .age strong {
   font: var(--weight-display) calc(var(--size-title) * 0.85) / 1.1 var(--font-display);
   letter-spacing: var(--tracking);
+}
+
+.sum {
+  display: grid;
+  gap: 0.75rem;
+  font-size: calc(var(--size-body) * 1.2);
+}
+
+.sum input {
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--soft);
+  border-radius: var(--r-button);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
 }
 
 .points {
@@ -797,6 +827,18 @@ summary {
   margin: -0.5rem -0.5rem 0;
 }
 
+.bar.end {
+  justify-content: flex-end;
+}
+
+.speaker {
+  border-radius: 50%;
+}
+
+.speaker[data-on='true'] {
+  background: var(--mix-soft);
+}
+
 .swipes {
   display: flex;
   flex: 1;
@@ -842,7 +884,6 @@ div.play-text {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   flex: 1 0 auto;
-  min-height: 21rem;
 }
 
 .card {
@@ -873,8 +914,9 @@ div.play-text {
 }
 
 .card .picture {
-  flex: 1 1 8rem;
-  min-height: 8rem;
+  /* The picture gives way first, so that both answers stay on a small screen. */
+  flex: 1 1 0;
+  min-height: 3.5rem;
   border-radius: max(0.375rem, calc(var(--r-card) - 0.375rem));
 }
 
@@ -897,9 +939,15 @@ div.play-text {
 }
 
 .choices {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.625rem;
+  margin: 0 -1rem calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+  padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--ground);
 }
 
 .choices button {
@@ -962,6 +1010,35 @@ div.play-text {
   justify-content: space-between;
 }
 
+/* Small phones, and large text on any phone. */
+@media (max-height: 40rem) {
+  .play:has(.choices) {
+    gap: 0.5rem;
+  }
+
+  .card-text {
+    gap: 0.25rem;
+    padding: 0.5rem 0.625rem;
+  }
+
+  .choices {
+    gap: 0.5rem;
+  }
+
+  .choices button,
+  [data-age='41-75'] .choices button {
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* Very large text, or a phone on its side: the words need the room. */
+@media (max-height: 28rem) {
+  .card :is(.picture, .topic) {
+    display: none;
+  }
+}
+
 .pause {
   display: flex;
   flex: 1;
@@ -988,7 +1065,7 @@ div.play-text {
   display: grid;
   gap: 0.25rem;
   width: min(9.5rem, 50%);
-  color: var(--on-overlap);
+  color: var(--on-mix);
   line-height: 1.15;
 }
 
@@ -1366,7 +1443,7 @@ li:nth-child(n + 5)[data-in] {
 }
 
 [data-calm='true'] .merging * {
-  animation: none;
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

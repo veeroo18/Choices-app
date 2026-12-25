@@ -35,6 +35,10 @@ export interface Player {
   picks: SubjectId[];
   /** The local date of the first visit, as YYYY-MM-DD. */
   startedOn: string;
+  /** The last day the app was open. */
+  visitedOn: string;
+  /** The day the player came back after a break, for a welcome on that day. */
+  backOn: string | null;
   /** Weeks opened early with the button in the test version. */
   extraWeeks: number;
   readAloud: boolean;
@@ -54,14 +58,17 @@ export interface Player {
 export interface Progress {
   version: 2;
   age: AgeSet | null;
+  /** The age played before the age page was opened. */
+  lastAge: AgeSet | null;
   players: Partial<Record<AgeSet, Player>>;
 }
 
-export const NEW_PROGRESS: Progress = { version: 2, age: null, players: {} };
+export const NEW_PROGRESS: Progress = { version: 2, age: null, lastAge: null, players: {} };
 
 export type Action =
   | { type: 'pickAge'; age: AgeSet; today: string }
   | { type: 'changeAge' }
+  | { type: 'visit'; today: string }
   | { type: 'agree' }
   | { type: 'pickSubjects'; picks: SubjectId[] }
   | { type: 'openStory'; storyId: string }
@@ -79,6 +86,8 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   parentAgreed: !needsParent(age),
   picks: [],
   startedOn: today,
+  visitedOn: today,
+  backOn: null,
   extraWeeks: 0,
   readAloud: age === '8-12',
   calm: age === '41-75',
@@ -99,8 +108,11 @@ export function reduce(progress: Progress, action: Action): Progress {
       const player = progress.players[action.age] ?? newPlayer(action.age, action.today);
       return { ...progress, age: action.age, players: { ...progress.players, [action.age]: player } };
     }
-    case 'changeAge':
-      return { ...progress, age: null };
+    case 'changeAge': {
+      // An age that no parent has agreed to was never played.
+      const played = progress.age && progress.players[progress.age]?.parentAgreed;
+      return { ...progress, age: null, lastAge: played ? progress.age : progress.lastAge };
+    }
     case 'restore':
       return action.progress;
     case 'deleteAll':
@@ -117,6 +129,11 @@ type PlayerAction = Exclude<Action, { type: 'pickAge' | 'changeAge' | 'restore' 
 function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player {
   const { session } = player;
   switch (action.type) {
+    case 'visit': {
+      if (action.today === player.visitedOn) return player;
+      const away = daysSince1970(action.today) - daysSince1970(player.visitedOn);
+      return { ...player, visitedOn: action.today, backOn: away >= BREAK_DAYS ? action.today : null };
+    }
     case 'agree':
       return { ...player, parentAgreed: true };
     case 'pickSubjects': {
@@ -213,10 +230,14 @@ export const STORIES_PER_SUBJECT = 1;
 export const WEEKS_KEPT = 4;
 
 const DAY = 86_400_000;
+/** Days away after which the player is welcomed back. */
+const BREAK_DAYS = 7;
+
+const daysSince1970 = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
 
 /** Days since 1970 of the Monday that starts the week of a date. 1970-01-01 was a Thursday. */
 function monday(date: string): number {
-  const day = Date.parse(`${date}T00:00:00Z`) / DAY;
+  const day = daysSince1970(date);
   return day - ((((day + 3) % 7) + 7) % 7);
 }
 
@@ -317,13 +338,25 @@ export function withDefaults(progress: Progress): Progress {
     age,
     { ...newPlayer(age as AgeSet, player.startedOn), ...player },
   ]);
-  return { ...progress, players: Object.fromEntries(players) };
+  return { ...NEW_PROGRESS, ...progress, players: Object.fromEntries(players) };
 }
 
 const isStories = (value: unknown): value is Player['stories'] =>
   typeof value === 'object' &&
   value !== null &&
   Object.values(value).every((r) => [r?.endings, r?.cards, r?.lastSwipes].every(Array.isArray));
+
+/** Settings and counts are of the kind a new player has. Ones that a later version added may be missing. */
+const isPlayer = (saved: Record<string, unknown>, age: AgeSet): boolean => {
+  const { picks, startedOn, stories } = saved;
+  if (typeof startedOn !== 'string' || Number.isNaN(daysSince1970(startedOn)) || !isStories(stories)) return false;
+  if (!Array.isArray(picks) || new Set(picks).size !== picks.length) return false;
+  if (picks.length > picksNeeded(age) || !picks.every((p) => pickableSubjects(age).includes(p))) return false;
+  return Object.entries(newPlayer(age, startedOn)).every(
+    ([key, value]) =>
+      !(typeof value === 'boolean' || typeof value === 'number') || !(key in saved) || typeof saved[key] === typeof value,
+  );
+};
 
 /** Checks a backup file before it replaces what is saved. */
 export function parseBackup(text: string): Progress | null {
@@ -334,10 +367,10 @@ export function parseBackup(text: string): Progress | null {
     for (const age of ['8-12', '13-17', '18-40', '41-75'] as const) {
       const saved = data.players[age];
       if (!saved) continue;
-      if (!Array.isArray(saved.picks) || !isStories(saved.stories) || Number.isNaN(monday(saved.startedOn))) return null;
+      if (!isPlayer(saved, age)) return null;
       players[age] = { ...newPlayer(age, saved.startedOn), ...saved, session: null, paused: {} };
     }
-    return { version: 2, age: data.age in players ? data.age : null, players };
+    return { ...NEW_PROGRESS, age: data.age in players ? data.age : null, players };
   } catch {
     return null;
   }

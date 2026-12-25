@@ -20,6 +20,8 @@ export function useRoute() {
   return route;
 }
 
-export const go = (route: Route) => {
-  location.hash = route;
+/** With `replace`, the phone's back button does not return to the page that is left. */
+export const go = (route: Route, replace = false) => {
+  if (replace) location.replace(`#${route}`);
+  else location.hash = route;
 };

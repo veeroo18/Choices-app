@@ -9,7 +9,7 @@ import { Icon } from './icons';
 import { Lens, WeekMarks } from './Lens';
 import { Picture } from './Picture';
 import { Road } from './Road';
-import { canSpeak, say, useReadAloud } from './speech';
+import { canSpeak, hush, say, useReadAloud, useSpeaking } from './speech';
 import { go } from './useRoute';
 import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
@@ -69,12 +69,24 @@ function Bar({ problem, session, text }: { problem: Problem; session: Session; t
           <span key={i} data-side={session.swipes[i]} />
         ))}
       </div>
-      {canSpeak && (
-        <button className="icon-button" aria-label={strings.readAloud} onClick={() => say(text)}>
-          <Icon name="speak" />
-        </button>
-      )}
+      <Speaker text={text} />
     </header>
+  );
+}
+
+/** Reads the page aloud. A second tap stops it. */
+function Speaker({ text }: { text: string }) {
+  const speaking = useSpeaking();
+  if (!canSpeak) return null;
+  return (
+    <button
+      className="icon-button speaker"
+      aria-label={speaking ? strings.stopReading : strings.readAloud}
+      data-on={speaking}
+      onClick={() => (speaking ? hush() : say(text))}
+    >
+      <Icon name="speak" />
+    </button>
   );
 }
 
@@ -177,7 +189,7 @@ function Pause({ age, player, problem, session, position, dispatch }: StageProps
       <div className="panel pause">
         <FocusedHeading>{byAge[age].pauseTitle}</FocusedHeading>
         <div className="pause-lens">
-          <Lens overlap={1} tight className="merging" />
+          <Lens overlap={1} tight core className="merging" />
           <p>
             <span className="small">{strings.yourFirstThought}</span>
             <strong>{card[position.first].label}</strong>
@@ -224,6 +236,13 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
   );
 }
 
+/** Lines of a page as sentences, so that the voice rests between them. */
+const sentences = (lines: string[]) =>
+  lines
+    .filter(Boolean)
+    .map((line) => (/[.!?]$/.test(line) ? line : `${line}.`))
+    .join(' ');
+
 /** What each choice led to. The road bends to the side of every swipe. */
 function Path({ age, player, problem, session, position, today, dispatch }: StageProps) {
   const sounds = useSounds(age, player);
@@ -236,8 +255,14 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
     else if (earned.length) sounds('badge');
     dispatch({ type: 'show', stage: 'done' });
   };
+  const text = sentences([
+    strings.pathTitle,
+    ...position.steps.flatMap(({ choice }) => [choice.label, choice.result, choice.safer ? strings.safer : '']),
+  ]);
+  useReadAloud(text, player.readAloud);
   return (
     <div className="play">
+      <Bar problem={problem} session={session} text={text} />
       <FocusedHeading className="center">{strings.pathTitle}</FocusedHeading>
       <ol className="panel path">
         {position.steps.map(({ cardId, side, choice, first }, i) => (
@@ -277,20 +302,36 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
   const levels = session.gained?.levels ?? [];
   const newBadges = session.gained?.badges ?? [];
   const [top] = levels;
+  const title = top
+    ? strings.levelUp(skills[top.skill].name, top.level)
+    : canFindMore
+      ? strings.storyFinished
+      : strings.allEndings;
+  const text = sentences([
+    title,
+    ...(top ? [skills[top.skill].question] : []),
+    ...levels.slice(1).map(({ skill, level }) => strings.levelUp(skills[skill].name, level)),
+    ...newBadges.map((badge) => `${strings.newBadge}: ${badges[badge].name}`),
+    ...(problem.help ? [strings.helpTitle, ...problem.help.map((l) => `${HELPLINES[l].phone}: ${HELPLINES[l].text}`)] : []),
+    strings.doneOf(done, stories.length),
+  ]);
+  useReadAloud(text, player.readAloud);
+  // The story is over, so the back button of the phone must not open it again.
+  const finish = () => {
+    dispatch({ type: 'closeStory' });
+    go('week', true);
+  };
   return (
     <div className="play">
+      <header className="bar end">
+        <Speaker text={text} />
+      </header>
       <div className="level">
         <div className="level-lens" data-in>
           <Lens overlap={0.6} tight className="merging" />
           <strong>{top ? top.level : <Icon name="tick" />}</strong>
         </div>
-        <FocusedHeading>
-          {top
-            ? strings.levelUp(skills[top.skill].name, top.level)
-            : canFindMore
-              ? strings.storyFinished
-              : strings.allEndings}
-        </FocusedHeading>
+        <FocusedHeading>{title}</FocusedHeading>
         {top && <p>{skills[top.skill].question}</p>}
         {levels.slice(1).map(({ skill, level }) => (
           <p key={skill}>{strings.levelUp(skills[skill].name, level)}</p>
@@ -340,7 +381,7 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
         <WeekMarks done={done} total={stories.length} />
       </section>
       <div className="bottom">
-        <button className="main" onClick={() => go('week')}>
+        <button className="main" onClick={finish}>
           {byAge[age].finish}
         </button>
         {canFindMore && (

@@ -205,3 +205,112 @@ test('the last tap is kept when the phone kills the app straight away', async ({
   await reopened.locator('.story-start').click();
   await expect(swipesMade(reopened)).toHaveAccessibleName('Swipe 2 of 5');
 });
+
+/** Two quick taps in the middle of a button. */
+async function doubleTap(page: Page, name: string) {
+  await button(page, name).click({ trial: true });
+  const box = (await button(page, name).boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2, { clickCount: 1 });
+  await page.waitForTimeout(150);
+  await page.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2, { clickCount: 1 });
+}
+
+test('a double tap never answers a card', async ({ page }) => {
+  await setUp(page, '41 to 75');
+  await page.locator('.story-start').click();
+  await doubleTap(page, 'Begin');
+  await page.waitForTimeout(500);
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 1 of 5');
+  for (let n = 2; n <= 5; n++) {
+    const box = (await page.locator('.choices button').first().boundingBox())!;
+    for (let tap = 0; tap < 2; tap++) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(tap ? 700 : 300);
+    }
+    await expect(swipesMade(page)).toHaveAccessibleName(`Swipe ${n} of 5`);
+  }
+  await doubleTap(page, 'Choose again');
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('card')).toBeVisible();
+});
+
+test('a finished story stays closed, and a replay that was left can be found', async ({ page }) => {
+  await setUp(page, '18 to 40');
+  await page.locator('.story-start').click();
+  await button(page, 'Begin').click();
+  await playToTheEnd(page);
+  await button(page, 'Finish here').click();
+  await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
+
+  await button(page, 'Open next week now').click();
+  await page.getByText('Finished before (1)').click();
+  await page.locator('details[open] .story button').click();
+  await button(page, 'Begin').click();
+  await page.locator('.choices button').first().click();
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
+  await button(page, 'Leave the story').click();
+  await expect(button(page, /Carry on/)).toBeVisible();
+});
+
+test('a grown-up answers before a child moves to the adult stories', async ({ page }) => {
+  await setUp(page, '8 to 12');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await button(page, 'Change').click();
+  await button(page, '18 to 40').click();
+  await expect(page.getByRole('heading', { name: 'This step is for a grown-up' })).toBeVisible();
+  await page.getByRole('textbox').fill('1');
+  await button(page, 'Continue').click();
+  await expect(page.getByText('That’s not it.')).toBeVisible();
+  const [a, b] = (await page.getByText(/^What is/).textContent())!.match(/\d+/g)!.map(Number);
+  await page.getByRole('textbox').fill(String(a * b));
+  await button(page, 'Continue').click();
+  await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
+});
+
+test('calmer motion keeps the shapes of the pause still', async ({ page }) => {
+  await setUp(page, '41 to 75');
+  await page.locator('.story-start').click();
+  await button(page, 'Begin').click();
+  for (let n = 1; n <= 4; n++) {
+    await expect(swipesMade(page)).toHaveAccessibleName(`Swipe ${n} of 5`);
+    await page.locator('.choices button').first().press('Enter');
+  }
+  await expect(page.locator('.pause .merging .ink-a')).toHaveCSS('animation-name', 'none');
+});
+
+test('results are read aloud, and a second tap stops the voice', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, { spoken });
+    speechSynthesis.speak = (words) => void spoken.push(words.text);
+  });
+  await page.reload();
+  await setUp(page, '8 to 12');
+  await page.locator('.story-start').click();
+  await button(page, 'Begin').click();
+  for (let n = 1; n <= 5; n++) {
+    if (n === 5) await button(page, 'Choose again').click();
+    await page.locator('.choices button').first().press('Enter');
+  }
+  await button(page, 'See how you got here').click();
+  const last = () => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1));
+  expect(await last()).toContain(await page.locator('.path p').first().textContent());
+  await button(page, 'Stop reading aloud').click();
+  await expect(button(page, 'Read aloud')).toBeVisible();
+  await button(page, 'Continue').click();
+  await expect.poll(last).toContain('done this week');
+});
+
+for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
+  test(`${age}: both answers fit on a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await setUp(page, age);
+    await page.locator('.story-start').click();
+    await button(page, 'Begin').click();
+    for (const text of ['100%', '150%']) {
+      await page.evaluate((size) => (document.documentElement.style.fontSize = size), text);
+      for (const answer of await page.locator('.choices button').all()) await expect(answer).toBeInViewport({ ratio: 1 });
+    }
+  });

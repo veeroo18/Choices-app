@@ -119,7 +119,10 @@ it('restores a backup and refuses other files', () => {
   const p = start();
   expect(parseBackup(JSON.stringify(p))).toEqual(p);
   const noStories = JSON.stringify({ ...p, players: { '18-40': { ...player(p), stories: null } } });
-  for (const bad of ['', '{}', 'null', '{"version":2,"players":{"8-12":{}}}', noStories]) expect(parseBackup(bad)).toBeNull();
+  const broken = (change: object) => JSON.stringify({ ...p, players: { '18-40': { ...player(p), ...change } } });
+  const picks = [['nonsense', 'finances'], ['finances', 'finances'], ['cyber-security', 'finances']].map((x) => broken({ picks: x }));
+  const others = [...picks, broken({ extraWeeks: 'two' }), broken({ startedOn: 'soon' })];
+  for (const bad of ['', '{}', 'null', '{"version":2,"players":{"8-12":{}}}', noStories, ...others]) expect(parseBackup(bad)).toBeNull();
 });
 
 it('keeps every story that was left part of the way through', () => {
@@ -131,4 +134,17 @@ it('keeps every story that was left part of the way through', () => {
   p = run(p, { type: 'openStory', storyId: a.id });
   expect(player(p).session).toMatchObject({ storyId: a.id, swipes: ['left', 'right'], stage: 'card' });
   expect(unfinishedStories(player(p)).sort()).toEqual([a.id, b.id].sort());
+});
+
+it('welcomes a player back on the day they return after a week or more', () => {
+  const visit = (p: Progress, today: string) => player(reduce(p, { type: 'visit', today })).backOn;
+  expect(visit(start(), FRIDAY)).toBeNull();
+  expect(visit(start(), '2026-12-31')).toBeNull();
+  expect(visit(start(), '2027-01-01')).toBe('2027-01-01');
+});
+
+it('remembers the age that was played before, once a parent has agreed', () => {
+  const picked = run(NEW_PROGRESS, { type: 'pickAge', age: '8-12', today: FRIDAY }, { type: 'changeAge' });
+  expect(picked.lastAge).toBeNull();
+  expect(run(start('8-12'), { type: 'changeAge' }).lastAge).toBe('8-12');
 });

@@ -118,6 +118,11 @@ export const strings = {
   parentAgree: 'I’m a parent or guardian, let’s start',
   back: 'Go back',
 
+  grownUpTitle: 'This step is for a grown-up',
+  grownUpNote: 'The next stories are written for adults. Please ask a parent or guardian to answer.',
+  grownUpSum: (a: number, b: number) => `What is ${a} × ${b}?`,
+  grownUpMissed: 'That’s not it. Here is a new one.',
+
   pickTitle: (n: number) => `Pick ${n} subjects`,
   pickIntro: (included: string) => `${included} is included for everyone. You get one new story from each subject every week.`,
   picked: (n: number, needed: number) => `${n} of ${needed} picked`,
@@ -135,6 +140,8 @@ export const strings = {
   doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
   weekNote: (weeks: number) => `New ones come every Monday. Any you don’t get to are saved for ${weeks} weeks.`,
   weekDoneNote: 'New stories come on Monday. Until then, you can replay these to find other endings.',
+  welcomeBack: 'Welcome back',
+  welcomeBackNote: 'Everything you had is still here.',
   carryOn: 'Carry on',
   partWay: 'Part of the way through',
   carryOnNote: 'You stopped part of the way through. Your choices are still here.',
@@ -155,6 +162,7 @@ export const strings = {
 
   leave: 'Leave the story',
   readAloud: 'Read aloud',
+  stopReading: 'Stop reading aloud',
   begin: 'Begin',
   swipeOf: (n: number, total: number) => `Swipe ${n} of ${total}`,
   firstThoughtHint: 'What is your first thought?',

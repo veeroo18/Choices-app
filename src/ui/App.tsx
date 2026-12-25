@@ -10,6 +10,7 @@ import { ParentNote } from './ParentNote';
 import { Settings } from './Settings';
 import { Story } from './Story';
 import { Subjects } from './Subjects';
+import { useFreshScreen } from './useFreshScreen';
 import { go, useRoute } from './useRoute';
 import { useToday } from './useToday';
 import { Week } from './Week';
@@ -30,16 +31,28 @@ export function App({ store }: { store: ProgressStore }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
   }, [age, player?.calm]);
 
+  // Only what puts other buttons on the screen counts, not a switch in the settings.
+  const session = route === 'story' ? player?.session : null;
+  const screen = [
+    Boolean(progress), age, player?.parentAgreed, player?.picks.length, player?.extraWeeks, route,
+    session?.storyId, session?.stage, session?.swipes.length,
+  ].join();
+  const main = useFreshScreen(screen);
+
+  useEffect(() => {
+    if (age) dispatch({ type: 'visit', today });
+  }, [age, today, dispatch]);
+
   // A story that is over, or an old link to one, leads back to the week.
   const lost = Boolean(progress) && route === 'story' && !player?.session;
   useEffect(() => {
-    if (lost) go('week');
+    if (lost) go('week', true);
   }, [lost]);
 
-  if (!progress) return null;
+  if (!progress) return <main ref={main} />;
 
   const page = () => {
-    if (!age || !player) return <AgePicker onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })} />;
+    if (!age || !player) return <AgePicker lastAge={progress.lastAge} onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })} />;
     if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
     if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
     const props = { age, player, dispatch };
@@ -57,7 +70,7 @@ export function App({ store }: { store: ProgressStore }) {
   };
 
   return (
-    <main className="screen">
+    <main className="screen" ref={main}>
       {page()}
       {saveFailed && <p role="status">{strings.notSaved}</p>}
     </main>

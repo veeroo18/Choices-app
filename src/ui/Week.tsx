@@ -19,9 +19,12 @@ export function Week({ age, player, today, dispatch }: Props) {
   const text = byAge[age];
   const { week, stories, done, saved, finishedBefore, moreWritten } = weekView(player, age, today);
   const allDone = stories.length > 0 && done === stories.length;
+  const back = player.backOn === today;
   const started = unfinishedStories(player);
   const waiting = [...stories, ...saved.map((s) => s.story)];
-  const next = waiting.find((s) => started.includes(s.id)) ?? waiting.find((s) => !(s.id in player.stories));
+  const next =
+    [...waiting, ...finishedBefore].find((s) => started.includes(s.id)) ??
+    waiting.find((s) => !(s.id in player.stories));
 
   const open = (story: Problem) => {
     dispatch({ type: 'openStory', storyId: story.id });
@@ -43,10 +46,10 @@ export function Week({ age, player, today, dispatch }: Props) {
   return (
     <div className="page week" key={week}>
       <header className="week-head">
-        <FocusedHeading>{allDone ? text.weekDone : text.week}</FocusedHeading>
+        <FocusedHeading>{back ? strings.welcomeBack : allDone ? text.weekDone : text.week}</FocusedHeading>
         <WeekMarks done={done} total={stories.length} label={strings.doneOf(done, stories.length)} />
       </header>
-      {started.length > 0 && <p>{strings.carryOnNote}</p>}
+      {started.length > 0 ? <p>{strings.carryOnNote}</p> : back && <p>{strings.welcomeBackNote}</p>}
       <ol className="stories">{stories.map((s) => item(s))}</ol>
       <p className="small">
         {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
@@ -59,7 +62,7 @@ export function Week({ age, player, today, dispatch }: Props) {
         </details>
       )}
       {finishedBefore.length > 0 && (
-        <details>
+        <details open={finishedBefore.some((s) => s === next)}>
           <summary>{strings.finishedBefore(finishedBefore.length)}</summary>
           <ol className="stories plain">{finishedBefore.map((s) => item(s))}</ol>
         </details>
