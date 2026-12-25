@@ -23,9 +23,7 @@ export function AgePicker({ onPick }: { onPick: (age: AgeSet) => void }) {
           </button>
         );
       })}
-      <p className="small">
-        <strong>{strings.ageUnder18}</strong> {strings.ageBack}
-      </p>
+      <p className="small">{strings.ageBack}</p>
       <Footer />
     </div>
   );

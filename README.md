@@ -1,6 +1,6 @@
 # Smart Choices
 
-A card game that helps people practise smarter choices in real-life situations. It has decks for ages 8 to 16, 17 to 40 and 41 to 75.
+A card game that helps people practise smarter choices in real-life situations. It has decks for ages 8 to 16, 18 to 40 and 41 to 75.
 
 It is a web app that runs in any modern browser, installs to the home screen, works offline and keeps progress on the device. There is no account and no server.
 

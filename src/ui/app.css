@@ -606,33 +606,33 @@ nav a[aria-current] {
   font-size: calc(var(--size-body) * 1.5);
 }
 
-/* 13 to 16: a chat list, with the open chat as a bubble. */
-[data-age='13-16'] .story-picture .picture {
+/* 13 to 17: a chat list, with the open chat as a bubble. */
+[data-age='13-17'] .story-picture .picture {
   border-radius: 50%;
 }
 
-[data-age='13-16'] .story[data-state='now'] {
+[data-age='13-17'] .story[data-state='now'] {
   order: -1;
   padding: 1rem;
   border-radius: var(--r-card) var(--r-card) var(--r-card) 0.375rem;
   background: var(--paper);
 }
 
-[data-age='13-16'] .story[data-state='now'] strong {
+[data-age='13-17'] .story[data-state='now'] strong {
   font-size: calc(var(--size-body) * 1.5);
 }
 
-/* 17 to 40: one large cover, then a plain list. */
-[data-age='17-40'] .stories {
+/* 18 to 40: one large cover, then a plain list. */
+[data-age='18-40'] .stories {
   gap: 0;
 }
 
-[data-age='17-40'] .story {
+[data-age='18-40'] .story {
   padding: 0.625rem 0;
   border-top: 1px solid var(--line);
 }
 
-[data-age='17-40'] .story[data-state='now'] {
+[data-age='18-40'] .story[data-state='now'] {
   order: -1;
   margin-bottom: 0.75rem;
   padding: 0.625rem;
@@ -641,21 +641,21 @@ nav a[aria-current] {
   background: var(--paper);
 }
 
-[data-age='17-40'] .story[data-state='now'] button {
+[data-age='18-40'] .story[data-state='now'] button {
   grid-template-columns: 1fr;
 }
 
-[data-age='17-40'] .story[data-state='now'] .picture {
+[data-age='18-40'] .story[data-state='now'] .picture {
   width: 100%;
   height: 12rem;
   border-radius: calc(var(--r-card) - 0.375rem);
 }
 
-[data-age='17-40'] .story[data-state='now'] .story-text {
+[data-age='18-40'] .story[data-state='now'] .story-text {
   padding: 0 0.5rem;
 }
 
-[data-age='17-40'] .story[data-state='now'] strong {
+[data-age='18-40'] .story[data-state='now'] strong {
   font-size: calc(var(--size-title) * 1.15);
   letter-spacing: var(--tracking);
 }
@@ -830,11 +830,11 @@ div.play-text {
     opacity 160ms ease;
 }
 
-[data-age='13-16'] .choices [data-side='left'] {
+[data-age='13-17'] .choices [data-side='left'] {
   border-bottom-left-radius: 0.375rem;
 }
 
-[data-age='13-16'] .choices [data-side='right'] {
+[data-age='13-17'] .choices [data-side='right'] {
   border-bottom-right-radius: 0.375rem;
 }
 

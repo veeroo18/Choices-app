@@ -4,7 +4,7 @@
  */
 /* :root covers the moment before an age is known, so this one has to come first. */
 :root,
-[data-age='17-40'] {
+[data-age='18-40'] {
   color-scheme: light;
   --ground: #f0f1f5;
   --paper: #ffffff;
@@ -64,7 +64,7 @@
   --r-button: 1.625rem;
 }
 
-[data-age='13-16'] {
+[data-age='13-17'] {
   color-scheme: dark;
   --ground: #161a2c;
   --paper: #232943;

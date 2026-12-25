@@ -48,8 +48,8 @@ export const byAge: Record<AgeSet, AgeStrings> = {
       'social-communication': 'Talking and listening',
     },
   },
-  '13-16': {
-    label: '13 to 16',
+  '13-17': {
+    label: '13 to 17',
     tone: 'Group chats, friends and first money',
     week: 'This week',
     weekDone: 'All 3 done',
@@ -60,8 +60,8 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     otherEnding: 'Play another ending',
     subjects: SUBJECTS,
   },
-  '17-40': {
-    label: '17 to 40',
+  '18-40': {
+    label: '18 to 40',
     tone: 'Work, money and the people around you',
     week: 'This week',
     weekDone: 'All three done',
@@ -106,7 +106,6 @@ export const badges: Record<Badge, { name: string; how: string }> = {
 export const strings = {
   ageTitle: 'Who is playing?',
   ageSubtitle: 'Pick an age. The stories, colours and text size change to fit.',
-  ageUnder18: 'Under 18? Set this up with a parent or guardian.',
   ageBack: 'You can switch at any time. Each age keeps its own progress.',
 
   parentTitle: 'A quick note for a parent or guardian',

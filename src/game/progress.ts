@@ -29,7 +29,7 @@ export interface StoryRecord {
 }
 
 export interface Player {
-  /** A parent has agreed. Only asked for the age sets under 17. */
+  /** A parent has agreed. Only asked for the age sets under 18. */
   parentAgreed: boolean;
   picks: SubjectId[];
   /** The local date of the first visit, as YYYY-MM-DD. */
@@ -85,7 +85,7 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   saferChoices: 0,
 });
 
-export const needsParent = (age: AgeSet) => age === '8-12' || age === '13-16';
+export const needsParent = (age: AgeSet) => age === '8-12' || age === '13-17';
 
 export function reduce(progress: Progress, action: Action): Progress {
   switch (action.type) {
@@ -275,7 +275,7 @@ export function parseBackup(text: string): Progress | null {
     const data = JSON.parse(text);
     if (data?.version !== 2 || typeof data.players !== 'object' || !data.players) return null;
     const players: Progress['players'] = {};
-    for (const age of ['8-12', '13-16', '17-40', '41-75'] as const) {
+    for (const age of ['8-12', '13-17', '18-40', '41-75'] as const) {
       const saved = data.players[age];
       if (!saved) continue;
       if (!Array.isArray(saved.picks) || typeof saved.stories !== 'object' || Number.isNaN(monday(saved.startedOn)))

@@ -3,7 +3,7 @@ import { PROBLEMS } from '../content/problems';
 import { follow, swipesToNewEnding, totalSwipes, type Side } from './story';
 
 const sides: Side[] = ['left', 'right'];
-const problem = PROBLEMS.find((p) => p.id === '17-40-cyber-security-message-from-neha')!;
+const problem = PROBLEMS.find((p) => p.id === '18-40-cyber-security-message-from-neha')!;
 
 it('asks twice on the card with the pause, and counts the second answer', () => {
   const upToLast: Side[] = ['left', 'left', 'right'];
