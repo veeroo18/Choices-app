@@ -1,0 +1,135 @@
+import { useState, type ChangeEvent } from 'react';
+import type { AgeSet } from '../content/problems';
+import { byAge, strings } from '../content/strings';
+import { parseBackup, type Action, type Player, type Progress } from '../game/progress';
+import { FocusedHeading } from './FocusedHeading';
+import { Footer } from './Nav';
+import { canSpeak } from './speech';
+import { go } from './useRoute';
+
+interface Props {
+  age: AgeSet;
+  player: Player;
+  progress: Progress;
+  dispatch: (action: Action) => void;
+}
+
+export function Settings({ age, player, progress, dispatch }: Props) {
+  const [asking, setAsking] = useState(false);
+  const [note, setNote] = useState('');
+
+  const backup = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
+    link.download = 'choices-backup.json';
+    link.click();
+    // Give the browser time to start the download.
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  };
+
+  const restore = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    const saved = parseBackup(await file.text().catch(() => ''));
+    input.value = '';
+    if (saved) dispatch({ type: 'restore', progress: saved });
+    setNote(saved ? strings.restored : strings.restoreFailed);
+  };
+
+  return (
+    <div className="page">
+      <FocusedHeading>{strings.settingsTitle}</FocusedHeading>
+      <section className="panel settings">
+        <div className="setting">
+          <span>
+            <strong>{strings.ageSetting}</strong>
+            <span className="small">{byAge[age].label}</span>
+          </span>
+          <button className="outline" onClick={() => dispatch({ type: 'changeAge' })}>
+            {strings.change}
+          </button>
+        </div>
+        {canSpeak && (
+          <Toggle
+            title={strings.readTitle}
+            note={strings.readNote}
+            on={player.readAloud}
+            onChange={(on) => dispatch({ type: 'set', setting: 'readAloud', on })}
+          />
+        )}
+        <Toggle
+          title={strings.soundTitle}
+          note={strings.soundNote}
+          on={player.sound}
+          onChange={(on) => dispatch({ type: 'set', setting: 'sound', on })}
+        />
+        <Toggle
+          title={strings.calmTitle}
+          note={strings.calmNote}
+          on={player.calm}
+          onChange={(on) => dispatch({ type: 'set', setting: 'calm', on })}
+        />
+      </section>
+      <section className="stack-small">
+        <h2>{strings.progressTitle}</h2>
+        <p className="small">{strings.progressNote}</p>
+        <div className="pair">
+          <button className="outline" onClick={backup}>
+            {strings.backup}
+          </button>
+          <label className="outline">
+            {strings.restore}
+            <input type="file" accept="application/json,.json" onChange={restore} />
+          </label>
+        </div>
+        {asking ? (
+          <div className="panel stack-small" role="group" aria-label={strings.remove}>
+            <p>{strings.removeAsk}</p>
+            <div className="pair">
+              <button className="outline" autoFocus onClick={() => setAsking(false)}>
+                {strings.removeNo}
+              </button>
+              <button
+                className="outline"
+                onClick={() => {
+                  dispatch({ type: 'deleteAll' });
+                  go('week');
+                }}
+              >
+                {strings.removeYes}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button className="outline" onClick={() => setAsking(true)}>
+            {strings.remove}
+          </button>
+        )}
+        <p role="status" className="small">
+          {note}
+        </p>
+      </section>
+      <Footer />
+    </div>
+  );
+}
+
+interface ToggleProps {
+  title: string;
+  note: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}
+
+function Toggle({ title, note, on, onChange }: ToggleProps) {
+  return (
+    <button className="setting" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span>
+        <strong>{title}</strong>
+        <span className="small">{note}</span>
+      </span>
+      <span className="switch" aria-hidden="true" />
+    </button>
+  );
+}

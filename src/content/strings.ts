@@ -1,21 +1,203 @@
-/** All interface text, in one place for the content writer and for later translation. */
+import type { Badge } from '../game/progress';
+import type { AgeSet, Skill } from './problems';
+import type { SubjectId } from './subjects';
+
+/** Interface text that changes with the age of the player. */
+export interface AgeStrings {
+  label: string;
+  /** One line on the age page about how it feels. */
+  tone: string;
+  week: string;
+  weekDone: string;
+  start: string;
+  pauseTitle: string;
+  swipeHint: string;
+  finish: string;
+  otherEnding: string;
+  subjects: Record<SubjectId, string>;
+}
+
+const SUBJECTS: Record<SubjectId, string> = {
+  'cyber-security': 'Cyber security',
+  finances: 'Finances',
+  relations: 'Relationships',
+  'mind-wellness': 'Mind wellness',
+  'brain-development': 'Brain development',
+  'physical-health': 'Physical health',
+  'social-communication': 'Social communication',
+};
+
+export const byAge: Record<AgeSet, AgeStrings> = {
+  '8-12': {
+    label: '8 to 12',
+    tone: 'Bright picture stories, read aloud',
+    week: 'Your 3 stories',
+    weekDone: 'All 3 done!',
+    start: 'Start the story',
+    pauseTitle: 'Hold on a moment',
+    swipeHint: 'Swipe or tap to choose',
+    finish: 'All done',
+    otherEnding: 'Try another way',
+    subjects: {
+      'cyber-security': 'Staying safe online',
+      finances: 'Money',
+      relations: 'Friends and family',
+      'mind-wellness': 'Feelings',
+      'brain-development': 'Brain power',
+      'physical-health': 'Healthy body',
+      'social-communication': 'Talking and listening',
+    },
+  },
+  '13-16': {
+    label: '13 to 16',
+    tone: 'Group chats, friends and first money',
+    week: 'This week',
+    weekDone: 'All 3 done',
+    start: 'Open the story',
+    pauseTitle: 'Leave it on read for a sec',
+    swipeHint: 'Swipe or tap to choose',
+    finish: 'Done for now',
+    otherEnding: 'Play another ending',
+    subjects: SUBJECTS,
+  },
+  '17-40': {
+    label: '17 to 40',
+    tone: 'Work, money and the people around you',
+    week: 'This week',
+    weekDone: 'All three done',
+    start: 'Start',
+    pauseTitle: 'Before you answer',
+    swipeHint: 'Swipe or tap to choose',
+    finish: 'Finish here',
+    otherEnding: 'See another ending',
+    subjects: SUBJECTS,
+  },
+  '41-75': {
+    label: '41 to 75',
+    tone: 'Larger text and an unhurried pace',
+    week: 'This week',
+    weekDone: 'All three done',
+    start: 'Start',
+    pauseTitle: 'Take your time',
+    swipeHint: 'Swipe the card, or press a button',
+    finish: 'Finish for today',
+    otherEnding: 'See another ending',
+    subjects: SUBJECTS,
+  },
+};
+
+export const skills: Record<Skill, { name: string; question: string }> = {
+  notice: { name: 'Notice', question: 'What am I really deciding, and who is pushing me?' },
+  widen: { name: 'Widen', question: 'Is there a third option?' },
+  weigh: { name: 'Weigh', question: 'What do I gain and lose, now and later?' },
+  check: { name: 'Check', question: 'Is it true, and who could I ask?' },
+};
+
+export const badges: Record<Badge, { name: string; how: string }> = {
+  firstStory: { name: 'First story', how: 'Finish a story' },
+  secondThought: { name: 'Second thought', how: 'Change your answer after a pause' },
+  safer: { name: 'Safe hands', how: 'Make three safer choices' },
+  fullWeek: { name: 'Full week', how: 'Finish all three stories of a week' },
+  everyEnding: { name: 'Every ending', how: 'Find all the endings of one story' },
+  allSkills: { name: 'All four skills', how: 'Reach level 2 in every skill' },
+};
+
+/** Interface text that is the same for everyone. */
 export const strings = {
   ageTitle: 'Who is playing?',
-  ageSubtitle: 'Pick your age group to get situations that fit your life.',
-  ageLabels: { '8-16': '8 to 16', '17-40': '17 to 40', '41-75': '41 to 75' },
-  changeAge: 'Change age',
-  progress: (card: number, total: number) => `Card ${card} of ${total}`,
-  swipeHint: 'Swipe the card or tap an answer',
-  smart: 'Smart choice',
-  rethink: 'Worth a second thought',
-  youChose: (label: string) => `You chose: ${label}`,
-  next: 'Next card',
-  seeResult: 'See how you did',
-  doneTitle: 'Deck finished',
-  score: (smart: number, total: number) =>
-    `${smart} smart ${smart === 1 ? 'choice' : 'choices'} out of ${total}`,
-  playAgain: 'Play again',
+  ageSubtitle: 'Pick an age. The stories, colours and text size change to fit.',
+  ageUnder18: 'Under 18? Set this up with a parent or guardian.',
+  ageBack: 'You can switch at any time. Each age keeps its own progress.',
+
+  parentTitle: 'A quick note for a parent or guardian',
+  parentPoints: [
+    'Each week brings three short stories about real choices, with up to five swipes each. What happened is shown at the end.',
+    'There are no ads, purchases, chat or accounts.',
+    'Progress stays on this device. The app does not send it to anyone.',
+    'Some stories are about scams and strangers online. Playing the first one together is a good start.',
+  ],
+  parentAgree: 'I’m a parent or guardian, let’s start',
+  back: 'Go back',
+
+  pickTitle: (n: number) => `Pick ${n} subjects`,
+  pickIntro: (included: string) => `${included} is included for everyone. You get one story from each subject every week.`,
+  picked: (n: number, needed: number) => `${n} of ${needed} picked`,
+  pickContinue: 'See my stories',
+  subjectsTitle: 'Your subjects',
+  subjectIncluded: 'Included for everyone',
+  subjectPick: 'Tap to pick',
+  subjectPicked: 'Your pick',
+  subjectSoon: 'Coming soon',
+  subjectsSwap: 'To swap, take one off and pick another. Stories you finished stay finished.',
+  subjectsOnlyTwo: 'More subjects open here as their stories are written.',
+
+  nav: { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' },
+  main: 'Main',
+  doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
+  weekNote: 'Three new ones every Monday. These stay until you play them.',
+  weekDoneNote: 'New stories come on Monday. Until then, you can replay these to find other endings.',
+  carryOn: 'Carry on',
+  carryOnNote: 'You stopped part of the way through. Your choices are still here.',
+  replay: 'Play again',
+  endingsFound: (n: number, total: number) => `${n} of ${total} endings found`,
+  storyLength: '5 swipes, about 3 minutes',
+  earlier: 'From earlier weeks',
+  finishedBefore: 'Finished before',
+
   testVersion: 'Test version',
+  testNextWeek: 'Open next week now',
+  testNextWeekNote: 'Only in the test version, so you don’t have to wait for Monday.',
+  testNoMore: 'Next week’s stories are still being written.',
   privacy: 'Privacy',
+
+  leave: 'Leave the story',
+  readAloud: 'Read aloud',
+  begin: 'Begin',
+  swipeOf: (n: number, total: number) => `Swipe ${n} of ${total}`,
+  firstThoughtHint: 'What is your first thought?',
+  againHint: 'Now decide again. This one counts.',
+  yourFirstThought: 'Your first thought',
+  chooseAgain: 'Choose again',
+  ending: 'What happened',
+  seePath: 'See how you got here',
+  pathTitle: 'How you got here',
+  sameThought: 'You stayed with your first thought.',
+  firstThought: (label: string) => `First thought: ${label}`,
+  safer: 'The safer choice',
+  next: 'Continue',
+  levelUp: (skill: string, level: number) => `${skill} is now level ${level}`,
+  storyFinished: 'Story finished',
+  allEndings: 'You’ve found every ending',
+  newBadge: 'New badge',
+  helpTitle: 'If this happens for real',
+  factSource: 'Where the facts come from',
+
+  growthTitle: 'Your growth',
+  level: (n: number) => `Level ${n}`,
+  toNext: (n: number) => `${n} more ${n === 1 ? 'decision' : 'decisions'} to the next level`,
+  topLevel: 'Top level',
+  growthNote: 'Skills grow with every new decision you make, whichever way you swipe.',
+  badgesTitle: 'Badges',
+  earned: 'Earned',
+
+  settingsTitle: 'Settings',
+  readTitle: 'Read cards aloud',
+  readNote: 'Each card is spoken when it opens',
+  calmTitle: 'Calmer motion',
+  calmNote: 'Fades instead of movement',
+  soundTitle: 'Sound effects',
+  soundNote: 'Short sounds for swipes, endings and badges',
+  ageSetting: 'Age',
+  change: 'Change',
+  progressTitle: 'Your progress',
+  progressNote: 'It is kept on this device only. Nobody else can see it.',
+  backup: 'Save a backup',
+  restore: 'Open a backup',
+  restored: 'Your backup is open.',
+  restoreFailed: 'That file isn’t a backup from this app. Nothing was changed.',
+  remove: 'Delete everything',
+  removeAsk: 'This deletes the progress of every age on this device. It can’t be undone.',
+  removeYes: 'Yes, delete it',
+  removeNo: 'Keep it',
   notSaved: 'This browser is not letting the app save your progress.',
 };

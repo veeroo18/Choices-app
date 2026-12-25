@@ -1,39 +1,63 @@
-import { useEffect } from 'react';
-import { scenariosFor } from '../content/scenarios';
+import { useEffect, useLayoutEffect } from 'react';
 import { strings } from '../content/strings';
-import { AGE_GROUPS } from '../game/types';
+import { picksNeeded } from '../content/subjects';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
-import { Play } from './Play';
+import { AgePicker } from './AgePicker';
+import { Growth } from './Growth';
+import { Nav } from './Nav';
+import { ParentNote } from './ParentNote';
+import { Settings } from './Settings';
+import { Story } from './Story';
+import { Subjects } from './Subjects';
+import { go, useRoute } from './useRoute';
+import { useToday } from './useToday';
+import { Week } from './Week';
 
 export function App({ store }: { store: ProgressStore }) {
   const { progress, dispatch, saveFailed } = useProgress(store);
-  const ageGroup = progress?.ageGroup;
+  const route = useRoute();
+  const today = useToday();
+  const age = progress?.age ?? null;
+  const player = age ? progress?.players[age] : undefined;
 
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.age = age ?? '';
+    dataset.calm = String(player?.calm ?? false);
+    const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
+  }, [age, player?.calm]);
+
+  // A story that is over, or an old link to one, leads back to the week.
+  const lost = Boolean(progress) && route === 'story' && !player?.session;
   useEffect(() => {
-    document.documentElement.dataset.age = ageGroup ?? '';
-  }, [ageGroup]);
+    if (lost) go('week');
+  }, [lost]);
 
   if (!progress) return null;
 
+  const page = () => {
+    if (!age || !player) return <AgePicker onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })} />;
+    if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
+    if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
+    const props = { age, player, dispatch };
+    if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} />;
+    const tab = route === 'story' ? 'week' : route;
+    return (
+      <>
+        {tab === 'week' && <Week {...props} today={today} />}
+        {tab === 'subjects' && <Subjects {...props} />}
+        {tab === 'growth' && <Growth {...props} today={today} />}
+        {tab === 'settings' && <Settings {...props} progress={progress} />}
+        <Nav current={tab} />
+      </>
+    );
+  };
+
   return (
     <main className="screen">
-      {ageGroup ? (
-        <Play progress={progress} scenarios={scenariosFor(ageGroup)} dispatch={dispatch} />
-      ) : (
-        <div className="message">
-          <h1>{strings.ageTitle}</h1>
-          <p>{strings.ageSubtitle}</p>
-          {AGE_GROUPS.map((group) => (
-            <button key={group} onClick={() => dispatch({ type: 'pickAge', ageGroup: group })}>
-              {strings.ageLabels[group]}
-            </button>
-          ))}
-        </div>
-      )}
-      <footer>
-        {strings.testVersion} · <a href="privacy.html">{strings.privacy}</a>
-      </footer>
+      {page()}
       {saveFailed && <p role="status">{strings.notSaved}</p>}
     </main>
   );

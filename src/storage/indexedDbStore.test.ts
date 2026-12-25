@@ -1,11 +1,19 @@
 import 'fake-indexeddb/auto';
+import { openDB } from 'idb';
 import { expect, it } from 'vitest';
-import type { Progress } from '../game/progress';
+import { NEW_PROGRESS, reduce } from '../game/progress';
 import { indexedDbStore } from './indexedDbStore';
 
 it('returns what was saved, also after reopening', async () => {
-  const progress: Progress = { ageGroup: '17-40', answers: { a: 'left' }, reviewing: 'a' };
+  const progress = reduce(NEW_PROGRESS, { type: 'pickAge', age: '17-40', today: '2026-12-25' });
   expect(await indexedDbStore('test').load()).toBeUndefined();
   await indexedDbStore('test').save(progress);
   expect(await indexedDbStore('test').load()).toEqual(progress);
+});
+
+it('drops the answers to the placeholder cards of the first version', async () => {
+  const old = await openDB('old', 1, { upgrade: (db) => void db.createObjectStore('progress') });
+  await old.put('progress', { ageGroup: '17-40', answers: {}, reviewing: null }, 'player');
+  old.close();
+  expect(await indexedDbStore('old').load()).toBeUndefined();
 });

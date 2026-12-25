@@ -1,0 +1,332 @@
+import { useEffect, useState, type MouseEvent } from 'react';
+import { HELPLINES, type AgeSet, type Problem } from '../content/problems';
+import { badges, byAge, skills, strings } from '../content/strings';
+import { storyById } from '../content/subjects';
+import { weekView, type Action, type Player, type Session } from '../game/progress';
+import { follow, swipesToNewEnding, totalSwipes, type Position, type Side } from '../game/story';
+import { FocusedHeading } from './FocusedHeading';
+import { Icon } from './icons';
+import { Lens, WeekMarks } from './Lens';
+import { Picture } from './Picture';
+import { Road } from './Road';
+import { canSpeak, say, useReadAloud } from './speech';
+import { go } from './useRoute';
+import { useSwipe } from './useSwipe';
+
+const PAUSE_MS = 3000;
+
+interface Props {
+  age: AgeSet;
+  player: Player;
+  session: Session;
+  today: string;
+  dispatch: (action: Action) => void;
+}
+
+interface StageProps extends Props {
+  problem: Problem;
+  position: Position;
+}
+
+export function Story(props: Props) {
+  const problem = storyById(props.session.storyId);
+  useEffect(() => {
+    if (!problem) props.dispatch({ type: 'closeStory' });
+  });
+  if (!problem) return null;
+
+  const { session } = props;
+  const stage = { ...props, problem, position: follow(problem, session.swipes) };
+  switch (session.stage) {
+    case 'opening':
+      return <Opening {...stage} />;
+    case 'card':
+      // A new key for every swipe, so that each card enters fresh.
+      return <CardStage key={session.swipes.length} {...stage} />;
+    case 'pause':
+      return <Pause {...stage} />;
+    case 'ending':
+      return <Ending {...stage} />;
+    case 'path':
+      return <Path {...stage} />;
+    case 'done':
+      return <Done {...stage} />;
+  }
+}
+
+/** The way out, the swipes made so far, and reading aloud. */
+function Bar({ problem, session, text }: { problem: Problem; session: Session; text: string }) {
+  const total = totalSwipes(problem, session.swipes);
+  const label = strings.swipeOf(Math.min(session.swipes.length + 1, total), total);
+  return (
+    <header className="bar">
+      <button className="icon-button" aria-label={strings.leave} onClick={() => go('week')}>
+        <Icon name="close" />
+      </button>
+      <div className="swipes" role="img" aria-label={label}>
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} data-side={session.swipes[i]} />
+        ))}
+      </div>
+      {canSpeak && (
+        <button className="icon-button" aria-label={strings.readAloud} onClick={() => say(text)}>
+          <Icon name="speak" />
+        </button>
+      )}
+    </header>
+  );
+}
+
+function Opening({ age, player, problem, session, dispatch }: StageProps) {
+  const text = `${problem.title}. ${problem.opening}`;
+  useReadAloud(text, player.readAloud);
+  return (
+    <div className="play">
+      <Bar problem={problem} session={session} text={text} />
+      <Picture age={age} storyId={problem.id} subject={problem.subject} at="cover" />
+      <div className="play-text" data-in>
+        <p className="small topic">{byAge[age].subjects[problem.subject]}</p>
+        <FocusedHeading className="title">{problem.title}</FocusedHeading>
+        <p>{problem.opening}</p>
+      </div>
+      <button className="main" onClick={() => dispatch({ type: 'begin' })}>
+        {strings.begin}
+        <Icon name="right" />
+      </button>
+    </div>
+  );
+}
+
+function CardStage(props: StageProps) {
+  // Another tab can finish the story. Its card is gone then.
+  return props.position.card ? <Decision {...props} current={props.position.card} /> : null;
+}
+
+function Decision({
+  age,
+  player,
+  problem,
+  session,
+  position,
+  dispatch,
+  current: { id, card },
+}: StageProps & { current: NonNullable<Position['card']> }) {
+  const again = position.first !== null;
+  const isFirstThought = Boolean(card.pause) && !again;
+  const choose = (side: Side) => dispatch({ type: 'swipe', side });
+  const { ref, handlers, flyOut } = useSwipe(choose, isFirstThought);
+  // Keyboards and screen readers click with detail 0. They get the answer without the motion.
+  const onClick = (side: Side) => (event: MouseEvent) => (event.detail === 0 ? choose(side) : flyOut(side));
+
+  const hint = again ? strings.againHint : isFirstThought ? strings.firstThoughtHint : byAge[age].swipeHint;
+  const text = `${card.pause ? `${hint} ` : ''}${card.text} ${card.left.label}, or ${card.right.label}?`;
+  useReadAloud(text, player.readAloud);
+
+  return (
+    <div className="play">
+      <Bar problem={problem} session={session} text={text} />
+      <div className="deck">
+        {!card.pause && <div className="card behind" aria-hidden="true" />}
+        <article className="card" ref={ref} data-testid="card" {...handlers}>
+          <Picture age={age} storyId={problem.id} subject={problem.subject} at={id} />
+          <div className="card-text">
+            <p className="small topic">{problem.title}</p>
+            <FocusedHeading className="card-title">{card.text}</FocusedHeading>
+          </div>
+        </article>
+      </div>
+      <p className="hint">{hint}</p>
+      <div className="choices">
+        {(['left', 'right'] as const).map((side) => (
+          <button key={side} data-side={side} onClick={onClick(side)}>
+            <Icon name={side} />
+            {card[side].label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A short wait between the first thought and the answer that counts. */
+function Pause({ age, player, problem, session, position, dispatch }: StageProps) {
+  const [waiting, setWaiting] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaiting(false), PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const card = position.card?.card;
+  const text = `${byAge[age].pauseTitle}. ${card?.pause ?? ''}`;
+  useReadAloud(text, player.readAloud);
+  if (!card || !position.first) return null;
+  return (
+    <div className="play">
+      <Bar problem={problem} session={session} text={text} />
+      <div className="panel pause">
+        <FocusedHeading>{byAge[age].pauseTitle}</FocusedHeading>
+        <div className="pause-lens">
+          <Lens overlap={1} tight className="merging" />
+          <p>
+            <span className="small">{strings.yourFirstThought}</span>
+            <strong>{card[position.first].label}</strong>
+          </p>
+        </div>
+        <p className="pause-question">{card.pause}</p>
+      </div>
+      <button className="main" disabled={waiting} onClick={() => dispatch({ type: 'show', stage: 'card' })}>
+        {strings.chooseAgain}
+        <Icon name="right" />
+      </button>
+    </div>
+  );
+}
+
+function Ending({ age, player, problem, session, position, dispatch }: StageProps) {
+  const id = position.ending;
+  const ending = id ? problem.endings[id] : undefined;
+  const text = ending ? `${ending.title}. ${ending.text} ${problem.takeaway}` : '';
+  useReadAloud(text, player.readAloud);
+  if (!id || !ending) return null;
+  return (
+    <div className="play">
+      <Bar problem={problem} session={session} text={text} />
+      <div className="ending" data-side={session.swipes.at(-1)} data-in>
+        <Picture age={age} storyId={problem.id} subject={problem.subject} at={id} />
+        <div className="ending-title">
+          <p className="small">{strings.ending}</p>
+          <FocusedHeading className="title">{ending.title}</FocusedHeading>
+        </div>
+      </div>
+      <p className="play-text" data-in>
+        {ending.text}
+      </p>
+      <div className="takeaway" data-in>
+        <Lens overlap={0.7} />
+        <strong>{problem.takeaway}</strong>
+      </div>
+      <button className="main" onClick={() => dispatch({ type: 'show', stage: 'path' })}>
+        {strings.seePath}
+        <Icon name="right" />
+      </button>
+    </div>
+  );
+}
+
+/** What each choice led to. The road bends to the side of every swipe. */
+function Path({ position, dispatch }: StageProps) {
+  return (
+    <div className="play">
+      <FocusedHeading className="center">{strings.pathTitle}</FocusedHeading>
+      <ol className="panel path">
+        {position.steps.map(({ cardId, side, choice, first }, i) => (
+          <li key={cardId} data-in>
+            <Road sides={position.steps.map((s) => s.side)} index={i} />
+            <div>
+              <strong>{choice.label}</strong>
+              {first && (
+                <span className="small">
+                  {first === choice ? strings.sameThought : strings.firstThought(first.label)}
+                </span>
+              )}
+              <p>{choice.result}</p>
+              {choice.safer && (
+                <span className="safer" data-side={side}>
+                  <Icon name="tick" />
+                  {strings.safer}
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button className="main" onClick={() => dispatch({ type: 'show', stage: 'done' })}>
+        {strings.next}
+        <Icon name="right" />
+      </button>
+    </div>
+  );
+}
+
+function Done({ age, player, problem, session, today, dispatch }: StageProps) {
+  const found = player.stories[problem.id]?.endings ?? [];
+  const total = Object.keys(problem.endings).length;
+  const canFindMore = swipesToNewEnding(problem, session.swipes, found) !== null;
+  const { done, stories } = weekView(player, age, today);
+  const levels = session.gained?.levels ?? [];
+  const newBadges = session.gained?.badges ?? [];
+  const [top] = levels;
+  return (
+    <div className="play">
+      <div className="level">
+        <div className="level-lens" data-in>
+          <Lens overlap={0.6} tight className="merging" />
+          <strong>{top ? top.level : <Icon name="tick" />}</strong>
+        </div>
+        <FocusedHeading>
+          {top
+            ? strings.levelUp(skills[top.skill].name, top.level)
+            : canFindMore
+              ? strings.storyFinished
+              : strings.allEndings}
+        </FocusedHeading>
+        {top && <p>{skills[top.skill].question}</p>}
+        {levels.slice(1).map(({ skill, level }) => (
+          <p key={skill}>{strings.levelUp(skills[skill].name, level)}</p>
+        ))}
+        {newBadges.length > 0 && (
+          <ul className="new-badges">
+            {newBadges.map((badge) => (
+              <li key={badge} data-in>
+                <span className="check">
+                  <Icon name="tick" />
+                </span>
+                <span>
+                  <span className="small">{strings.newBadge}</span>
+                  <strong>{badges[badge].name}</strong>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {problem.help && (
+        <section className="help">
+          <h2>{strings.helpTitle}</h2>
+          <ul>
+            {problem.help.map((line) => (
+              <li key={line}>
+                <a href={`tel:${HELPLINES[line].phone}`}>{HELPLINES[line].phone}</a>
+                <span className="small">{HELPLINES[line].text}</span>
+              </li>
+            ))}
+          </ul>
+          {problem.source && (
+            <p className="small">
+              {strings.factSource}:{' '}
+              <a href={problem.source.url} target="_blank" rel="noreferrer">
+                {problem.source.title}
+              </a>
+            </p>
+          )}
+        </section>
+      )}
+      <section className="panel row">
+        <span>
+          <strong>{strings.doneOf(done, stories.length)}</strong>
+          <span className="small">{strings.endingsFound(found.length, total)}</span>
+        </span>
+        <WeekMarks done={done} total={stories.length} label="" />
+      </section>
+      <div className="bottom">
+        <button className="main" onClick={() => go('week')}>
+          {byAge[age].finish}
+        </button>
+        {canFindMore && (
+          <button className="quiet" onClick={() => dispatch({ type: 'replay', from: 'newEnding' })}>
+            {byAge[age].otherEnding}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

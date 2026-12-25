@@ -1,18 +1,21 @@
 import { useRef, type PointerEvent } from 'react';
 import { swipeDecision } from '../game/swipe';
-import type { Side } from '../game/types';
+import type { Side } from '../game/story';
 
-const MAX_TILT_DEGREES = 12;
+const MAX_TILT_DEGREES = 8;
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const VELOCITY_WINDOW_MS = 80;
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** True when the phone or the app's own setting asks for calmer motion. */
+export const reducedMotion = () =>
+  document.documentElement.dataset.calm === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Lets a card be dragged sideways and thrown to either side. The position is written straight
- * to the element, so React does not re-render while the finger moves.
+ * to the element, so React does not re-render while the finger moves. With `turns`, the card
+ * turns over in place when it is chosen, because the same card comes back after the pause.
  */
-export function useSwipe(onChoose: (side: Side) => void) {
+export function useSwipe(onChoose: (side: Side) => void, turns = false) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; startX: number; samples: { x: number; t: number }[] }>(null);
   const leaving = useRef(false);
@@ -20,7 +23,7 @@ export function useSwipe(onChoose: (side: Side) => void) {
   const place = (offset: number) => {
     const card = ref.current!;
     const progress = Math.max(-1, Math.min(1, offset / card.offsetWidth));
-    card.style.transform = `translateX(${offset}px) rotate(${progress * MAX_TILT_DEGREES}deg)`;
+    card.style.transform = `translateX(${offset}px) rotate(${reducedMotion() ? 0 : progress * MAX_TILT_DEGREES}deg)`;
     card.dataset.towards = offset === 0 ? '' : offset < 0 ? 'left' : 'right';
   };
 
@@ -39,10 +42,21 @@ export function useSwipe(onChoose: (side: Side) => void) {
     if (leaving.current) return;
     leaving.current = true;
     const card = ref.current!;
-    const from = getComputedStyle(card).transform;
+    const offset = currentOffset();
+    card.dataset.towards = side;
     const direction = side === 'left' ? -1 : 1;
-    const to = `translateX(${direction * 150}%) rotate(${direction * MAX_TILT_DEGREES}deg)`;
-    const keyframes = reducedMotion() ? { opacity: [1, 0] } : { transform: [from, to] };
+    const from = getComputedStyle(card).transform;
+    const start = from === 'none' ? 'translateX(0)' : from;
+    const keyframes = reducedMotion()
+      ? { opacity: [1, 0] }
+      : turns
+        ? {
+            transform: [
+              `perspective(75rem) translateX(${offset}px) rotateY(0deg)`,
+              `perspective(75rem) translateX(${direction * 40}px) rotateY(${direction * 90}deg)`,
+            ],
+          }
+        : { transform: [start, `translateX(${direction * 150}%) rotate(${direction * MAX_TILT_DEGREES}deg)`] };
     const animation = card.animate(keyframes, { duration: 220, easing: EASE_OUT, fill: 'forwards' });
     // The browser cancels the animation if the card is removed early, so there is no answer then.
     await animation.finished.then(() => onChoose(side), () => {});
