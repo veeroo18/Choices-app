@@ -307,7 +307,7 @@
         "text": "The page has your bank's colours. It asks you to install an app: \"KYC-Update.apk\".",
         "left": {
           "label": "Install it",
-          "result": "You installed it. An app like this can read your messages, and your OTPs with them.",
+          "result": "You installed it. It could read your OTPs. It came off your phone that day, and you changed your UPI PIN.",
           "next": "3"
         },
         "right": {
