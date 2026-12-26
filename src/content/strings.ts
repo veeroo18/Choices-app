@@ -14,6 +14,9 @@ export interface AgeStrings {
   /** The question about the pet name: what comes before the name, and after it with any space. */
   nameAsk: [string, string];
   nameNote: string;
+  /** The guide for new players. */
+  guideTry: (name: string) => string;
+  guideBoth: string[];
   pauseTitle: string;
   swipeHint: string;
   finish: string;
@@ -35,6 +38,21 @@ const SUBJECTS: Record<SubjectId, string> = {
   'social-communication': 'Social communication',
 };
 
+const GUIDE_CHILD = {
+  guideTry: (name: string) => `${name}, try a swipe!`,
+  guideBoth: [
+    'Someone else may like the other one, and that’s fine too. In a story, choose what you would really do.',
+    'Before the last choice, the story waits a moment. Then you can keep your first answer or change it.',
+  ],
+};
+const GUIDE = {
+  guideTry: (name: string) => `${name}, try a swipe`,
+  guideBoth: [
+    'Someone else would pick the other one, and that’s fine. In a story, left and right never mean wrong and right, so choose what you’d really do.',
+    'Before the last choice, the story pauses. You can keep your first thought or change it.',
+  ],
+};
+
 export const byAge: Record<AgeSet, AgeStrings> = {
   '8-12': {
     label: '8 to 12',
@@ -45,6 +63,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     nameAsk: ['Hey there! Can I call you', '?'],
     nameNote:
       'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
+    ...GUIDE_CHILD,
     pauseTitle: 'Hold on a moment',
     swipeHint: 'Swipe or tap to choose',
     finish: 'All done',
@@ -68,6 +87,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     nameAsk: ['Hey! Can I call you', '?'],
     nameNote:
       'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
+    ...GUIDE,
     pauseTitle: 'Leave it on read for a sec',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Done for now',
@@ -83,6 +103,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     nameAsk: ['Hey there! Can I call you', '?'],
     nameNote:
       'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
+    ...GUIDE,
     pauseTitle: 'Before you answer',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Finish here',
@@ -98,6 +119,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     nameAsk: ['Hello there! May I call you', '?'],
     nameNote:
       'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
+    ...GUIDE,
     pauseTitle: 'Take your time',
     swipeHint: 'Swipe the card, or press a button',
     finish: 'Finish for today',
@@ -129,6 +151,7 @@ export const helplines: Record<Helpline, string> = {
 
 /** Interface text that is the same for everyone. */
 export const strings = {
+  languageAsk: 'Choose your language',
   languageTitle: 'Language',
   /** Shown below the choice of language. Empty for the language the app was written in. */
   languageNote: '',
@@ -162,6 +185,22 @@ export const strings = {
   save: 'Save',
   hello: (name: string) => `Hi, ${name}`,
 
+  guideStep: (n: number, total: number) => `Step ${n} of ${total}`,
+  guideSkip: 'Skip',
+  /** The practice card. Neither answer may sound better than the other. */
+  guideCard: 'Which do you like more?',
+  guideLeft: 'Mornings',
+  guideRight: 'Evenings',
+  guideBothTitle: 'There’s no wrong side',
+  guidePick: 'Your pick',
+  guideEndTitle: 'The end shows what happened',
+  guideEnd: ['You see what each choice led to, and which ones were safer.', 'You can play a story again to find another ending.'],
+  guideLater: 'You can open this again in Settings.',
+  guideDone: 'Pick my subjects',
+  guideClose: 'Done',
+  guideSetting: 'How the app works',
+  guideShow: 'Show',
+
   pickTitle: (n: number) => `Pick ${n} subjects`,
   pickIntro: (included: string) => `${included} is included for everyone. You get one new story from each subject every week.`,
   picked: (n: number, needed: number) => `${n} of ${needed} picked`,
@@ -177,7 +216,7 @@ export const strings = {
   nav: { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' },
   main: 'Main',
   doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
-  weekNote: (weeks: number) => `New ones come every Monday. Any you don’t get to are saved for ${weeks} weeks.`,
+  weekNote: (weeks: number) => `New stories come every Monday. Any you don’t get to are saved for ${weeks} weeks.`,
   weekDoneNote: 'New stories come on Monday. Until then, you can replay these to find other endings.',
   welcomeBack: 'Welcome back',
   welcomeBackNote: 'Everything you had is still here.',

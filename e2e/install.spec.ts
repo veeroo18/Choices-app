@@ -5,8 +5,10 @@ const offer = (page: Page) => page.locator('.install');
 
 async function setUp(page: Page) {
   await page.goto('/');
+  await button(page, 'Continue in English').click();
   await button(page, '18 to 40').click();
   await button(page, /^Call me /).click();
+  await button(page, 'Skip').click();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
   await page.locator('.stories').waitFor();
