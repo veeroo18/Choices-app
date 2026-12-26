@@ -120,7 +120,7 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   const google = page.getByRole('switch', { name: /Google Analytics/ });
   await expect(google).toHaveAttribute('aria-checked', 'true');
   await page.getByText('What each one shares').click();
-  await expect(page.getByText('It never learns your pet name')).toBeVisible();
+  await expect(page.getByText('Never your pet name')).toBeVisible();
   await expect(page.getByRole('switch', { name: /Meta Pixel/ })).toHaveAttribute('aria-checked', 'false');
   await Promise.all([page.waitForEvent('load'), google.click()]);
   await expect(google).toHaveAttribute('aria-checked', 'false');

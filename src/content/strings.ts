@@ -353,9 +353,9 @@ export const strings = {
   sharingLater: 'Change this anytime in Settings.',
   sharingNames: { counts: 'Anonymous totals', path: 'Your pet name and how you play', googlePages: 'Google Analytics', meta: 'Meta Pixel' } as Record<Shared, string>,
   sharingNotes: {
-    counts: 'Shows us where people stop and what is broken. No name, and nothing that tells you apart from other players.',
-    path: 'To improve the app, we see your pet name, age group, language, the days you open the app, and how far you get in each story.\nWe never see what you choose. Turn this off, and we delete it.',
-    googlePages: 'Shows us how the app is used. Google learns which pages and stories you open, how far you get, and whether you tap buttons like Install.\nIt also gets a random number for this browser, your type of device and your rough location.\nIt never learns your pet name or what you choose.',
+    counts: 'Shows us where people stop and what is broken. No name, and nothing that tells you apart from others.',
+    path: 'To improve the app, we see your pet name, age group, language, the days you open the app, and how far you get in each story. We never see what you choose. Turn this off, and we delete it.',
+    googlePages: 'To see how the app is used. Google gets the pages and stories you open, how far you get, taps on buttons like Install, a random number for this browser, your type of device and your rough location. Never your pet name or what you choose.',
     meta: 'Meta, the company behind Facebook and Instagram, learns that you use this app and can use that to show you ads.',
   } as Record<Shared, string>,
   /** In the settings, opens the notes above. */

@@ -1514,11 +1514,6 @@ div.play-text {
   color: var(--soft);
 }
 
-/* Each sentence on a new line, where the text has a line break. */
-.lines {
-  white-space: pre-line;
-}
-
 /* For screen readers only. */
 .unseen {
   position: absolute;
@@ -1560,6 +1555,7 @@ div.play-text {
 }
 
 .setting-details p {
+  white-space: pre-line;
   padding-bottom: 0.875rem;
 }
 

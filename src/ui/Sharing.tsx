@@ -25,7 +25,7 @@ export function Sharing({ player, shared, dispatch }: Props) {
       {questions.map((item) => (
         <section key={item} className="panel stack-small" role="group" aria-labelledby={`ask-${item}`}>
           <h2 id={`ask-${item}`}>{strings.sharingAsk[item]}</h2>
-          <p className="lines">{strings.sharingNotes[item]}</p>
+          <p>{strings.sharingNotes[item]}</p>
           <div className="pair">
             {[false, true].map((yes) => (
               <button
@@ -83,7 +83,7 @@ export function SharingSettings({ player, shared, dispatch }: Props) {
         <details className="setting-details small">
           <summary>{strings.sharingDetails}</summary>
           {shared.map((item) => (
-            <p key={item} className="lines">
+            <p key={item}>
               <strong>{strings.sharingNames[item]}</strong>
               {`\n${strings.sharingNotes[item]}`}
             </p>
