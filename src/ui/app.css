@@ -510,6 +510,26 @@ label.field:focus-within {
   color: var(--mix);
 }
 
+/* ---------- putting the app on the home screen ---------- */
+
+.install-head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.install img {
+  flex: none;
+  border-radius: 0.875rem;
+}
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
 /* ---------- subjects ---------- */
 
 .subjects {

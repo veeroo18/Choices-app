@@ -32,6 +32,8 @@ npm run build      # files to publish, in dist/
 | Font for Marathi and Hindi | Anek, in `src/ui/fonts/`. Use its family for other Indian languages too |
 | Reading voice and pace for each age group | `src/ui/voices.ts`, `src/ui/speech.ts` |
 | What adults are told or asked to share, and the scripts of Google and Meta | `src/sharing/`, `src/ui/Sharing.tsx` |
+| Installing on the home screen: the offer, and its steps for iPhone | `src/install.ts`, `src/ui/Install.tsx` |
+| Name and icon of the installed app | `manifest` in `vite.config.ts`, `public/` |
 | Rules of the game | `src/game/` |
 | Saving on the device | `src/storage/` |
 

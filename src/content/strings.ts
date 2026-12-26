@@ -273,6 +273,26 @@ export const strings = {
   soundNote: 'Short sounds for swipes, endings and badges',
   vibrationTitle: 'Vibration',
   vibrationNote: 'A light buzz with each swipe',
+  installTitle: 'Keep the app on your home screen',
+  installNote: 'It opens like any other app, and works without internet.',
+  installLater: 'You’ll also find this in Settings.',
+  installYes: 'Install',
+  installHow: 'Show me how',
+  installNo: 'No, thanks',
+  installed: 'The app is installed',
+  installedNote: 'Look for this icon among your apps.',
+  installIphone: [
+    'Open the Share menu of your browser. If you can’t see it, tap the three dots first.',
+    'Scroll down and tap “Add to Home Screen”.',
+    'Leave “Open as Web App” on if you see it, and tap “Add”.',
+  ],
+  installIphoneNote:
+    'The app on the home screen starts fresh. To bring your progress along, go to Settings here and tap “Save a backup”. Then open that backup in the Settings of the new app.',
+  installMenu: [
+    'Open the menu of your browser, usually three dots or three lines.',
+    'Tap “Install app” or “Add to Home screen”.',
+    'If you can’t see either, open this page in Chrome. If the app is already installed, there is nothing to do.',
+  ],
   /** Only for adults. */
   sharingTitle: 'What the app shares',
   sharingIntro: 'Your progress is saved on this device. The app works the same, whatever you choose here.',
