@@ -22,9 +22,10 @@ const swipesMade = (page: Page) => page.getByRole('img', { name: /^Swipe / });
 async function setUp(page: Page, age: string) {
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
-  const pick = page.getByRole('heading', { name: 'Pick 2 subjects' });
-  await parent.or(pick).waitFor();
+  const callMe = button(page, /^Call me /);
+  await parent.or(callMe).waitFor();
   if (await parent.isVisible()) await parent.click();
+  await callMe.click();
   await expect(button(page, 'See my stories')).toBeDisabled();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
@@ -252,8 +253,9 @@ test('the back button leaves a story, which waits where it stopped', async ({ pa
 test('each age keeps its own progress, and everything can be deleted', async ({ page }) => {
   await setUp(page, '18 to 40');
   await page.getByRole('link', { name: 'Settings' }).click();
-  await button(page, 'Change').click();
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
   await button(page, '41 to 75').click();
+  await button(page, /^Call me /).click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
@@ -263,6 +265,7 @@ test('each age keeps its own progress, and everything can be deleted', async ({ 
   await button(page, 'Delete everything').click();
   await button(page, 'Yes, delete it').click();
   await button(page, '18 to 40').click();
+  await button(page, /^Call me /).click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
 });
 
@@ -365,7 +368,7 @@ test('a finished story stays closed, and a replay that was left can be found', a
 test('a grown-up answers before a child moves to the adult stories', async ({ page }) => {
   await setUp(page, '8 to 12');
   await page.getByRole('link', { name: 'Settings' }).click();
-  await button(page, 'Change').click();
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
   await button(page, '18 to 40').click();
   await expect(page.getByRole('heading', { name: 'This step is for a grown-up' })).toBeVisible();
   await page.getByRole('textbox').fill('1');
@@ -374,6 +377,7 @@ test('a grown-up answers before a child moves to the adult stories', async ({ pa
   const [a, b] = (await page.getByText(/^What is/).textContent())!.match(/\d+/g)!.map(Number);
   await page.getByRole('textbox').fill(String(a * b));
   await button(page, 'Continue').click();
+  await button(page, /^Call me /).click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
 });
 
@@ -422,3 +426,54 @@ for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
       for (const answer of await page.locator('.choices button').all()) await expect(answer).toBeInViewport({ ratio: 1 });
     }
   });
+
+test('a pet name is suggested, replaced by an own one, and changed in the settings', async ({ page }) => {
+  await button(page, '18 to 40').click();
+  const ask = page.getByRole('heading', { name: /^Hey there! Can I call you/ });
+  await expect(ask).toBeFocused();
+  const first = await ask.textContent();
+  await button(page, 'Suggest another').click();
+  await expect(ask).not.toHaveText(first!);
+  await page.getByRole('textbox').fill('cutepuppy94');
+  await button(page, 'Call me cutepuppy94').click();
+  for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
+  await button(page, 'See my stories').click();
+  await expect(page.getByText('Hi, cutepuppy94')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await button(page, 'Change your pet name').click();
+  const field = page.getByRole('textbox', { name: 'Your pet name' });
+  await field.fill(' ');
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await field.fill('CalmBanyan');
+  await field.press('Enter');
+  await page.reload();
+  await page.getByRole('link', { name: 'Week' }).click();
+  await expect(page.getByText('Hi, CalmBanyan')).toBeVisible();
+});
+
+test('someone who played before there were names is asked once, and keeps everything', async ({ page }) => {
+  await setUp(page, '18 to 40');
+  await openStory(page, 'Just in case');
+  await playToTheEnd(page);
+  await button(page, 'Finish here').click();
+  await expect(page.getByRole('img', { name: '1 of 3 done this week' })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        indexedDB.open('smart-choices').onsuccess = (event) => {
+          const tx = (event.target as IDBOpenDBRequest).result.transaction('progress', 'readwrite');
+          const store = tx.objectStore('progress');
+          store.get('player').onsuccess = (got) => {
+            const saved = (got.target as IDBRequest).result;
+            delete saved.players['18-40'].name;
+            store.put(saved, 'player');
+          };
+          tx.oncomplete = () => done();
+        };
+      }),
+  );
+  await page.reload();
+  await button(page, /^Call me /).click();
+  await expect(page.getByRole('img', { name: '1 of 3 done this week' })).toBeVisible();
+});

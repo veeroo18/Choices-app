@@ -8,8 +8,11 @@ async function setUp(page: Page, age: string) {
   await page.locator(`button.age[data-age="${age}"]`).click();
   const parent = page.locator('.points');
   const subjects = page.locator('.subjects');
-  await parent.or(subjects).waitFor();
+  const name = page.locator('.name-ask');
+  await parent.or(name).waitFor();
   if (await parent.isVisible()) await page.locator('.bottom .main').click();
+  await name.waitFor();
+  await page.locator('.bottom .main').click();
   await subjects.waitFor();
   for (let i = 0; i < 2; i++) await page.locator('.subject[aria-pressed="false"][aria-disabled="false"]').first().click();
   await page.locator('.bottom .main').click();

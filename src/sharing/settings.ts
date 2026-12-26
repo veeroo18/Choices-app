@@ -8,15 +8,19 @@ export interface SharingSettings {
   meta: string | null;
   counts: boolean;
   errors: boolean;
+  /** The pet name and the steps of adults who say yes. */
+  path: boolean;
 }
 
 /** Other companies. Each one is loaded only after a yes. */
 export const COMPANIES = ['google', 'meta'] as const;
 export type Company = (typeof COMPANIES)[number];
+/** What needs a yes: the other companies, and our own look at how one player plays, under a pet name. */
+export type Agreed = Company | 'path';
 /** What a player is told or asked about. `counts` stands for our own totals and fault reports. */
-export type Shared = Company | 'counts';
+export type Shared = Agreed | 'counts';
 
-export const NOTHING: SharingSettings = { google: null, meta: null, counts: false, errors: false };
+export const NOTHING: SharingSettings = { google: null, meta: null, counts: false, errors: false, path: false };
 const IDS: Record<Company, RegExp> = { google: /^G-[A-Z0-9]{4,20}$/, meta: /^\d{10,20}$/ };
 const KEY = 'choices-sharing';
 
@@ -27,7 +31,7 @@ export function read(value: unknown): SharingSettings {
     const found = from[company];
     return typeof found === 'string' && IDS[company].test(found) ? found : null;
   };
-  return { google: id('google'), meta: id('meta'), counts: from.counts === true, errors: from.errors === true };
+  return { google: id('google'), meta: id('meta'), counts: from.counts === true, errors: from.errors === true, path: from.path === true };
 }
 
 /** The settings of the last start, or everything off. */
@@ -63,6 +67,7 @@ export const inBoth = (a: SharingSettings, b: SharingSettings): SharingSettings 
   meta: b.meta && a.meta,
   counts: a.counts && b.counts,
   errors: a.errors && b.errors,
+  path: a.path && b.path,
 });
 
 /** Everything that applies to a player. For the ages under 18 this is always empty. */
@@ -70,6 +75,7 @@ export function sharedWith(settings: SharingSettings, age: AgeSet | null): Share
   if (!age || needsParent(age)) return [];
   return [
     ...(settings.counts || settings.errors ? (['counts'] as const) : []),
+    ...(settings.path ? (['path'] as const) : []),
     ...COMPANIES.filter((company) => settings[company]),
   ];
 }

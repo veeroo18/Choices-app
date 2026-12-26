@@ -351,14 +351,14 @@ test('shows thanks and the wish for a fee only to the two people they are betwee
 test('lets only the admin see and change what the app measures', async () => {
   const { Psych } = experts;
   const off = { id: '', on: false };
-  const settings = { google: { id: 'G-ABC1234567', on: true }, meta: { id: '1234567890123456', on: false }, counts: true, errors: true };
+  const settings = { google: { id: 'G-ABC1234567', on: true }, meta: { id: '1234567890123456', on: false }, counts: true, errors: true, path: true };
   const save = (browser, change = {}) => browser.call('/api/analytics', { settings: { ...settings, ...change } });
   assert.equal((await nobody.get('/api/analytics')).status, 401);
   assert.equal((await Psych.get('/api/analytics')).status, 403);
   assert.equal((await save(nobody)).status, 401);
   assert.equal((await save(Psych)).status, 403);
   const open = async () => (await nobody.get('/release/settings.json')).body;
-  assert.deepEqual(await open(), { format: 1, google: null, meta: null, counts: true, errors: true });
+  assert.deepEqual(await open(), { format: 1, google: null, meta: null, counts: true, errors: true, path: true });
 
   const wrong = [
     { google: { id: "G-1');alert(1)//", on: true } },
@@ -372,7 +372,10 @@ test('lets only the admin see and change what the app measures', async () => {
   assert.equal((await admin.call('/api/analytics', {})).status, 422);
   assert.equal((await open()).google, null);
   assert.equal((await save(admin)).status, 200);
-  assert.deepEqual(await open(), { format: 1, google: 'G-ABC1234567', meta: null, counts: true, errors: true });
+  assert.deepEqual(await open(), { format: 1, google: 'G-ABC1234567', meta: null, counts: true, errors: true, path: true });
+  // A page that was opened before there were paths doesn't switch them on.
+  assert.equal((await save(admin, { google: off, path: undefined })).status, 200);
+  assert.equal((await open()).path, false);
   assert.equal((await save(admin, { google: off })).status, 200);
   assert.equal((await open()).google, null);
 });
@@ -420,6 +423,45 @@ test('adds up totals from the app, and nothing else', async () => {
   await send('/release/fault', fault);
   const after = (await admin.get('/api/analytics')).body;
   assert.deepEqual([after.steps, after.faults.map((f) => f.n)], [body.steps, [2]]);
+});
+
+test('keeps the path of an adult by pet name until it is taken back, and never shows its number', async () => {
+  const story = month.find((s) => s.ageSet === '18-40').id;
+  const settings = { google: { id: '', on: false }, meta: { id: '', on: false }, counts: true, errors: true, path: true };
+  const saved = (change = {}) => admin.call('/api/analytics', { settings: { ...settings, ...change } });
+  assert.equal((await saved()).status, 200);
+  const send = (path, body, Origin = 'http://app.test') =>
+    nobody.call(path, body, { headers: { Origin, 'Content-Type': 'text/plain' } });
+  const [id, other] = ['a'.repeat(32), 'b'.repeat(32)];
+  const path = (body, origin) => send('/release/path', { id, name: 'CalmBanyan', age: '18-40', step: 'visit', language: 'en', ...body }, origin);
+  const players = async () => (await admin.get('/api/analytics')).body.players;
+
+  for (const body of [{}, {}, { step: 'start', story }, { step: '1', story }, { id: other }]) assert.equal((await path(body)).status, 200);
+  const wrong = [
+    { id: 'x' }, { id: `${id}\n` }, { name: ' ' }, { name: ['x'] }, { age: '13-17' }, { age: '8-12', step: 'start', story: kid }, { step: 'start', story: kid },
+  ];
+  for (const body of wrong) assert.equal((await path(body)).status, 400, JSON.stringify(body));
+  assert.equal((await path({}, 'https://elsewhere.test')).status, 404);
+
+  const both = await players();
+  const day = both[0].last;
+  const banyan = { name: 'CalmBanyan', age: '18-40', language: 'en', last: day, days: 1 };
+  assert.deepEqual(both, [{ ...banyan, stories: [{ story, step: '1' }] }, { ...banyan, stories: [] }]);
+  assert.ok(!JSON.stringify(both).includes(id));
+
+  await path({ name: `नदी ${'x'.repeat(50)}`, step: 'end', story });
+  const renamed = (await players()).find((p) => p.stories.length);
+  assert.deepEqual([renamed.name, renamed.stories], [`नदी ${'x'.repeat(20)}`, [{ story, step: 'end' }]]);
+
+  // Nothing new while it is off, but a no still counts.
+  await saved({ path: false });
+  await path({ id: 'c'.repeat(32) });
+  assert.equal((await send('/release/forget', { id })).status, 200);
+  assert.equal((await send('/release/forget', { id: '%' })).status, 200);
+  assert.deepEqual(await players(), [{ ...banyan, stories: [] }]);
+  await saved();
+  await send('/release/forget', { id: other });
+  assert.deepEqual(await players(), []);
 });
 
 test('stops a person at once when their access is closed', async () => {

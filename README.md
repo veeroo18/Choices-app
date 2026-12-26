@@ -23,6 +23,7 @@ npm run build      # files to publish, in dist/
 | Stories and helplines | `src/content/problems/`, `src/content/problems.ts` |
 | Languages, and the words of each | `src/content/languages.ts`, `src/content/strings.mr.ts`, `src/content/strings.hi.ts` |
 | Translated stories | `src/content/translations/` |
+| Suggested pet names | `src/content/names.ts` |
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
@@ -39,6 +40,8 @@ Stories of one subject are played in the order they have in the file. The ids of
 Players choose English, Marathi or Hindi on the first page or in the settings. The choice changes only the words, never the progress. A translation in `src/content/translations/` holds the texts of a story and nothing else: paths, skills, safer choices and sources come from the English story. `of` is the version of the English story it was made from. When a release brings another version, or a story has no translation, the story plays in English and says so. A release can carry translations in the same form, in `translations`, by language and story id. The privacy page has one file for each language in `public/`.
 
 Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
+
+The player's pet name is kept with the progress. It is sent only with `src/sharing/path.ts`, for adults who said yes. Never add it to the totals, fault reports, Google or Meta. It is not checked against other players, so two people can have the same one.
 
 ## Publish it
 
@@ -70,6 +73,7 @@ The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analy
 
 - For the ages under 18 it sends nothing and loads nothing.
 - Adults see one page before anything is sent. Google Analytics and Meta Pixel load only after a yes.
+- An adult who says yes also shares a pet name and the steps of each story, never the choices (`/release/path`). The random number that goes with it stays out of the backup and the totals. A later no, “Delete everything” or 90 days without playing deletes the path (`/release/forget`).
 - Our own totals carry no number for a person or device. `/release/count` accepts known values from the app's address only.
 - Only ids are stored, never code, so that nobody can add a script to the app from the review site.
 - A new service needs its own question, its text in all three languages, and a line in the three privacy pages.

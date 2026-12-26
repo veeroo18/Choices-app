@@ -15,6 +15,7 @@ test('shows a new release at the next start, also offline', async ({ page, conte
   await page.goto('/');
   await downloaded;
   await page.getByRole('button', { name: '18 to 40' }).click();
+  await page.getByRole('button', { name: /^Call me / }).click();
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /Tap to pick/ }).first().click();
   await page.getByRole('button', { name: 'See my stories' }).click();
   const released = page.getByRole('button', { name: /New / });

@@ -5,6 +5,8 @@ import type { Shared } from '../sharing/settings';
 import { FocusedHeading } from './FocusedHeading';
 import { LanguagePicker } from './LanguagePicker';
 import { Footer } from './Nav';
+import { NameSetting } from './PetName';
+import { SharePath } from './SharePath';
 import { SharingSettings } from './Sharing';
 import { canSpeak } from './speech';
 import { useText } from './text';
@@ -49,6 +51,7 @@ export function Settings({ age, player, progress, shared, dispatch }: Props) {
     <div className="page">
       <FocusedHeading>{strings.settingsTitle}</FocusedHeading>
       <section className="panel settings">
+        <NameSetting age={age} name={player.name} dispatch={dispatch} />
         <div className="setting language">
           <strong>{strings.languageTitle}</strong>
           <LanguagePicker language={progress.language} dispatch={dispatch} />
@@ -95,9 +98,10 @@ export function Settings({ age, player, progress, shared, dispatch }: Props) {
         />
       </section>
       <SharingSettings player={player} shared={shared} dispatch={dispatch} />
+      <SharePath age={age} player={player} />
       <section className="stack-small">
         <h2>{strings.progressTitle}</h2>
-        <p className="small">{strings.progressNote}</p>
+        <p className="small">{player.agreed.includes('path') ? strings.progressShared : strings.progressNote}</p>
         <div className="pair">
           <button className="outline" onClick={backup}>
             {strings.backup}
