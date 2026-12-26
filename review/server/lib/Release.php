@@ -16,8 +16,9 @@ final class Release
         $this->store->run('UPDATE clips SET public = 0 WHERE public = 1');
         $stories = [];
         $audio = [];
-        foreach ($state['stories'] as $first) {
-            $id = $first['id'];
+        // The app plays the stories of a subject in this order, one a week, so a new one always comes last.
+        foreach ($state['released'] as $id) {
+            $first = Rules::story($state, $id);
             $version = $state['live'][$id] ?? null;
             if ($version === null) {
                 continue;

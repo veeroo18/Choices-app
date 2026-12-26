@@ -13,7 +13,9 @@ final class Refused extends RuntimeException
 /** Turns what a browser sent into a step of a known shape. Nothing else gets into the record. */
 final class Input
 {
-    private const ROLES = ['child-psychologist', 'psychologist', 'counsellor', 'language-checker'];
+    private const ROLES = [
+        'child-psychologist', 'psychologist', 'counsellor', 'finance-consultant', 'cyber-expert', 'health-expert', 'language-checker',
+    ];
     private const SUBJECTS = ['cyber-security', 'finances', 'relations'];
     private const AGES = ['8-12', '13-17', '18-40', '41-75'];
     private const SKILLS = ['notice', 'widen', 'weigh', 'check'];
@@ -32,6 +34,29 @@ final class Input
         switch ($type) {
             case 'addStories':
                 return ['type' => $type, 'stories' => self::stories($raw['stories'] ?? null, $state)];
+            case 'sendStory':
+                return ['type' => $type, 'story' => self::stories([$raw['story'] ?? null], $state)[0]];
+            case 'played':
+                return ['type' => $type, 'storyId' => $storyId()];
+            case 'vote':
+                return ['type' => $type, 'id' => self::text($raw, 'id', 100), 'on' => self::yes($raw, 'on')];
+            case 'idea':
+                return ['type' => $type, 'text' => self::text($raw, 'text', 2000)];
+            case 'choices':
+                $c = is_array($raw['choices'] ?? null) ? $raw['choices'] : [];
+                return ['type' => $type, 'choices' => ['listed' => self::yes($c, 'listed'), 'credit' => self::yes($c, 'credit')]];
+            case 'fee':
+                return ['type' => $type, 'talk' => self::yes($raw, 'talk')];
+            case 'thank':
+                return ['type' => $type, 'to' => self::text($raw, 'to', 40), 'text' => self::text($raw, 'text', 2000)];
+            case 'limits':
+                $l = is_array($raw['limits'] ?? null) ? $raw['limits'] : [];
+                foreach (['vote', 'write'] as $key) {
+                    if (!is_int($l[$key] ?? null) || $l[$key] < 1 || $l[$key] > 1000) {
+                        throw new Refused('Choose a number of stories.');
+                    }
+                }
+                return ['type' => $type, 'limits' => ['vote' => $l['vote'], 'write' => $l['write']]];
             case 'review':
                 $approve = ($raw['verdict'] ?? null) === 'approve';
                 return [

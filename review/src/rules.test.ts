@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 import { PROBLEMS, type Problem } from '../../src/content/problems';
 import {
+  approvals,
   EMPTY,
   fieldsOf,
   partsOf,
+  liveCount,
   reduce,
   statusOf,
   toSend,
@@ -20,11 +22,15 @@ const child: Person = { id: 'c', name: 'Child', role: 'child-psychologist' };
 const adult: Person = { id: 'p', name: 'Adult', role: 'psychologist' };
 const other: Person = { id: 'o', name: 'Other', role: 'counsellor' };
 
-const kid = PROBLEMS.find((p) => p.ageSet === '8-12')!;
-const grown = PROBLEMS.find((p) => p.ageSet === '18-40')!;
+const finance: Person = { id: 'f', name: 'Finance', role: 'finance-consultant' };
+
+const kid = PROBLEMS.find((p) => p.ageSet === '8-12' && p.subject === 'relations')!;
+const grown = PROBLEMS.find((p) => p.ageSet === '18-40' && p.subject === 'relations')!;
+const money = PROBLEMS.find((p) => p.ageSet === '8-12' && p.subject === 'finances')!;
 const start = (...months: Problem[][]): State => ({
   ...EMPTY,
-  people: [admin, child, adult, other],
+  ownField: true,
+  people: [admin, child, adult, other, finance],
   stories: months.flat(),
   months: months.map((m) => m.map((s) => s.id)),
 });
@@ -147,4 +153,66 @@ it('can change every text a player sees, within the limits the stories already k
         const values = (s: typeof story) => partsOf(s).flatMap((p) => fieldsOf(s, p).map((f) => f.value));
         expect(values(changed).filter((v, i) => v !== values(story)[i])).toEqual(['New text']);
       }
+});
+
+it('lets people review only in their own profession, and needs someone who knows the subject', () => {
+  const state = start([money]);
+  expect(run(state, [adult, approve(money.id)])).toBe(state);
+  const one = run(state, [child, approve(money.id)]);
+  expect(statusOf({ ...one, settings: { ...one.settings, under18: 1 } }, money)).toBe('review');
+  expect(approvals(one, money).subjectExpertMissing).toBe(true);
+  expect(waitsFor(one, money, finance)).toBe(true);
+  expect(statusOf(run(one, [finance, approve(money.id)]), money)).toBe('record');
+});
+
+it('keeps the steps from before that rule, but no longer counts their approvals', () => {
+  const site: Person = { id: 'site', name: 'The site', role: 'admin' };
+  const before = run({ ...start([money]), ownField: false }, [child, approve(money.id)], [adult, approve(money.id)]);
+  expect(statusOf(before, money)).toBe('record');
+  const after = run(before, [site, { type: 'ownField' }]);
+  expect(after.reviews).toHaveLength(2);
+  expect(statusOf(after, money)).toBe('review');
+  expect(run(before, [admin, { type: 'ownField' }])).toBe(before);
+});
+
+/** Both stories are in the app, and a story counts for voting and writing from the first one. */
+const open = run(
+  start([kid, money]),
+  [admin, { type: 'settings', settings: { ...EMPTY.settings, waitForAudio: false } }],
+  [admin, { type: 'limits', limits: { vote: 1, write: 1 } }],
+  ...([[child, kid], [adult, kid], [child, money], [finance, money]] as const).map(([p, s]): [Person, Action] => [p, approve(s.id)]),
+  [finance, { type: 'played', storyId: money.id }],
+  [admin, { type: 'release' }],
+);
+
+it('counts a review once every ending was seen and the story is in the app', () => {
+  expect(liveCount(open, finance)).toBe(1);
+  expect(liveCount(open, adult)).toBe(0);
+  expect(liveCount(run(open, [adult, { type: 'played', storyId: kid.id }]), adult)).toBe(1);
+  expect(run(open, [finance, { type: 'played', storyId: money.id }])).toBe(open);
+});
+
+it('takes votes only for stories and ideas outside the own profession', () => {
+  const vote = (id: string, on = true): Action => ({ type: 'vote', id, on });
+  expect(run(open, [finance, vote(money.id)])).toBe(open);
+  expect(run(open, [adult, vote(money.id)])).toBe(open);
+  const voted = run(open, [finance, vote(kid.id)]);
+  expect(voted.votes).toEqual({ [kid.id]: ['f'] });
+  expect(run(voted, [finance, vote(kid.id)])).toBe(voted);
+  expect(run(voted, [finance, vote(kid.id, false)]).votes).toEqual({ [kid.id]: [] });
+  const ideas = run(open, [finance, { type: 'idea', text: 'Mine' }], [other, { type: 'idea', text: 'Theirs' }]);
+  expect(run(ideas, [finance, vote('i1')])).toBe(ideas);
+  expect(run(ideas, [finance, vote('i2')]).votes).toEqual({ i2: ['f'] });
+});
+
+it('takes a story from a reviewer who has earned it, and lets others approve it', () => {
+  const mine = { ...money, id: 'my-story' };
+  expect(run(open, [adult, { type: 'sendStory', story: { ...kid, id: 'my-story' } }])).toBe(open);
+  expect(run(open, [finance, { type: 'sendStory', story: { ...kid, id: 'my-story' } }])).toBe(open);
+  const sent = run(open, [finance, { type: 'sendStory', story: mine }]);
+  expect(sent.authors).toEqual({ 'my-story': 'f' });
+  expect(run(sent, [finance, approve('my-story')])).toBe(sent);
+  const second: Person = { ...finance, id: 'f2' };
+  const two = { ...sent, people: [...sent.people, second] };
+  expect(toSend(run(two, [child, approve('my-story')], [second, approve('my-story')]))).toEqual([mine]);
 });

@@ -5,6 +5,7 @@ import { Icon } from '../../src/ui/icons';
 import { Picture } from '../../src/ui/Picture';
 import { LanguageLinks } from './Languages';
 import { approvals, isExpert, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
+import { Recognition } from './recognition';
 import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, STATUS, SUBJECT } from './words';
@@ -24,26 +25,31 @@ interface Props {
 export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const server = useContext(Server);
-  const month = Math.min(picked ?? Infinity, state.months.length - 1);
-  const STORIES = state.stories.filter((s) => state.months[month].includes(s.id));
+  const set = useContext(Recognition).set(me);
+  /** Stories that reviewers wrote belong to no month. They come after the last one. */
+  const written = Object.keys(state.authors);
+  const groups = written.length ? [...state.months, written] : state.months;
+  const month = Math.min(picked ?? state.months.length - 1, groups.length - 1);
+  const groupName = (i: number) => (i < state.months.length ? `Month ${i + 1}` : 'Written by reviewers');
+  const STORIES = state.stories.filter((s) => groups[month].includes(s.id));
   const expert = isExpert(me);
   const admin = me.role === 'admin';
   const mine = state.stories.filter((s) => waitsFor(state, s, me));
   const ready = STORIES.filter((s) => statusOf(state, s) === 'ready').length;
-  const shown = STORIES.filter(
+  const shown = (filter === 'mine' ? mine : STORIES).filter(
     (s) =>
       (age === 'all' || s.ageSet === age) &&
-      (filter === 'all' || (filter === 'mine' ? mine.includes(s) : statusOf(state, s) === filter)),
+      (filter === 'all' || filter === 'mine' || statusOf(state, s) === filter),
   );
   const weekOf = (id: string) => {
     const story = state.stories.find((s) => s.id === id)!;
-    return state.stories.filter((s) => s.ageSet === story.ageSet && s.subject === story.subject).indexOf(story) + 1;
+    return state.stories.filter((s) => s.ageSet === story.ageSet && s.subject === story.subject && !(s.id in state.authors)).indexOf(story) + 1;
   };
   return (
     <main>
       <div className="page top">
         <LanguageLinks now="en" />
-        <h1>{state.months.length > 1 ? `Month ${month + 1}` : 'First month'}</h1>
+        <h1>{filter === 'mine' ? 'Stories for you' : groups.length > 1 ? groupName(month) : 'First month'}</h1>
         <p className="lead">
           {expert
             ? mine.length
@@ -55,7 +61,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
         </p>
         <div className="row">
           {expert && mine[0] && (
-            <a className="main" href={`#story-${mine[0].id}`}>
+            <a className="main" href={`#story-${(set.find((s) => !s.done)?.story ?? mine[0]).id}`}>
               Review the next story
               <Icon name="right" />
             </a>
@@ -66,15 +72,33 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
               <Icon name="right" />
             </a>
           )}
+          {!admin && (
+            <a className="quiet" href="#welcome">
+              How it works
+            </a>
+          )}
         </div>
+        {expert && set.length > 0 && (
+          <section className="set">
+            <h2>{set.length === 3 ? 'Three stories for a tea break' : 'Your last stories for now'}</h2>
+            <ol>
+              {set.map(({ story, done }) => (
+                <li key={story.id} data-earned={done}>
+                  <span className="check">{done && <Icon name="tick" />}</span>
+                  <a href={`#story-${story.id}`}>{typeset(textOf(state, story).title)}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         <div className="filters">
-          {state.months.length > 1 && (
+          {groups.length > 1 && filter !== 'mine' && (
             <>
               <label htmlFor="month">Month</label>
               <select id="month" value={month} onChange={(e) => setPicked(Number(e.target.value))}>
-                {state.months.map((_, i) => (
+                {groups.map((_, i) => (
                   <option key={i} value={i}>
-                    Month {i + 1}
+                    {groupName(i)}
                   </option>
                 ))}
               </select>
@@ -119,7 +143,8 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
                         <span>
                           <strong>{typeset(textOf(state, s).title)}</strong>
                           <small>
-                            {SUBJECT[s.subject]}, week {weekOf(s.id)}
+                            {SUBJECT[s.subject]}
+                            {!(s.id in state.authors) && `, week ${weekOf(s.id)}`}
                           </small>
                           <StatusChip status={status} />
                           {status === 'review' && (

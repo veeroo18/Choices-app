@@ -1,9 +1,17 @@
 import type { Translated } from '../../src/content/languages';
-import type { Card, Problem } from '../../src/content/problems';
+import type { Card, Problem, Subject } from '../../src/content/problems';
 import type { Translation } from '../../src/content/translations';
 
 /** A language checker approves translations, and never whether a story is right for its age. */
-export type Role = 'admin' | 'child-psychologist' | 'psychologist' | 'counsellor' | 'language-checker';
+export type Role =
+  | 'admin'
+  | 'child-psychologist'
+  | 'psychologist'
+  | 'counsellor'
+  | 'finance-consultant'
+  | 'cyber-expert'
+  | 'health-expert'
+  | 'language-checker';
 
 export interface Person {
   id: string;
@@ -36,6 +44,9 @@ export interface Comment {
   by: string;
   at: string;
   done?: boolean;
+  /** Who solved it, and when. */
+  doneBy?: string;
+  doneAt?: string;
 }
 
 export type NoteKind = 'review' | 'suggestion' | 'correction';
@@ -81,6 +92,20 @@ export const TRANSLATED = ['mr', 'hi'] as const satisfies readonly Translated[];
 export const LANGUAGE: Record<Translated, string> = { mr: 'Marathi', hi: 'Hindi' };
 type ByLanguage<T> = Partial<Record<Translated, Record<string, T>>>;
 
+/** What a reviewer decides about their own page. */
+export interface Choices {
+  /** On the page with all reviewers. */
+  listed: boolean;
+  /** Named in the app on the stories they approved. */
+  credit: boolean;
+}
+
+/** The reviewed stories in the app that open voting and story writing. */
+export interface Limits {
+  vote: number;
+  write: number;
+}
+
 export interface Entry {
   at: string;
   by: string;
@@ -122,6 +147,22 @@ export interface State {
   releases: { at: string; by: string; stories: number }[];
   log: Entry[];
   settings: Settings;
+  /** People review only in their own profession. Off in the steps from before that rule. */
+  ownField: boolean;
+  /** Who wrote a story on this site. Stories that came as a file have nobody here. */
+  authors: Record<string, string>;
+  /** The stories in the order in which they first went to the app, so that no later one moves an earlier one. */
+  released: string[];
+  /** Who has seen every ending of which story. */
+  played: { by: string; storyId: string; at: string }[];
+  /** Who voted, by the id of a story or an idea. */
+  votes: Record<string, string[]>;
+  ideas: { id: string; by: string; text: string; at: string }[];
+  /** The server sends a thank-you note, and the wish for a fee, only to the admin and the person it is about. */
+  thanks: { to: string; text: string; at: string }[];
+  fee: Record<string, boolean>;
+  choices: Record<string, Choices>;
+  limits: Limits;
 }
 
 /** Where a story is on its way to the app. */
@@ -139,12 +180,52 @@ export function textOf(state: State, original: Problem, version = versionOf(stat
 export function verdicts(state: State, id: string): Review[] {
   const version = versionOf(state, id);
   const latest = new Map<string, Review>();
-  for (const r of state.reviews) if (r.storyId === id && r.version === version) latest.set(r.by, r);
+  const story = state.stories.find((s) => s.id === id)!;
+  for (const r of state.reviews)
+    if (r.storyId === id && r.version === version && (!state.ownField || inField(roleOf(state, r.by)!, story))) latest.set(r.by, r);
   return [...latest.values()];
 }
 
 /** Can approve a story. */
-export const isExpert = (person: Person) => person.role !== 'admin' && person.role !== 'language-checker';
+export const isExpert = (person: Person) => isExpertRole(person.role);
+const isExpertRole = (role: Role) => role !== 'admin' && role !== 'language-checker';
+
+/** Whose profession each subject is. */
+export const SUBJECT_ROLES: Record<Subject, Role[]> = {
+  'cyber-security': ['cyber-expert'],
+  finances: ['finance-consultant'],
+  relations: ['counsellor', 'psychologist'],
+};
+
+/** Child psychologists look after every story for under 18s. The others have their subject, for all ages. */
+export const inField = (role: Role, story: Pick<Problem, 'ageSet' | 'subject'>) =>
+  role === 'child-psychologist'
+    ? story.ageSet === '8-12' || story.ageSet === '13-17'
+    : SUBJECT_ROLES[story.subject].includes(role);
+
+/** People review the stories of their own profession, and never their own story. */
+export const canReview = (state: State, story: Problem, person: Person) =>
+  isExpert(person) && state.authors[story.id] !== person.id && (!state.ownField || inField(person.role, story));
+
+/** The reviewed stories of this person that are in the app. A story counts once every ending was seen. */
+export const liveCount = (state: State, person: Person) =>
+  Object.keys(state.live).filter(
+    (id) =>
+      state.reviews.some((r) => r.by === person.id && r.storyId === id) &&
+      state.played.some((p) => p.by === person.id && p.storyId === id),
+  ).length;
+
+/** Votes are for stories and ideas outside someone's own profession. */
+export function canVoteFor(state: State, id: string, person: Person): boolean {
+  if (!isExpert(person) || liveCount(state, person) < state.limits.vote) return false;
+  const story = state.stories.find((s) => s.id === id);
+  if (story) return state.authors[id] !== person.id && !inField(person.role, story);
+  const idea = state.ideas.find((i) => i.id === id);
+  return idea !== undefined && roleOf(state, idea.by) !== person.role;
+}
+
+export const canWrite = (state: State, person: Person) =>
+  isExpert(person) && liveCount(state, person) >= state.limits.write;
 
 const roleOf = (state: State, id: string) => state.people.find((p) => p.id === id)?.role;
 
@@ -153,6 +234,8 @@ export interface Approvals {
   needed: number;
   /** A story for under 18s also needs a child psychologist among its approvals. */
   childExpertMissing: boolean;
+  /** Every story needs someone who knows its subject. */
+  subjectExpertMissing: boolean;
 }
 
 export function approvals(state: State, story: Problem): Approvals {
@@ -161,13 +244,15 @@ export function approvals(state: State, story: Problem): Approvals {
     given: yes.length,
     needed: isUnder18(story) ? state.settings.under18 : state.settings.adults,
     childExpertMissing: isUnder18(story) && !yes.some((r) => roleOf(state, r.by) === 'child-psychologist'),
+    subjectExpertMissing:
+      state.ownField && !yes.some((r) => SUBJECT_ROLES[story.subject].includes(roleOf(state, r.by)!)),
   };
 }
 
 export function statusOf(state: State, story: Problem): Status {
   if (verdicts(state, story.id).some((r) => r.verdict === 'changes')) return 'changes';
-  const { given, needed, childExpertMissing } = approvals(state, story);
-  if (given < needed || childExpertMissing) return 'review';
+  const { given, needed, childExpertMissing, subjectExpertMissing } = approvals(state, story);
+  if (given < needed || childExpertMissing || subjectExpertMissing) return 'review';
   const recording = state.recordings[story.id];
   if (recording?.version !== versionOf(state, story.id)) return 'record';
   return recording.heardBy ? 'ready' : 'listen';
@@ -181,11 +266,14 @@ export function canGoLive(state: State, story: Problem): boolean {
 
 /** True when this person's review is what the story is waiting for. */
 export function waitsFor(state: State, story: Problem, person: Person): boolean {
-  if (!isExpert(person) || statusOf(state, story) !== 'review') return false;
+  if (!canReview(state, story, person) || statusOf(state, story) !== 'review') return false;
   if (verdicts(state, story.id).some((r) => r.by === person.id)) return false;
-  const { given, needed, childExpertMissing } = approvals(state, story);
-  // The last free place on a story for under 18s is kept for a child psychologist.
-  return person.role === 'child-psychologist' || !childExpertMissing || given < needed - 1;
+  const { given, needed, childExpertMissing, subjectExpertMissing } = approvals(state, story);
+  if (person.role === 'child-psychologist' && childExpertMissing) return true;
+  const knowsSubject = SUBJECT_ROLES[story.subject].includes(person.role);
+  if (knowsSubject && subjectExpertMissing) return true;
+  // The last free places are kept for the experts who are still missing.
+  return given + Number(childExpertMissing) + Number(subjectExpertMissing) < needed;
 }
 
 /** The recording of the text as it is now, once someone has accepted it. */
@@ -196,22 +284,32 @@ function acceptedAudio(state: State, id: string): string | undefined {
 
 /**
  * The stories that the next release adds or replaces. A new month goes out as a whole, and only after
- * the months before it. After that, a corrected story can go out by itself.
+ * the months before it. After that, a corrected story can go out by itself. A story that a reviewer
+ * wrote belongs to no month, and goes out by itself after the first month.
  */
 export function toSend(state: State): Problem[] {
   const send: Problem[] = [];
   let earlierOut = true;
+  let firstMonthOut = false;
   for (const month of state.months) {
     const stories = state.stories.filter((s) => month.includes(s.id));
     const isNew = (s: Problem) => !(s.id in state.live) && !(s.id in state.withdrawn);
     const wholeMonth: boolean = earlierOut && stories.filter(isNew).every((s) => canGoLive(state, s));
     earlierOut = wholeMonth;
+    if (month === state.months[0]) firstMonthOut = wholeMonth;
     for (const s of stories) {
       const version = versionOf(state, s.id);
       const audio = acceptedAudio(state, s.id);
       const differs = state.live[s.id] !== version || (audio !== undefined && state.audio[s.id] !== audio);
       if (isNew(s) ? wholeMonth : differs && canGoLive(state, s) && state.withdrawn[s.id] !== version) send.push(s);
     }
+  }
+  for (const s of state.stories) {
+    if (!(s.id in state.authors) || !canGoLive(state, s)) continue;
+    const version = versionOf(state, s.id);
+    const audio = acceptedAudio(state, s.id);
+    const differs = state.live[s.id] !== version || (audio !== undefined && state.audio[s.id] !== audio);
+    if (firstMonthOut && differs && state.withdrawn[s.id] !== version) send.push(s);
   }
   return send;
 }
@@ -309,12 +407,12 @@ export function fieldsOf(texts: Problem | Texts, part: string): Field[] {
 }
 
 /** A copy of the story with some of its texts replaced. */
-export function withText<T extends Problem | Texts>(story: T, changes: { path: string[]; value: string }[]): T {
+export function withText<T extends Problem | Texts>(story: T, changes: { path: string[]; value: string }[], asTyped = false): T {
   const copy = structuredClone(story);
   for (const { path, value } of changes) {
     let place = copy as unknown as Record<string, unknown>;
     for (const key of path.slice(0, -1)) place = place[key] as Record<string, unknown>;
-    place[path[path.length - 1]] = value.trim();
+    place[path[path.length - 1]] = asTyped ? value : value.trim();
   }
   return copy;
 }
@@ -335,6 +433,15 @@ export const lettersOf = (story: Problem) =>
 /** The steps that change something. Each one is written to the log, which only ever grows. */
 export type Action =
   | { type: 'addStories'; stories: Problem[] }
+  | { type: 'sendStory'; story: Problem }
+  | { type: 'played'; storyId: string }
+  | { type: 'vote'; id: string; on: boolean }
+  | { type: 'idea'; text: string }
+  | { type: 'choices'; choices: Choices }
+  | { type: 'fee'; talk: boolean }
+  | { type: 'thank'; to: string; text: string }
+  | { type: 'limits'; limits: Limits }
+  | { type: 'ownField' }
   | { type: 'review'; storyId: string; version: number; verdict: Review['verdict']; comment?: string }
   | { type: 'comment'; storyId: string; part: string; text: string; must: boolean }
   | { type: 'notes'; storyId: string; version: number; notes: Note[] }
@@ -398,6 +505,16 @@ export const EMPTY: State = {
   releases: [],
   log: [],
   settings: { under18: 2, adults: 1, waitForAudio: true },
+  ownField: false,
+  authors: {},
+  released: [],
+  played: [],
+  votes: {},
+  ideas: [],
+  thanks: [],
+  fee: {},
+  choices: {},
+  limits: { vote: 10, write: 25 },
 };
 
 export const replay = (state: State, events: Event[]): State =>
@@ -427,9 +544,58 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
         `Added ${ids.length} ${ids.length === 1 ? 'story' : 'stories'}`,
       );
     }
+    case 'sendStory': {
+      const { story: written } = action;
+      if (!canWrite(state, me) || !inField(me.role, written) || state.stories.some((s) => s.id === written.id)) return refuse;
+      return logged(
+        { stories: [...state.stories, written], authors: { ...state.authors, [written.id]: me.id } },
+        'Wrote this story and sent it for review',
+        written.id,
+      );
+    }
+    case 'played': {
+      const { storyId } = action;
+      if (!expert || state.played.some((p) => p.by === me.id && p.storyId === storyId)) return refuse;
+      return logged({ played: [...state.played, { by: me.id, storyId, at }] }, 'Saw every ending', storyId);
+    }
+    case 'vote': {
+      const { id, on } = action;
+      const now = state.votes[id] ?? [];
+      if (!canVoteFor(state, id, me) || now.includes(me.id) === on) return refuse;
+      // The record does not say for what, because people see the votes in their own field only after their review.
+      return logged(
+        { votes: { ...state.votes, [id]: on ? [...now, me.id] : now.filter((v) => v !== me.id) } },
+        on ? 'Voted' : 'Took a vote back',
+      );
+    }
+    case 'idea':
+      if (!isExpert(me)) return refuse;
+      return logged(
+        { ideas: [...state.ideas, { id: `i${state.ideas.length + 1}`, by: me.id, text: action.text, at }] },
+        'Sent a story idea',
+      );
+    case 'choices':
+      if (!expert) return refuse;
+      return logged({ choices: { ...state.choices, [me.id]: action.choices } }, 'Changed the choices on their own page');
+    case 'fee':
+      if (!expert) return refuse;
+      return logged(
+        { fee: { ...state.fee, [me.id]: action.talk } },
+        action.talk ? 'Would like to talk about a fee' : 'No longer asks to talk about a fee',
+      );
+    case 'thank': {
+      const person = state.people.find((p) => p.id === action.to);
+      if (expert || !person || person.role === 'admin') return refuse;
+      return logged({ thanks: [...state.thanks, { to: person.id, text: action.text, at }] }, `Thanked ${person.name}`);
+    }
+    case 'limits':
+      return expert ? refuse : logged({ limits: action.limits }, 'Changed when voting and writing open');
+    case 'ownField':
+      if (me.id !== SITE.id || state.ownField) return refuse;
+      return logged({ ownField: true }, 'From now on, people review the stories of their own profession');
     case 'review': {
       const { storyId, version, verdict } = action;
-      if (!isExpert(me) || version !== versionOf(state, storyId)) return refuse;
+      if (!canReview(state, story!, me) || version !== versionOf(state, storyId)) return refuse;
       return logged(
         {
           reviews: [...state.reviews, { storyId, version, by: me.id, verdict, at }],
@@ -471,7 +637,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       const comment = state.comments.find((c) => c.id === action.id);
       if (!comment || (expert && comment.by !== me.id)) return refuse;
       return logged(
-        { comments: state.comments.map((c) => (c === comment ? { ...c, done: action.done } : c)) },
+        { comments: state.comments.map((c) => (c === comment ? { ...c, done: action.done, doneBy: me.id, doneAt: at } : c)) },
         action.done ? 'Marked a comment as solved' : 'Opened a comment again',
         comment.storyId,
       );
@@ -557,6 +723,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
       const live = { ...state.live };
       const audio = { ...state.audio };
       const withdrawn = { ...state.withdrawn };
+      const released = [...state.released, ...sent.map((s) => s.id).filter((id) => !state.released.includes(id))];
       for (const s of sent) {
         const accepted = acceptedAudio(state, s.id);
         if (accepted) audio[s.id] = accepted;
@@ -565,7 +732,7 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
         delete withdrawn[s.id];
       }
       return logged(
-        { live, audio, withdrawn, liveTranslations, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
+        { live, audio, withdrawn, released, liveTranslations, releases: [...state.releases, { at, by: me.id, stories: sent.length }] },
         `Signed off and released ${sizeOf(sent.length, translated.length)}`,
       );
     }

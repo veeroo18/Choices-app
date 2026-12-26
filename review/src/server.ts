@@ -15,7 +15,7 @@ export class Refused extends Error {
  * Goes up, here and in `api.php`, with every new kind of step. A page that was opened before an update
  * can't work out the state from steps it doesn't know, so the server asks for a reload instead.
  */
-const PAGE = '2';
+const PAGE = '3';
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let answer: Response;

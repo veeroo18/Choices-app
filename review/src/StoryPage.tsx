@@ -5,10 +5,15 @@ import { Icon } from '../../src/ui/icons';
 import { clipName, clipsOf } from './clips';
 import { Notes } from './Notes';
 import { PathMap } from './PathMap';
+import { Recognition } from './recognition';
+import { Counted, Votes } from './Votes';
 import { Player } from './Player';
 import {
   approvals,
+  canReview,
+  SUBJECT_ROLES,
   fieldsOf,
+  inField,
   isExpert,
   partsOf,
   statusOf,
@@ -19,6 +24,7 @@ import {
   type State,
 } from './rules';
 import { Server, type Dispatch } from './server';
+import { ReviewSteps } from './Welcome';
 import { StatusChip } from './StatusChip';
 import { AGE, NOTE, partName, ROLE, SUBJECT, when } from './words';
 
@@ -43,7 +49,16 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const [editing, setEditing] = useState(false);
   const [noting, setNoting] = useState(false);
   const comments = state.comments.filter((c) => c.storyId === id);
+  const author = state.people.find((p) => p.id === state.authors[id]);
   const open = comments.filter((c) => !c.done);
+  /** Tells the record once, because a review only counts after every ending. */
+  const allSeen =
+    me.role !== 'admin' &&
+    Object.keys(original.endings).every((e) => seen.includes(e)) &&
+    !state.played.some((p) => p.by === me.id && p.storyId === id);
+  useEffect(() => {
+    if (allSeen) dispatch({ type: 'played', storyId: id });
+  }, [allSeen, id]);
 
   return (
     <main className="page">
@@ -56,10 +71,19 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
           <h1>{typeset(story.title)}</h1>
           <p>
             {AGE[story.ageSet]}, {SUBJECT[story.subject].toLowerCase()}. Version {version}.
+            {author && ` Written by ${author.name}.`}
           </p>
         </div>
         <StatusChip status={statusOf(state, original)} />
       </header>
+
+      {canReview(state, original, me) && (
+        <ReviewSteps
+          seen={seen.length}
+          endings={Object.keys(story.endings).length}
+          decided={verdicts(state, id).some((r) => r.by === me.id)}
+        />
+      )}
 
       <div className="tabs" role="group" aria-label="Parts of this page">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
@@ -147,7 +171,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         </section>
 
         <aside className="col-decide">
-          <Decide {...{ original, story, state, me, dispatch, next }} />
+          <Decide {...{ original, story, state, me, dispatch, next, seen }} />
         </aside>
       </div>
     </main>
@@ -369,16 +393,23 @@ interface DecideProps {
   me: Person;
   dispatch: Dispatch;
   next?: Problem;
+  seen: string[];
 }
 
-function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
+function Decide({ original, story, state, me, dispatch, next, seen }: DecideProps) {
   const { id } = original;
+  const recognition = useContext(Recognition);
   const version = versionOf(state, id);
   const status = statusOf(state, original);
   const latest = verdicts(state, id);
   const mine = latest.find((r) => r.by === me.id);
-  const { given, needed, childExpertMissing } = approvals(state, original);
+  const { given, needed, childExpertMissing, subjectExpertMissing } = approvals(state, original);
   const nameOf = (by: string) => state.people.find((p) => p.id === by)?.name;
+  /** The reviewers who approved this text and agreed to be named. */
+  const named = latest
+    .filter((r) => r.verdict === 'approve')
+    .flatMap((r) => state.people.filter((p) => p.id === r.by && recognition.choices(p).credit))
+    .map((p) => `${p.name}, ${ROLE[p.role].toLowerCase()}`);
   return (
     <>
       <div className="panel">
@@ -386,6 +417,8 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
         <p>
           {given} of {needed} for version {version}.
           {childExpertMissing && ' One has to come from a child psychologist.'}
+          {subjectExpertMissing &&
+            ` One has to come from a ${SUBJECT_ROLES[story.subject].map((r) => ROLE[r].toLowerCase()).join(' or ')}.`}
         </p>
         <ul className="plain">
           {latest.map((r) => (
@@ -397,6 +430,7 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
             </li>
           ))}
         </ul>
+        {named.length > 0 && <p className="note">Agreed to be named in the app: {named.join(' and ')}</p>}
       </div>
 
       {me.role === 'admin' ? (
@@ -406,9 +440,29 @@ function Decide({ original, story, state, me, dispatch, next }: DecideProps) {
           <h2>Your part</h2>
           <p>You check the translations. The experts approve what the story says, but your comments on it are welcome.</p>
         </div>
+      ) : state.authors[id] === me.id ? (
+        <div className="panel strong">
+          <h2>Your story</h2>
+          <p>Other people review it. You can answer their comments, and the admin makes the changes.</p>
+        </div>
+      ) : !canReview(state, original, me) ? (
+        <div className="panel strong">
+          <h2>Outside your field</h2>
+          <p>
+            {ROLE[me.role]}s review the stories of their own field. You can comment on this one, and vote for it.
+          </p>
+        </div>
       ) : (
         <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
       )}
+
+      <Counted {...{ original, me, seen }} reviewed={Boolean(mine)} />
+      <Votes
+        {...{ original, me }}
+        reviewed={Boolean(mine)}
+        inOwnField={isExpert(me) && inField(me.role, original)}
+        own={state.authors[id] === me.id}
+      />
 
       {(status === 'listen' || status === 'ready') && (
         <Recording key={state.recordings[id].at} {...{ story, state, dispatch, status }} />

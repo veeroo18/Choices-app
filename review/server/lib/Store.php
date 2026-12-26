@@ -38,7 +38,7 @@ final class Store
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         try {
-            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'translations'")->fetch();
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'own-field'")->fetch();
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -72,13 +72,25 @@ final class Store
         }
     }
 
-    /** The steps after a number, as JSON texts, ready to send. */
-    public function events(int $after = 0): array
+    /**
+     * The steps after a number, as JSON texts, ready to send. Thanks and the wish for a fee go only to
+     * the admin and the person they are about.
+     */
+    public function events(int $after, array $me): array
     {
+        $rows = $this->run('SELECT * FROM events WHERE id > ? ORDER BY id', [$after])->fetchAll();
+        $mine = function (array $row) use ($me): bool {
+            $action = $me['role'] === 'admin' ? [] : json_decode($row['action'], true);
+            return match ($action['type'] ?? null) {
+                'fee' => $me['id'] === $row['person'],
+                'thank' => $me['id'] === $action['to'],
+                default => true,
+            };
+        };
         return array_map(
             fn ($row) => '{"id":' . $row['id'] . ',"at":' . json_encode($row['at']) . ',"by":' . json_encode($row['person'])
                 . ',"action":' . $row['action'] . '}',
-            $this->run('SELECT * FROM events WHERE id > ? ORDER BY id', [$after])->fetchAll(),
+            array_values(array_filter($rows, $mine)),
         );
     }
 
@@ -125,6 +137,10 @@ final class Store
             // The first translations came later than the site, so they are added to a record that is in use.
             if ($this->run("INSERT IGNORE INTO meta (k) VALUES ('translations')")->rowCount()) {
                 $this->addFirstTranslations();
+            }
+            // A rule that came later. The steps before it stay valid.
+            if ($this->run("INSERT IGNORE INTO meta (k) VALUES ('own-field')")->rowCount()) {
+                $this->add($this->state(), ['type' => 'ownField'], Rules::SITE);
             }
         });
     }

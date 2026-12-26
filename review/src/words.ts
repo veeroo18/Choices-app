@@ -19,6 +19,9 @@ export const ROLE: Record<Role, string> = {
   'child-psychologist': 'Child psychologist',
   psychologist: 'Psychologist',
   counsellor: 'Counsellor',
+  'finance-consultant': 'Finance consultant',
+  'cyber-expert': 'Cyber security expert',
+  'health-expert': 'Health expert',
   'language-checker': 'Language checker',
 };
 

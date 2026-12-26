@@ -58,6 +58,10 @@ npm run review:test     # tests the real site with a database of its own (needs 
 
 The approval rules exist twice, in `review/src/rules.ts` for the pages and in `review/server/lib/Rules.php` for the server. Change them together: `npm test` runs both on the same random steps when PHP is installed. The database only holds the list of allowed steps, and everything else is worked out from it.
 
+A new rule must not make an old step illegal, because the site replays all of them. Switch it on with a step of its own, as `ownField` does. Raise `PAGE` in `review/src/server.ts` and `review/server/api.php` with every new kind of step, so that open pages ask for a reload.
+
+What reviewers earn is worked out in `review/src/recognition.ts`. Thanks and the wish for a fee are sent only to the admin and the person they are about (`Store::events`). Unfinished stories stay in the writer's browser. New reviewers see `review/src/Welcome.tsx` once, and again under "How it works".
+
 Translations are checked there too, each with its own versions and approval. A changed English story makes its translations out of date. One approval by someone who is not the admin is enough, a translation never holds a release up, and the approved ones go out in the `translations` field of the release. The first files come from `src/content/translations`.
 
 To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.

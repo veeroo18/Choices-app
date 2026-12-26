@@ -1,13 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import type { AgeSet } from '../../src/content/problems';
 import { Feedback } from './Feedback';
 import { TranslationList, TranslationPage } from './Languages';
+import { Certificate, PersonPage } from './PersonPage';
 import { People, Record as RecordPage } from './People';
+import { Recognition } from './recognition';
 import { Release } from './Release';
+import { Reviewers } from './Reviewers';
 import { isExpert, TRANSLATED, translationOf, waitsFor, type Person, type State } from './rules';
 import type { Dispatch } from './server';
 import { Stories, type Filter } from './Stories';
 import { StoryPage } from './StoryPage';
+import { needsWelcome, Welcome } from './Welcome';
+import { Write } from './Write';
 
 interface Props {
   state: State;
@@ -40,6 +45,8 @@ export function useRoute() {
 /** The pages of the review site, for the real one and the click-through version. */
 export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }: Props) {
   const route = useRoute();
+  const recognition = useContext(Recognition);
+  const [welcomeDone, setWelcomeDone] = useState(false);
   const admin = me.role === 'admin';
   const [filter, setFilter] = useState<Filter>(isExpert(me) ? 'mine' : 'all');
   const [age, setAge] = useState<AgeSet | 'all'>('all');
@@ -47,11 +54,15 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
   /** `#language-mr` is a list, and `#mr-` with the id of a story is one translation. */
   const language = TRANSLATED.find((l) => route === `language-${l}` || route.startsWith(`${l}-`));
   const translated = language && state.stories.find((s) => route === `${language}-${s.id}` && translationOf(state, language, s.id));
-  const page = story || language ? 'stories' : route;
+  const person = state.people.find((p) => route === `person-${p.id}` || route === `certificate-${p.id}`);
+  const writing = route === 'write' || route.startsWith('write-');
+  const page = story || language ? 'stories' : person ? (person === me ? 'me' : 'reviewers') : writing ? (admin ? 'reviewers' : 'write') : route;
   const seenKey = `${me.id} ${story?.id}`;
   const links: [string, string][] = [
     ['stories', 'Stories'],
-    ...(admin ? ([['release', 'Release'], ['people', 'People']] as [string, string][]) : []),
+    ...(admin ? ([['release', 'Release']] as [string, string][]) : []),
+    ['reviewers', 'Reviewers'],
+    ...(isExpert(me) ? ([['write', 'Write']] as [string, string][]) : []),
     ['feedback', 'Feedback'],
     ['record', 'Record'],
   ];
@@ -63,14 +74,29 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
         </a>
         <nav aria-label="Main">
           {links.map(([to, label]) => (
-            <a key={to} href={`#${to}`} aria-current={page === to ? 'page' : undefined}>
+            <a key={to} href={`#${to}`} aria-current={page === to || (page === 'people' && to === 'reviewers') ? 'page' : undefined}>
               {label}
             </a>
           ))}
         </nav>
+        {!admin && (
+          <a className="account" href={`#person-${me.id}`} aria-current={page === 'me' ? 'page' : undefined}>
+            My page
+          </a>
+        )}
         {account}
       </header>
-      {language && translated ? (
+      {route === 'welcome' || (route === 'stories' && !welcomeDone && needsWelcome(state, me)) ? (
+        <Welcome {...{ me, state }} onDone={() => setWelcomeDone(true)} />
+      ) : person && route.startsWith('certificate-') ? (
+        <Certificate person={person} me={me} />
+      ) : person ? (
+        <PersonPage key={person.id} {...{ person, me, state }} />
+      ) : writing ? (
+        <Write key={route} {...{ route, me, state }} />
+      ) : route === 'reviewers' ? (
+        <Reviewers {...{ me, state }} />
+      ) : language && translated ? (
         <TranslationPage key={route} original={translated} {...{ language, state, me, dispatch }} />
       ) : language ? (
         <TranslationList key={language} {...{ language, state, me, dispatch }} />
@@ -86,7 +112,10 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
             const before = seen[seenKey] ?? [];
             if (!before.includes(ending)) setSeen({ ...seen, [seenKey]: [...before, ending] });
           }}
-          next={state.stories.find((s) => s.id !== story.id && waitsFor(state, s, me))}
+          next={
+            recognition.set(me).find((s) => !s.done && s.story !== story)?.story ??
+            state.stories.find((s) => s.id !== story.id && waitsFor(state, s, me))
+          }
         />
       ) : page === 'release' && admin ? (
         <Release state={state} dispatch={dispatch}>

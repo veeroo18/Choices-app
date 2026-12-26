@@ -35,12 +35,17 @@ function numbers(seed: number) {
 /** PHP writes an empty map as an empty list. */
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value).replaceAll('{}', '[]'));
 
-const stories = ['8-12', '18-40'].flatMap((age) => PROBLEMS.filter((p) => p.ageSet === age).slice(0, 2));
+const stories = ['8-12', '18-40'].flatMap((age) =>
+  ['relations', 'finances'].map((subject) => PROBLEMS.find((p) => p.ageSet === age && p.subject === subject)!),
+);
 const people = [
   { id: 'a', name: 'Admin', role: 'admin' },
   { id: 'c', name: 'Child', role: 'child-psychologist' },
   { id: 'p', name: 'Psych', role: 'psychologist' },
   { id: 'o', name: 'Other', role: 'counsellor' },
+  { id: 'f', name: 'Finance', role: 'finance-consultant' },
+  { id: 'y', name: 'Cyber', role: 'cyber-expert' },
+  { id: 'h', name: 'Health', role: 'health-expert' },
   { id: 'l', name: 'Language', role: 'language-checker' },
 ] as const;
 
@@ -82,6 +87,15 @@ function randomAction(state: State, pick: (below: number) => number, i: number):
     () => ({ type: 'closePerson', id, closed: pick(3) === 0 }),
     () => ({ type: 'removePerson', id }),
     () => ({ type: 'addPerson', person: { ...one(people), closed: undefined } }),
+    ...Array.from({ length: 4 }, () => (): Action => ({ type: 'played', storyId })),
+    ...Array.from({ length: 3 }, () => (): Action => ({ type: 'vote', id: pick(2) ? one(state.stories).id : `i${1 + pick(5)}`, on: pick(3) > 0 })),
+    () => ({ type: 'idea', text: `Idea ${i}` }),
+    () => ({ type: 'choices', choices: { listed: pick(2) === 0, credit: pick(2) === 0 } }),
+    () => ({ type: 'fee', talk: pick(2) === 0 }),
+    () => ({ type: 'thank', to: id, text: `Thanks ${i}` }),
+    () => ({ type: 'limits', limits: { vote: 1 + pick(2), write: 1 + pick(2) } }),
+    () => ({ type: 'ownField' }),
+    () => ({ type: 'sendStory', story: { ...one(stories), id: `written-${pick(5)}` } }),
     () => ({ type: 'link', id }),
     () => ({ type: 'addStories', stories: [one(stories)] }),
   ];
@@ -102,7 +116,7 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
   const allowed: boolean[] = [];
   const checks: unknown[] = [];
   for (let i = 0; i < 1500; i++) {
-    if (!steps[i]) steps.push({ me: pick(2) ? 'a' : people[pick(people.length)].id, action: randomAction(state, pick, i), at: at(i) });
+    if (!steps[i]) steps.push({ me: pick(20) === 0 ? SITE.id : pick(2) ? 'a' : people[pick(people.length)].id, action: randomAction(state, pick, i), at: at(i) });
     const { me, action, at: time } = steps[i];
     const next = reduce(state, action, state.people.find((p) => p.id === me) ?? SITE, time);
     allowed.push(next !== state);
@@ -131,6 +145,6 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
 
 it.skipIf(!php)('has tried every step in those rounds', () => {
   expect([...covered].sort()).toEqual(
-    ['addPerson', 'addStories', 'addTranslations', 'closePerson', 'comment', 'edit', 'feedback', 'heard', 'link', 'notes', 'record', 'release', 'removePerson', 'review', 'reviewTranslation', 'settings', 'solve', 'translate', 'withdraw'],
+    ['addPerson', 'addStories', 'addTranslations', 'choices', 'closePerson', 'comment', 'edit', 'fee', 'feedback', 'heard', 'idea', 'limits', 'link', 'notes', 'ownField', 'played', 'record', 'release', 'removePerson', 'review', 'reviewTranslation', 'sendStory', 'settings', 'solve', 'thank', 'translate', 'vote', 'withdraw'],
   );
 });

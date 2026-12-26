@@ -13,7 +13,7 @@ class Browser {
   async call(path, body, { method = 'POST', headers = {} } = {}) {
     const answer = await fetch(site + path, {
       method,
-      headers: { Origin: site, 'Content-Type': 'application/json', 'X-Page': '2', Cookie: this.cookie, ...headers },
+      headers: { Origin: site, 'Content-Type': 'application/json', 'X-Page': '3', Cookie: this.cookie, ...headers },
       body: method === 'GET' ? undefined : body instanceof Uint8Array ? body : JSON.stringify(body),
     });
     for (const c of answer.headers.getSetCookie()) {
@@ -41,8 +41,8 @@ const experts = {};
 const nobody = new Browser();
 let key;
 const approve = (storyId, version = 1) => ({ type: 'review', storyId, version, verdict: 'approve' });
-const kid = month.find((s) => s.ageSet === '8-12').id;
-const grown = month.find((s) => s.ageSet === '18-40').id;
+const kid = month.find((s) => s.ageSet === '8-12' && s.subject === 'relations').id;
+const grown = month.find((s) => s.ageSet === '18-40' && s.subject === 'relations').id;
 const mp3 = (text) => Buffer.concat([Buffer.from('ID3'), Buffer.from(text)]);
 
 test('shows nothing to someone who is not logged in', async () => {
@@ -79,7 +79,7 @@ test('lets the admin in once with the first link, and only with a second step', 
 });
 
 test('invites reviewers with links that work once', async () => {
-  for (const [name, role] of [['Child', 'child-psychologist'], ['Psych', 'psychologist'], ['Lang', 'language-checker']]) {
+  for (const [name, role] of [['Child', 'child-psychologist'], ['Psych', 'psychologist'], ['Money', 'finance-consultant'], ['Cyber', 'cyber-expert'], ['Lang', 'language-checker']]) {
     const [added] = (await admin.act({ type: 'addPerson', person: { id: 'admin', name, role } }, 0)).body.slice(-1);
     const id = added.action.person.id;
     assert.notEqual(id, 'admin');
@@ -104,6 +104,7 @@ test('keeps every role to its own steps', async () => {
   const { Psych } = experts;
   const other = '18-40-finances-just-in-case';
   assert.equal((await admin.act(approve(kid))).status, 409);
+  assert.equal((await Psych.act(approve(other))).status, 409, 'outside their profession');
   const change = { type: 'edit', storyId: kid, version: 1, changes: [{ path: ['title'], value: 'x' }] };
   for (const action of [
     change,
@@ -134,7 +135,7 @@ test('keeps every role to its own steps', async () => {
 });
 
 test('asks a page from before an update to reload', async () => {
-  const old = { headers: { 'X-Page': '1' } };
+  const old = { headers: { 'X-Page': '2' } };
   assert.equal((await admin.call('/api/events', null, { method: 'GET', ...old })).status, 426);
   assert.equal((await admin.call('/api/act', { action: approve(kid) }, old)).status, 426);
 });
@@ -272,7 +273,7 @@ test('releases only what is approved, without names, comments or drafts', async 
   await admin.act({ type: 'settings', settings: { under18: 2, adults: 1, waitForAudio: false } });
   await Child.act({ type: 'comment', storyId: kid, part: '1', text: 'A private note', must: false });
   const waiting = month.filter((s) => s.id !== kid);
-  for (const s of waiting) await Promise.all([Child, Psych].map((b) => b.act(approve(s.id, s.id === grown ? 2 : 1))));
+  for (const s of waiting) await Promise.all(Object.values(experts).map((b) => b.act(approve(s.id, s.id === grown ? 2 : 1))));
   assert.equal((await admin.act({ type: 'release' })).status, 200);
 
   const { body: latest, headers } = await nobody.get('/release/latest.json');
@@ -302,6 +303,49 @@ test('releases only what is approved, without names, comments or drafts', async 
   assert.deepEqual(next.translations, {});
   assert.equal((await fetch(`${site}/release/${latest.file}`)).status, 404);
   assert.equal((await fetch(sound)).status, 404);
+});
+
+test('opens votes and story writing to those who have earned them', async () => {
+  const { Child, Psych, Cyber } = experts;
+  const seen = month.find((s) => s.ageSet === '18-40' && s.subject === 'cyber-security');
+  const vote = (id, on = true) => ({ type: 'vote', id, on });
+  assert.equal((await Cyber.act({ type: 'limits', limits: { vote: 1, write: 1 } })).status, 409);
+  assert.equal((await admin.act({ type: 'limits', limits: { vote: 0, write: 1 } })).status, 422);
+  assert.equal((await admin.act({ type: 'limits', limits: { vote: 1, write: 1 } })).status, 200);
+  assert.equal((await Cyber.act(vote(grown))).status, 409, 'nothing was played to every ending yet');
+  assert.equal((await Cyber.act({ type: 'played', storyId: seen.id })).status, 200);
+  assert.equal((await Cyber.act({ type: 'played', storyId: seen.id })).status, 409);
+  assert.equal((await Cyber.act({ type: 'played', storyId: 'no-such-story' })).status, 409);
+  assert.equal((await Cyber.act(vote(grown))).status, 200);
+  assert.equal((await Cyber.act(vote(grown))).status, 409);
+  assert.equal((await Cyber.act(vote(seen.id))).status, 409, 'their own profession');
+  assert.equal((await Psych.act({ type: 'idea', text: 'A <b>situation</b>' })).status, 200);
+  assert.equal((await Cyber.act(vote('i1'))).status, 200);
+  assert.equal((await Cyber.act(vote('no-such-thing'))).status, 409);
+
+  const written = { ...seen, id: '18-40-cyber-security-r1' };
+  const { source, ...without } = written;
+  assert.equal((await Psych.act({ type: 'sendStory', story: { ...written, id: 'x-1' } })).status, 409);
+  assert.equal((await Cyber.act({ type: 'sendStory', story: without })).status, 422);
+  assert.equal((await Cyber.act({ type: 'sendStory', story: null })).status, 422);
+  assert.equal((await Cyber.act({ type: 'sendStory', story: written })).status, 200);
+  assert.equal((await Cyber.act(approve(written.id))).status, 409, 'nobody approves their own story');
+  assert.equal((await Child.act(approve(written.id))).status, 409);
+});
+
+test('shows thanks and the wish for a fee only to the two people they are between', async () => {
+  const { Child, Psych } = experts;
+  assert.equal((await Child.act({ type: 'fee', talk: true })).status, 200);
+  assert.equal((await Child.act({ type: 'thank', to: Psych.id, text: 'x' })).status, 409);
+  assert.equal((await admin.act({ type: 'thank', to: Child.id, text: 'Thank you' })).status, 200);
+  await Child.act({ type: 'choices', choices: { listed: false, credit: true, more: 'x' } });
+  const kinds = async (browser) =>
+    (await browser.get('/api/events')).body.map((e) => e.action.type).filter((t) => ['fee', 'thank', 'choices'].includes(t));
+  assert.deepEqual(await kinds(Child), ['fee', 'thank', 'choices']);
+  assert.deepEqual(await kinds(admin), ['fee', 'thank', 'choices']);
+  assert.deepEqual(await kinds(Psych), ['choices']);
+  const answer = (await Psych.act({ type: 'comment', storyId: grown, part: '1', text: 'x', must: false }, 0)).body;
+  assert.ok(!answer.some((e) => ['fee', 'thank'].includes(e.action.type)));
 });
 
 test('stops a person at once when their access is closed', async () => {
