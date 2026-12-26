@@ -52,7 +52,7 @@ it('counts each step of a first play once, and no replay', () => {
   const play: Action[] = [swipe, swipe, swipe, swipe, { type: 'show', stage: 'card' }, swipe, { type: 'show', stage: 'path' }];
   const steps = act({ type: 'openStory', storyId: story }, { type: 'begin' }, ...play);
   expect(steps).toEqual(['start', '1', '2', '3', '4', 'end'].map((step) => ({ story, step })));
-  expect(act({ type: 'replay', from: 'start' }, ...play)).toEqual([]);
+  expect(act({ type: 'replay' }, { type: 'begin' }, ...play)).toEqual([]);
 });
 
 it('names each step for Google, replays too, and never what was chosen', () => {
@@ -62,7 +62,7 @@ it('names each step for Google, replays too, and never what was chosen', () => {
     const swipe: Action = { type: 'swipe', side };
     const play: Action[] = [swipe, swipe, swipe, swipe, { type: 'show', stage: 'card' }, swipe, { type: 'show', stage: 'path' }];
     const all: Action[] = [
-      { type: 'openStory', storyId: story }, { type: 'begin' }, ...play, { type: 'replay', from: 'start' }, ...play,
+      { type: 'openStory', storyId: story }, { type: 'begin' }, ...play, { type: 'replay' }, { type: 'begin' }, ...play,
       { type: 'closeStory' }, { type: 'openStory', storyId: story }, { type: 'begin' }, { type: 'closeStory' },
     ];
     return all.flatMap((action) => {

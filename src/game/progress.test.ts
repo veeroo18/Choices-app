@@ -9,6 +9,7 @@ import {
   reduce,
   skillLevels,
   STORIES_PER_SUBJECT,
+  storyPoints,
   unfinishedStories,
   weekIndex,
   weekView,
@@ -104,10 +105,24 @@ it('plays a story through the pause to the ending and remembers it', () => {
 it('does not raise skills again for the same decisions', () => {
   const story = weekView(player(start()), '18-40', FRIDAY).stories[0];
   const once = play(start(), story.id);
-  const twice = run(once, { type: 'replay', from: 'start' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
+  const twice = run(once, { type: 'replay' }, { type: 'begin' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
   expect(skillLevels(player(twice).stories)).toEqual(skillLevels(player(once).stories));
   expect(player(twice).secondThoughts).toBe(1);
-  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [], firstFinish: false });
+  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [], firstFinish: false, newEnding: false });
+});
+
+it('starts a replay from the beginning, and gives a point only for the first finish', () => {
+  const story = weekView(player(start()), '18-40', FRIDAY).stories[0];
+  const once = play(start(), story.id);
+  expect(storyPoints(player(once))).toBe(1);
+  const again = run(once, { type: 'show', stage: 'done' }, { type: 'replay' });
+  expect(player(again).session).toEqual({ storyId: story.id, swipes: [], stage: 'opening' });
+  // The other answers all the way, to another ending.
+  const other = run(again, { type: 'begin' }, right, right, right, left, { type: 'show', stage: 'card' }, right);
+  expect(player(other).session!.gained).toMatchObject({ firstFinish: false, newEnding: true });
+  expect(player(other).stories[story.id].endings).toHaveLength(2);
+  expect(storyPoints(player(other))).toBe(1);
+  expect(storyPoints(player(play(other, weekView(player(other), '18-40', FRIDAY).stories[1].id)))).toBe(2);
 });
 
 it('reports the levels that a story raised', () => {

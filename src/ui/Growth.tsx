@@ -7,6 +7,7 @@ import {
   newThisWeek,
   nextStory,
   skillLevels,
+  storyPoints,
   unfinishedStories,
   weekView,
   type Action,
@@ -31,7 +32,7 @@ interface PictureProps {
 /** The picture that gains one thing with each finished story, and what is written below it. */
 export function GrowthPicture({ age, player, fresh = false, children }: PictureProps) {
   const { strings } = useText();
-  const stories = Math.min(Object.keys(player.stories).length, PICTURE_SIZE);
+  const stories = Math.min(storyPoints(player), PICTURE_SIZE);
   const svg = useMemo(() => growthPicture({ age, stories, fresh: fresh ? 1 : 0 }), [age, stories, fresh]);
   return (
     <section className="g-hero" data-in>
@@ -81,7 +82,7 @@ export function Growth({ age, player, today, dispatch }: Props) {
   const added = newThisWeek(player);
   const earned = earnedBadges(player, age);
   const coming = BADGES.find((badge) => !earned.includes(badge));
-  const complete = Object.keys(player.stories).length >= PICTURE_SIZE;
+  const complete = storyPoints(player) >= PICTURE_SIZE;
 
   const next = nextStory(player, age, today);
   const shown = next && storyIn(next, language);
@@ -92,7 +93,13 @@ export function Growth({ age, player, today, dispatch }: Props) {
 
   return (
     <div className="page g-page">
-      <FocusedHeading>{strings.growthTitle}</FocusedHeading>
+      <div className="g-line">
+        <FocusedHeading>{strings.growthTitle}</FocusedHeading>
+        <span className="points">
+          <Icon name="point" />
+          {strings.points(storyPoints(player))}
+        </span>
+      </div>
       <GrowthPicture age={age} player={player}>
         <p>{complete ? strings.growthFull : strings.growthAdds}</p>
         {added.stories > 0 && (

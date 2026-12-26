@@ -2,8 +2,8 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import type { Language } from '../content/languages';
 import { FIRST_CARD, HELPLINES, type AgeSet, type Problem } from '../content/problems';
 import { isWithdrawn, storyById, storyIn } from '../content/subjects';
-import { skillLevels, weekView, type Action, type Player, type Session } from '../game/progress';
-import { follow, swipesToNewEnding, totalSwipes, type Position, type Side } from '../game/story';
+import { skillLevels, storyPoints, weekView, type Action, type Player, type Session } from '../game/progress';
+import { follow, totalSwipes, type Position, type Side } from '../game/story';
 import { FocusedHeading } from './FocusedHeading';
 import { BadgePicture, GrowthPicture, SkillBar } from './Growth';
 import { Icon } from './icons';
@@ -148,10 +148,10 @@ function Decision({
   const choose = (side: Side) => {
     dispatch({ type: 'swipe', side });
     if (isFirstThought) sounds('pause');
-    // Let the note of the last swipe ring before the tune ends.
+    // Let the card slide away before the notes of the ending.
     else if (!problem.cards[card[side].next]) setTimeout(() => sounds('ending'), 250);
   };
-  const onLeave = (side: Side) => sounds(`swipe-${side}`, session.swipes.length);
+  const onLeave = (side: Side) => sounds(`swipe-${side}`);
   const { ref, handlers, flyOut } = useSwipe(choose, { turns: isFirstThought, onLeave });
   // Keyboards and screen readers click with detail 0. They get the answer without the motion.
   const onClick = (side: Side) => (event: MouseEvent) => {
@@ -319,24 +319,31 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
 function Done({ age, player, problem, session, today, dispatch }: StageProps) {
   const { badges, byAge, helplines, skills, strings } = useText();
   const found = player.stories[problem.id]?.endings ?? [];
-  const total = Object.keys(problem.endings).length;
-  const canFindMore = swipesToNewEnding(problem, session.swipes, found) !== null;
+  const endings = Object.keys(problem.endings);
+  const canFindMore = endings.some((id) => !found.includes(id));
+  const { firstFinish, newEnding } = session.gained ?? {};
+  const foundAnother = newEnding && !firstFinish;
+  const point = firstFinish ? strings.pointEarned(storyPoints(player)) : '';
   const { done, stories } = weekView(player, age, today);
   const levels = session.gained?.levels ?? [];
   const newBadges = session.gained?.badges ?? [];
-  const [top] = levels;
   const lastCard = follow(problem, session.swipes).steps.at(-1)?.cardId;
-  const skill = top?.skill ?? problem.cards[lastCard ?? FIRST_CARD].skill;
-  const title = top
-    ? strings.levelUp(skills[top.skill].name, top.level)
-    : canFindMore
-      ? strings.storyFinished
-      : strings.allEndings;
+  const skill = levels[0]?.skill ?? problem.cards[lastCard ?? FIRST_CARD].skill;
+  const levelLines = levels.map(({ skill, level }) => strings.levelUp(skills[skill].name, level));
+  const endingLine = canFindMore ? strings.newEnding : strings.allEndings;
+  // A replay is for its new ending, so that comes first there.
+  const [title, ...more] = [
+    ...(foundAnother ? [endingLine] : []),
+    ...levelLines,
+    ...(levelLines.length || foundAnother ? [] : [canFindMore ? strings.storyFinished : strings.allEndings]),
+  ];
   const text = sentences([
     title,
-    ...levels.slice(1).map(({ skill, level }) => strings.levelUp(skills[skill].name, level)),
+    point,
+    ...more,
     ...newBadges.map((badge) => `${strings.newBadge}: ${badges[badge].name}`),
     ...(problem.help ? [strings.helpTitle, ...problem.help.map((l) => `${HELPLINES[l].phone}: ${helplines[l]}`)] : []),
+    strings.endingsFound(found.length, endings.length),
     strings.doneOf(done, stories.length),
   ]);
   useReadAloud(text, age, player);
@@ -352,8 +359,14 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
       </header>
       <div className="level">
         <FocusedHeading>{title}</FocusedHeading>
-        {levels.slice(1).map(({ skill, level }) => (
-          <p key={skill}>{strings.levelUp(skills[skill].name, level)}</p>
+        {point && (
+          <p className="point" data-in>
+            <Icon name="point" />
+            {point}
+          </p>
+        )}
+        {more.map((line) => (
+          <p key={line}>{line}</p>
         ))}
         <div className="g-page level-picture">
           <GrowthPicture age={age} player={player} fresh={session.gained?.firstFinish}>
@@ -399,19 +412,26 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
           )}
         </section>
       )}
-      <section className="panel row">
-        <span>
+      <section className="panel stack-small">
+        <div className="row">
+          <strong>{strings.endingsFound(found.length, endings.length)}</strong>
+          <span className="ending-marks" aria-hidden="true">
+            {endings.map((id, i) => (
+              <i key={id} data-found={i < found.length} />
+            ))}
+          </span>
+        </div>
+        <div className="row">
           <strong>{strings.doneOf(done, stories.length)}</strong>
-          <span className="small">{strings.endingsFound(found.length, total)}</span>
-        </span>
-        <WeekMarks done={done} total={stories.length} />
+          <WeekMarks done={done} total={stories.length} />
+        </div>
       </section>
       <div className="bottom">
         <button className="main" onClick={finish}>
           {byAge[age].finish}
         </button>
         {canFindMore && (
-          <button className="quiet" onClick={() => dispatch({ type: 'replay', from: 'newEnding' })}>
+          <button className="quiet" onClick={() => dispatch({ type: 'replay' })}>
             {byAge[age].otherEnding}
           </button>
         )}

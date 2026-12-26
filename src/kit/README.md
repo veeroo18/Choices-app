@@ -7,7 +7,7 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 | `tokens.css` | Colours, type and shape under `[data-age="8-12"]`, `"13-17"`, `"18-40"`, `"41-75"` |
 | `scenes.js`, `scenes.d.ts` | Pictures and subject icons as SVG strings |
 | `scenes.css` | The gentle loops inside the pictures. Import once |
-| `sounds.js`, `sounds.d.ts` | `play(name, age, { n })` and `vibrate(name)` |
+| `sounds.js`, `sounds.d.ts` | `play(name, age)` and `vibrate(name)` |
 
 ## Pictures
 - `scene({ age, storyId, at })`. The first three stories per age have a picture for every card and ending. The other 36 have a cover plus one picture for the second half. Anything unknown gets its subject's picture.
@@ -19,14 +19,15 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 
 ## Growth page
 - `growth.js` draws the picture that grows (`growthPicture`), the skill icons and the badges. `growth.css` lays out the page and needs `tokens.css`.
-- Each finished story adds one of 12 things to the picture. The next one is shown faintly. Nothing is taken away, and replays add nothing.
+- Each finished story adds one of 12 things to the picture. The next one is shown faintly. Nothing is taken away, and replays add nothing. A finished story is also 1 point, and points go on after the picture is full.
 - Pass `fresh: 1` only right after a story, so the new thing settles in once. Calmer motion makes it a fade.
 - After 12 stories the picture is complete. A second picture is not drawn yet.
 - The app builds the page in `src/ui/Growth.tsx`. `growthPage.js` builds the same page for the design canvas and stays in the design folder.
 
 ## Sounds
-- `play('swipe-left', age, { n })` with `n` = 0 to 4. The five swipes play a tune and `ending` finishes it. Without `n`, each swipe plays the first note.
-- Left and right are equally loud and the same note. Every ending sounds the same. Please keep it so: no sound for a wrong choice, none that calls the player back.
+- `play('swipe-left', age)` is the soft slide of a card, and `play('tap', age)` a light tap for buttons. Both are made of filtered noise and dull tones, differ a little per age and vary a little each time.
+- `ending`, `level`, `badge` and `week` have a few notes.
+- Left and right are equally loud and the same sound. Every ending sounds the same. Please keep it so: no sound for a wrong choice, none that calls the player back.
 - `pause` lasts 3 seconds, as long as the pause itself.
 - Call it from a tap or swipe. Use `quiet: true` while a card is read aloud. Vibration needs its own switch; iPhones do not support it.
 
