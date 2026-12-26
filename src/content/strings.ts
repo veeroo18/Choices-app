@@ -42,28 +42,28 @@ const SUBJECTS: Record<SubjectId, string> = {
 const GUIDE_CHILD = {
   guideTry: (name: string) => `${name}, try a swipe!`,
   guideBoth: [
-    'Someone else may like the other one, and that’s fine too. In a story, choose what you would really do.',
-    'Before the last choice, the story waits a moment. Then you can keep your first answer or change it.',
+    'Choose what you would really do.',
+    'Before the last choice, you get a moment to think again.',
   ],
 };
 const GUIDE = {
   guideTry: (name: string) => `${name}, try a swipe`,
   guideBoth: [
-    'Someone else would pick the other one, and that’s fine. In a story, left and right never mean wrong and right, so choose what you’d really do.',
-    'Before the last choice, the story pauses. You can keep your first thought or change it.',
+    'Choose what you’d really do.',
+    'Before the last choice, you get a moment to think again.',
   ],
 };
 
 export const byAge: Record<AgeSet, AgeStrings> = {
   '8-12': {
     label: '8 to 12',
-    tone: 'Bright picture stories, read aloud',
+    tone: 'Picture stories, read aloud',
     week: 'Your 3 stories',
     weekDone: 'All done!',
     start: 'Start the story',
     nameAsk: ['Hey there! Can I call you', '?'],
     nameNote:
-      'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
+      'Don’t worry, it stays only on this phone. Change it or delete everything anytime in Settings. Just don’t use your full name.',
     ...GUIDE_CHILD,
     pauseTitle: 'Hold on a moment',
     swipeHint: 'Swipe or tap to choose',
@@ -81,13 +81,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
   },
   '13-17': {
     label: '13 to 17',
-    tone: 'Group chats, friends and first money',
+    tone: 'Friends, group chats, first money',
     week: 'This week',
     weekDone: 'All done',
     start: 'Open the story',
     nameAsk: ['Hey! Can I call you', '?'],
     nameNote:
-      'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
+      'Don’t worry, it stays only on this phone. Change it or delete everything anytime in Settings. Just don’t use your full name.',
     ...GUIDE,
     pauseTitle: 'Leave it on read for a sec',
     swipeHint: 'Swipe or tap to choose',
@@ -97,13 +97,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
   },
   '18-40': {
     label: '18 to 40',
-    tone: 'Work, money and the people around you',
+    tone: 'Work, money and people',
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
     nameAsk: ['Hey there! Can I call you', '?'],
     nameNote:
-      'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
+      'Don’t worry, it stays on this phone unless you say we can see it. Change it or delete everything anytime in Settings.',
     ...GUIDE,
     pauseTitle: 'Before you answer',
     swipeHint: 'Swipe or tap to choose',
@@ -113,13 +113,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
   },
   '41-75': {
     label: '41 to 75',
-    tone: 'Larger text and an unhurried pace',
+    tone: 'Larger text, no rush',
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
     nameAsk: ['Hello there! May I call you', '?'],
     nameNote:
-      'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
+      'Don’t worry, it stays on this phone unless you say we can see it. Change it or delete everything anytime in Settings.',
     ...GUIDE,
     pauseTitle: 'Take your time',
     swipeHint: 'Swipe the card, or press a button',
@@ -162,9 +162,11 @@ export const strings = {
   onlyEnglish: 'In English for now',
   storyInEnglish: 'This story is not in your language yet, so it plays in English.',
 
+  welcome: 'Welcome!',
+  welcomeWhy: 'Short stories for tricky moments in real life.',
   ageTitle: 'Who is playing?',
-  ageSubtitle: 'Pick an age. The stories, colours and text size change to fit.',
-  ageBack: 'You can switch at any time. Each age keeps its own progress.',
+  ageSubtitle: 'The stories, colours and text size change to fit.',
+  ageBack: 'Each age keeps its own progress.',
 
   parentTitle: 'A quick note for a parent or guardian',
   parentPoints: [
@@ -191,18 +193,33 @@ export const strings = {
 
   guideStep: (n: number, total: number) => `Step ${n} of ${total}`,
   guideSkip: 'Skip',
+  /** Why the app exists, and what a story is. */
+  guideWhyTitle: 'Practise here, choose better in real life',
+  guideWhy: [
+    'Tricky moments come without warning.',
+    'Try them here first, as stories. Nothing goes wrong for real.',
+  ],
+  guidePlan: '3 stories a week, about 3 minutes each',
+  guideStoryTitle: 'A story is a moment from real life',
+  guideExample: 'For example',
+  guideStory: 'You choose what happens next.',
   /** The practice card. Neither answer may sound better than the other. */
   guideCard: 'Which do you like more?',
   guideLeft: 'Mornings',
   guideRight: 'Evenings',
   guideBothTitle: 'There’s no wrong side',
   guidePick: 'Your pick',
-  guideEndTitle: 'The end shows what happened',
-  guideEnd: ['You see what each choice led to, and which ones were safer.', 'You can play a story again to find another ending.'],
-  guideLater: 'You can open this again in Settings.',
+  guideEndTitle: 'Every story has 4 endings',
+  guideEnd: [
+    'Your choices lead to one. Then you see why, and what was safer.',
+    'Play again another way to find the others.',
+    'Each story you finish gives 1 point.',
+  ],
+  guideLater: 'Find this again in Settings.',
   guideDone: 'Pick my subjects',
   guideClose: 'Done',
-  guideSetting: 'How the app works',
+  guideSetting: 'What this app is for',
+  guideLink: 'What is this app for?',
   guideShow: 'Show',
 
   pickTitle: (n: number) => `Pick ${n} subjects`,

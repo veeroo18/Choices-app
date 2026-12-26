@@ -1,11 +1,12 @@
-import { useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import type { AgeSet } from '../content/problems';
-import { WEEKS_KEPT, type Action, type Player } from '../game/progress';
+import { INCLUDED_SUBJECT, pickableSubjects, storiesOf, storyIn } from '../content/subjects';
+import type { Action, Player } from '../game/progress';
 import type { Side } from '../game/story';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { Lens } from './Lens';
-import { Road } from './Road';
+import { Picture, SubjectPicture } from './Picture';
 import { useReadAloud } from './speech';
 import { Speaker } from './Story';
 import { useText } from './text';
@@ -13,8 +14,7 @@ import { useFreshScreen } from './useFreshScreen';
 import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
 
-const STEPS = 3;
-const ROAD: Side[] = ['left', 'right', 'left'];
+const STEPS = 5;
 
 interface Props {
   age: AgeSet;
@@ -23,31 +23,31 @@ interface Props {
 }
 
 interface StepProps extends Props {
-  /** The answer on the practice card, once there is one. */
-  picked: Side;
   onBack: () => void;
   onNext: () => void;
 }
 
-/** How the app works, in three steps, for a new player. The settings open it again. */
+/** What the app is for and how it works, one idea on each page. The settings and the week open it again. */
 export function Guide(props: Props) {
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<Side>('left');
   const ref = useFreshScreen(String(step));
-  const turn = { ...props, picked, onBack: () => setStep(step - 1), onNext: () => setStep(step + 1) };
+  const turn = { ...props, onBack: () => setStep(step - 1), onNext: () => setStep(step + 1) };
   return (
     <section className="guide" ref={ref}>
-      {step === 1 && (
+      {step === 1 && <Why {...turn} />}
+      {step === 2 && <WhatIsAStory {...turn} />}
+      {step === 3 && (
         <Try
-          {...props}
+          {...turn}
           onPick={(side) => {
             setPicked(side);
-            setStep(2);
+            setStep(4);
           }}
         />
       )}
-      {step === 2 && <Both {...turn} />}
-      {step === 3 && <End {...turn} />}
+      {step === 4 && <Both {...turn} picked={picked} />}
+      {step === 5 && <Endings {...turn} />}
     </section>
   );
 }
@@ -77,6 +77,77 @@ function Bar({ age, player, dispatch, step, text, onBack }: Props & { step: numb
   );
 }
 
+interface PageProps extends StepProps {
+  step: number;
+  title: string;
+  /** What is read aloud after the title. */
+  text: string;
+  children: ReactNode;
+}
+
+function Page({ step, title, text, children, onBack, onNext, ...props }: PageProps) {
+  const { strings } = useText();
+  const last = step === STEPS;
+  // Someone who opened it again goes back to where they were.
+  const again = props.player.picks.length > 0;
+  return (
+    <div className="play">
+      <Bar {...props} step={step} text={`${title}. ${text}`} onBack={step > 1 ? onBack : undefined} />
+      <FocusedHeading className="center">{title}</FocusedHeading>
+      {children}
+      {last && !again && <p className="small center">{strings.guideLater}</p>}
+      <div className="bottom sticky">
+        <button className="main" onClick={last ? () => props.dispatch({ type: 'guide', open: false }) : onNext}>
+          {!last ? strings.next : again ? strings.guideClose : strings.guideDone}
+          {!(last && again) && <Icon name="right" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const Lines = ({ lines }: { lines: string[] }) => lines.map((line) => <p key={line}>{line}</p>);
+
+function Why(props: StepProps) {
+  const { byAge, strings } = useText();
+  const { age } = props;
+  return (
+    <Page {...props} step={1} title={strings.guideWhyTitle} text={[...strings.guideWhy, `${strings.guidePlan}.`].join(' ')}>
+      <div className="panel guide-panel" data-in>
+        <ul className="moments">
+          {[INCLUDED_SUBJECT, ...pickableSubjects(age).slice(0, 2)].map((subject) => (
+            <li key={subject}>
+              <SubjectPicture age={age} subject={subject} />
+              <span className="small">{byAge[age].subjects[subject]}</span>
+            </li>
+          ))}
+        </ul>
+        <Lines lines={strings.guideWhy} />
+        <strong>{strings.guidePlan}</strong>
+      </div>
+    </Page>
+  );
+}
+
+/** Shows how the first story of this age begins. */
+function WhatIsAStory(props: StepProps) {
+  const { language, strings } = useText();
+  const story = storiesOf(props.age, INCLUDED_SUBJECT)[0];
+  const shown = storyIn(story, language);
+  const { title, opening } = shown ?? story;
+  return (
+    <Page {...props} step={2} title={strings.guideStoryTitle} text={`${strings.guideExample}: ${opening} ${strings.guideStory}`}>
+      <div className="panel guide-story" data-in>
+        <Picture age={props.age} storyId={story.id} subject={story.subject} at="cover" />
+        <p className="small topic">{strings.guideExample}</p>
+        <h2 lang={shown ? undefined : 'en'}>{title}</h2>
+        <p lang={shown ? undefined : 'en'}>{opening}</p>
+      </div>
+      <p>{strings.guideStory}</p>
+    </Page>
+  );
+}
+
 /** Morning on one side and evening on the other, in the colours of the two answers. */
 function DayPicture() {
   return (
@@ -96,7 +167,7 @@ function DayPicture() {
   );
 }
 
-function Try({ age, player, dispatch, onPick }: Props & { onPick: (side: Side) => void }) {
+function Try({ age, player, dispatch, onBack, onPick }: StepProps & { onPick: (side: Side) => void }) {
   const { byAge, strings } = useText();
   const sounds = useSounds(age, player);
   const onLeave = (side: Side) => sounds(`swipe-${side}`);
@@ -112,7 +183,7 @@ function Try({ age, player, dispatch, onPick }: Props & { onPick: (side: Side) =
   const text = `${title}. ${strings.guideCard} ${strings.either(labels.left, labels.right)}`;
   return (
     <div className="play">
-      <Bar age={age} player={player} dispatch={dispatch} step={1} text={text} />
+      <Bar {...{ age, player, dispatch, onBack }} step={3} text={text} />
       <FocusedHeading className="center">{title}</FocusedHeading>
       <div className="deck">
         <article className="card" ref={ref} data-testid="card" {...handlers}>
@@ -135,14 +206,12 @@ function Try({ age, player, dispatch, onPick }: Props & { onPick: (side: Side) =
   );
 }
 
-function Both({ age, player, dispatch, picked, onBack, onNext }: StepProps) {
+function Both({ picked, ...props }: StepProps & { picked: Side }) {
   const { byAge, strings } = useText();
-  const { guideBoth } = byAge[age];
+  const { guideBoth } = byAge[props.age];
   return (
-    <div className="play">
-      <Bar {...{ age, player, dispatch, onBack }} step={2} text={[`${strings.guideBothTitle}.`, ...guideBoth].join(' ')} />
-      <FocusedHeading className="center">{strings.guideBothTitle}</FocusedHeading>
-      <div className="panel guide-both" data-in>
+    <Page {...props} step={4} title={strings.guideBothTitle} text={guideBoth.join(' ')}>
+      <div className="panel guide-panel" data-in>
         <div className="pause-lens">
           <Lens overlap={1} tight core />
           <p>
@@ -150,46 +219,38 @@ function Both({ age, player, dispatch, picked, onBack, onNext }: StepProps) {
             <strong>{picked === 'left' ? strings.guideLeft : strings.guideRight}</strong>
           </p>
         </div>
-        {guideBoth.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+        <Lines lines={guideBoth} />
       </div>
-      <div className="bottom sticky">
-        <button className="main" onClick={onNext}>
-          {strings.next}
-          <Icon name="right" />
-        </button>
-      </div>
-    </div>
+    </Page>
   );
 }
 
-function End({ age, player, dispatch, onBack }: StepProps) {
-  const { strings } = useText();
-  const lines = [...strings.guideEnd, strings.weekNote(WEEKS_KEPT)];
-  // Someone who opened it from the settings goes back there.
-  const again = player.picks.length > 0;
+/** One beginning, four endings, and the way that one player took. */
+function EndingsPicture() {
   return (
-    <div className="play">
-      <Bar {...{ age, player, dispatch, onBack }} step={3} text={[`${strings.guideEndTitle}.`, ...lines].join(' ')} />
-      <FocusedHeading className="center">{strings.guideEndTitle}</FocusedHeading>
-      <ol className="panel path">
-        {lines.map((line, i) => (
-          <li key={line} data-in>
-            <Road sides={ROAD} index={i} />
-            <div>
-              <p>{line}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      {!again && <p className="small center">{strings.guideLater}</p>}
-      <div className="bottom sticky">
-        <button className="main" onClick={() => dispatch({ type: 'guide', open: false })}>
-          {again ? strings.guideClose : strings.guideDone}
-          {!again && <Icon name="right" />}
-        </button>
+    <svg className="endings" aria-hidden="true" viewBox="0 0 320 180">
+      <path d="M160 24C160 60 84 50 84 92M160 24C160 60 236 50 236 92M84 92C84 124 40 118 40 150M84 92C84 124 120 118 120 150M236 92C236 124 200 118 200 150M236 92C236 124 280 118 280 150" />
+      <path className="taken" d="M160 24C160 60 236 50 236 92C236 124 200 118 200 150" />
+      <circle className="start" cx="160" cy="24" r="14" />
+      <circle className="left" cx="84" cy="92" r="11" />
+      <circle className="right" cx="236" cy="92" r="11" />
+      <circle className="other" cx="40" cy="152" r="18" />
+      <circle className="other" cx="120" cy="152" r="18" />
+      <circle className="start" cx="200" cy="152" r="22" />
+      <path className="tick" d="M191 152l6 7 13-14" />
+      <circle className="other" cx="280" cy="152" r="18" />
+    </svg>
+  );
+}
+
+function Endings(props: StepProps) {
+  const { strings } = useText();
+  return (
+    <Page {...props} step={5} title={strings.guideEndTitle} text={strings.guideEnd.join(' ')}>
+      <div className="panel guide-panel" data-in>
+        <EndingsPicture />
+        <Lines lines={strings.guideEnd} />
       </div>
-    </div>
+    </Page>
   );
 }
