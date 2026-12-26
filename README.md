@@ -73,13 +73,19 @@ The approval rules exist twice, in `review/src/rules.ts` for the pages and in `r
 
 A new rule must not make an old step illegal, because the site replays all of them. Switch it on with a step of its own, as `ownField` does. Raise `PAGE` in `review/src/server.ts` and `review/server/api.php` with every new kind of step, so that open pages ask for a reload.
 
+The site stays light as stories grow. The browser gets the steps without the story texts (`/api/steps`), and the texts of a story when it opens (`/api/texts`). The server keeps the state between requests in the `kept_…` tables (`review/server/lib/Kept.php`), and `release_parts` holds the newest release cut up by age set and language. All of these are made from the record or the release, so they can be emptied together at any time.
+
+The story list keeps its filters in the address (`review/src/list.ts`), so Back returns to the same place. `review/src/Answer.tsx` holds the two answers of a reviewer. A suggestion that can wait is saved as a note with an approval, one that can't is a request for changes.
+
+To go back to an earlier version, deploy a zip that is built from it. The record has no new kinds of steps, and earlier versions leave the extra tables alone.
+
 What reviewers earn is worked out in `review/src/recognition.ts`. Thanks and the wish for a fee are sent only to the admin and the person they are about (`Store::events`). Unfinished stories stay in the writer's browser. New reviewers see `review/src/Welcome.tsx` once, and again under "How it works".
 
 Translations are checked there too, each with its own versions and approval. A changed English story makes its translations out of date. One approval by someone who is not the admin is enough, a translation never holds a release up, and the approved ones go out in the `translations` field of the release. The first files come from `src/content/translations`.
 
 The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analytics.php`) sets what the app measures. The settings and totals are in tables of their own, not in the record, which every reviewer can read. The app reads `/release/settings.json` at each start, and again when it is opened after an hour. It follows these rules:
 
-- For the ages under 18 it sends nothing and loads nothing.
+- For the ages under 18 it sends nothing and loads nothing. The files of new stories are named after the age set and language, and every age asks for those.
 - Adults see one page before anything is sent. Google Analytics and Meta Pixel load only after a yes.
 - Google is told which page or story is open (`/week`, `/story/<id>`), the steps of a story and the main buttons, never a choice, an ending or the pet name. If it is to learn more, change the question and its name in `QUESTION` (`src/sharing/settings.ts`), so that everyone who said yes is asked again.
 - An adult who says yes also shares a pet name and the steps of each story, never the choices (`/release/path`). The random number that goes with it stays out of the backup and the totals. A later no, “Delete everything” or 90 days without playing deletes the path (`/release/forget`).
