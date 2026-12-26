@@ -132,6 +132,6 @@ export function tellStep(event: string) {
 }
 
 /** Only that a main button was pressed, never what was written or sent with it. */
-export function tellButton(button: 'install_app' | 'share_path') {
+export function tellButton(button: 'install_app' | 'share_path' | 'send_feedback') {
   if (loaded.has('google')) page.gtag?.('event', button);
 }
