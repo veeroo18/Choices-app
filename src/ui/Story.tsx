@@ -84,7 +84,7 @@ function Bar({ age, player, problem, session, text }: Pick<StageProps, 'age' | '
 }
 
 /** Reads the page aloud. A second tap stops it. */
-function Speaker({ text, age, voice }: Omit<Listener, 'language'> & { text: string }) {
+export function Speaker({ text, age, voice }: Omit<Listener, 'language'> & { text: string }) {
   const { language, strings } = useText();
   const speaking = useSpeaking();
   if (!canSpeak) return null;

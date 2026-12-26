@@ -13,6 +13,7 @@ async function setUp(page: Page, age: string) {
   if (await parent.isVisible()) await page.locator('.bottom .main').click();
   await name.waitFor();
   await page.locator('.bottom .main').click();
+  await page.locator('.guide .skip').click();
   await subjects.waitFor();
   for (let i = 0; i < 2; i++) await page.locator('.subject[aria-pressed="false"][aria-disabled="false"]').first().click();
   await page.locator('.bottom .main').click();
@@ -21,6 +22,7 @@ async function setUp(page: Page, age: string) {
 
 test('the language is changed in the middle of a story, and nothing is lost', async ({ page }) => {
   await page.goto('/');
+  await button(page, 'Continue in English').click();
   await setUp(page, '18-40');
   await button(page, 'A message from Neha').click();
   await button(page, 'Begin').click();
@@ -80,6 +82,8 @@ test.describe('on a phone set to Hindi', () => {
   test.use({ locale: 'hi-IN' });
   test('the app starts in Hindi, with its letters, and works without a connection', async ({ page, context }) => {
     await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'भाषा चुनें' })).toBeVisible();
+    await button(page, 'हिन्दी').click();
     await expect(page.getByRole('heading', { name: 'कौन खेल रहा है?' })).toBeVisible();
     await setUp(page, '41-75');
     await page.evaluate(() => navigator.serviceWorker.ready);

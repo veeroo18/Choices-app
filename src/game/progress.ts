@@ -45,6 +45,8 @@ export interface Player {
   parentAgreed: boolean;
   /** A pet name, kept on this device only. Empty until the player has chosen one. */
   name: string;
+  /** Has seen or skipped the short guide to the app. The settings can open it again. */
+  guided: boolean;
   picks: SubjectId[];
   /** The local date of the first visit, as YYYY-MM-DD. */
   startedOn: string;
@@ -81,21 +83,25 @@ export interface Progress {
   version: 2;
   /** The same for every age on this device. */
   language: Language;
+  /** The language page was answered. Until then, `language` is only a guess from the device. */
+  languageChosen: boolean;
   age: AgeSet | null;
   /** The age played before the age page was opened. */
   lastAge: AgeSet | null;
   players: Partial<Record<AgeSet, Player>>;
 }
 
-export const NEW_PROGRESS: Progress = { version: 2, language: 'en', age: null, lastAge: null, players: {} };
+export const NEW_PROGRESS: Progress = { version: 2, language: 'en', languageChosen: false, age: null, lastAge: null, players: {} };
 
 export type Action =
   | { type: 'pickAge'; age: AgeSet; today: string }
   | { type: 'changeAge' }
   | { type: 'setLanguage'; language: Language }
+  | { type: 'askLanguage' }
   | { type: 'visit'; today: string }
   | { type: 'agree' }
   | { type: 'setName'; name: string }
+  | { type: 'guide'; open: boolean }
   | { type: 'pickSubjects'; picks: SubjectId[] }
   | { type: 'openStory'; storyId: string }
   | { type: 'begin' }
@@ -114,6 +120,7 @@ export type Action =
 const newPlayer = (age: AgeSet, today: string): Player => ({
   parentAgreed: !needsParent(age),
   name: '',
+  guided: false,
   picks: [],
   startedOn: today,
   visitedOn: today,
@@ -149,10 +156,12 @@ export function reduce(progress: Progress, action: Action): Progress {
       return { ...progress, age: null, lastAge: played ? progress.age : progress.lastAge };
     }
     case 'setLanguage':
-      return { ...progress, language: action.language };
+      return { ...progress, language: action.language, languageChosen: true };
+    case 'askLanguage':
+      return { ...progress, languageChosen: false };
     // The page keeps the language it is in, whatever the backup was made in.
     case 'restore':
-      return { ...action.progress, language: progress.language };
+      return { ...action.progress, language: progress.language, languageChosen: true };
     case 'deleteAll':
       return { ...NEW_PROGRESS, language: progress.language };
   }
@@ -162,7 +171,7 @@ export function reduce(progress: Progress, action: Action): Progress {
   return { ...progress, players: { ...progress.players, [age]: reducePlayer(player, age, action) } };
 }
 
-type PlayerAction = Exclude<Action, { type: 'pickAge' | 'changeAge' | 'setLanguage' | 'restore' | 'deleteAll' }>;
+type PlayerAction = Exclude<Action, { type: 'pickAge' | 'changeAge' | 'setLanguage' | 'askLanguage' | 'restore' | 'deleteAll' }>;
 
 function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player {
   const { session } = player;
@@ -177,6 +186,8 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return { ...player, parentAgreed: true };
     case 'setName':
       return { ...player, name: cleanName(action.name) || player.name };
+    case 'guide':
+      return { ...player, guided: !action.open };
     case 'pickSubjects': {
       const allowed = pickableSubjects(age);
       const picks = [...new Set(action.picks)].filter((s) => allowed.includes(s));
@@ -432,13 +443,21 @@ export function earnedBadges(player: Player, age: AgeSet): Badge[] {
   return BADGES.filter((b) => earned[b]);
 }
 
+/** Someone who played before there was a guide knows the app already. */
+const known = ({ picks }: Pick<Player, 'picks'>) => ({ guided: picks.length > 0 });
+
 /** Fills in settings that were added after a player was saved. */
 export function withDefaults(progress: Progress): Progress {
   const players = Object.entries(progress.players).map(([age, player]) => [
     age,
-    { ...newPlayer(age as AgeSet, player.startedOn), ...player },
+    { ...newPlayer(age as AgeSet, player.startedOn), ...known(player), ...player },
   ]);
-  return { ...NEW_PROGRESS, ...progress, players: Object.fromEntries(players) };
+  return {
+    ...NEW_PROGRESS,
+    ...progress,
+    languageChosen: progress.languageChosen ?? players.length > 0,
+    players: Object.fromEntries(players),
+  };
 }
 
 const isStories = (value: unknown): value is Player['stories'] =>
@@ -477,7 +496,7 @@ export function parseBackup(text: string): Progress | null {
       // A yes counts for the browser it was given in, so the question comes again.
       const answers = { asked: [], agreed: [] };
       const name = cleanName(saved.name ?? '');
-      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, ...answers, name, weekStart, session: null, paused: {} };
+      players[age] = { ...newPlayer(age, saved.startedOn), ...known(saved), ...saved, ...answers, name, weekStart, session: null, paused: {} };
     }
     return { ...NEW_PROGRESS, age: data.age in players ? data.age : null, players };
   } catch {

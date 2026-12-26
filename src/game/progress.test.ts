@@ -29,7 +29,7 @@ const start = (age: AgeSet = '18-40') =>
 it('keeps the language when a backup is opened or everything is deleted, and nothing else changes with it', () => {
   const before = start();
   const hindi = run(before, { type: 'setLanguage', language: 'hi' });
-  expect(hindi).toEqual({ ...before, language: 'hi' });
+  expect(hindi).toEqual({ ...before, language: 'hi', languageChosen: true });
   const backup = parseBackup(JSON.stringify(before))!;
   expect(run(hindi, { type: 'restore', progress: backup }).language).toBe('hi');
   expect(run(hindi, { type: 'deleteAll' })).toEqual({ ...NEW_PROGRESS, language: 'hi' });
@@ -196,6 +196,28 @@ it('remembers the age that was played before, once a parent has agreed', () => {
   const picked = run(NEW_PROGRESS, { type: 'pickAge', age: '8-12', today: FRIDAY }, { type: 'changeAge' });
   expect(picked.lastAge).toBeNull();
   expect(run(start('8-12'), { type: 'changeAge' }).lastAge).toBe('8-12');
+});
+
+it('shows the guide to new players only, and again when they ask for it', () => {
+  const fresh = run(NEW_PROGRESS, { type: 'pickAge', age: '18-40', today: FRIDAY });
+  expect(player(fresh).guided).toBe(false);
+  expect(player(run(fresh, { type: 'guide', open: false })).guided).toBe(true);
+  expect(player(run(fresh, { type: 'guide', open: false }, { type: 'guide', open: true })).guided).toBe(false);
+
+  // Saved, or backed up, before there was a guide and a language page.
+  const { guided: _, ...before } = player(start());
+  const { languageChosen: __, ...old } = { ...start(), players: { '18-40': before } };
+  const loaded = withDefaults(old as unknown as Progress);
+  expect(loaded.languageChosen).toBe(true);
+  expect(player(loaded).guided).toBe(true);
+  const restored = run(NEW_PROGRESS, { type: 'restore', progress: parseBackup(JSON.stringify(old))! });
+  expect(restored.languageChosen).toBe(true);
+  expect(player(restored).guided).toBe(true);
+
+  // Someone who had stopped before choosing subjects never got to play.
+  const early = { ...old, players: { '18-40': { ...before, picks: [] } } };
+  expect(player(withDefaults(early as unknown as Progress)).guided).toBe(false);
+  expect(withDefaults({ ...early, players: {} } as unknown as Progress).languageChosen).toBe(false);
 });
 
 it('keeps a pet name for each age, and players from before names lose nothing', () => {
