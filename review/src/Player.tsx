@@ -17,10 +17,12 @@ interface Props {
   onAt: (part: string) => void;
   /** Opens the place for a review once a story is over. A translation has its own form instead. */
   onNotes?: () => void;
+  /** For someone whose answer the story waits for. The two ways to answer open after every ending. */
+  answer?: { ready: boolean; onApprove: () => void; onSuggest: () => void };
 }
 
 /** The story as a player gets it, with the app's own pictures, colours and swipes. */
-export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
+export function Player({ story: raw, seen, onSeen, onAt, onNotes, answer }: Props) {
   const story = useMemo<Problem>(
     () => JSON.parse(JSON.stringify(raw), (k, v) => (typeof v === 'string' && k !== 'url' && k !== 'id' ? typeset(v) : v)),
     [raw],
@@ -43,6 +45,39 @@ export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
   };
   const total = totalSwipes(story, swipes);
   const more = ending ? swipesToNewEnding(story, swipes, seen) : null;
+  const another = (className: string) => (
+    <button className={className} onClick={() => go(more ?? [])}>
+      {more ? 'Find another ending' : 'Play again'}
+      {className === 'phone-main' && <Icon name="right" />}
+    </button>
+  );
+  const notes = (className: string) =>
+    onNotes && (
+      <button className={className} onClick={onNotes}>
+        Write a note
+        {className === 'phone-main' && <Icon name="right" />}
+      </button>
+    );
+  /** What a reviewer does next: see the other endings, then answer. */
+  const after = answer?.ready ? (
+    <>
+      <button className="phone-main" onClick={answer.onApprove}>
+        Approve as it is
+        <Icon name="tick" />
+      </button>
+      <button className="phone-main other" onClick={answer.onSuggest}>
+        Give a suggestion
+        <Icon name="right" />
+      </button>
+    </>
+  ) : answer ? (
+    <>
+      {another('phone-main')}
+      {notes('phone-second')}
+    </>
+  ) : (
+    notes('phone-main')
+  );
   const picture = (part: string) => (
     <Picture age={story.ageSet} storyId={story.id} subject={story.subject} at={part} />
   );
@@ -102,12 +137,7 @@ export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
             <p className="phone-takeaway">{story.takeaway}</p>
           </div>
           <div className="phone-end">
-            {onNotes && (
-              <button className="phone-main" onClick={onNotes}>
-                Write your review
-                <Icon name="right" />
-              </button>
-            )}
+            {after}
             <button className="phone-second" onClick={() => setPage('path')}>
               How you got here
             </button>
@@ -132,15 +162,8 @@ export function Player({ story: raw, seen, onSeen, onAt, onNotes }: Props) {
             ))}
           </ol>
           <div className="phone-end">
-            {onNotes && (
-              <button className="phone-main" onClick={onNotes}>
-                Write your review
-                <Icon name="right" />
-              </button>
-            )}
-            <button className="phone-second" onClick={() => go(more ?? [])}>
-              {more ? 'Find another ending' : 'Play again'}
-            </button>
+            {after}
+            {(!answer || answer.ready) && another('phone-second')}
           </div>
         </>
       )}

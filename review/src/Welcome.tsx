@@ -96,8 +96,8 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
       text: (
         <>
           <p>
-            After an ending, “Write your review” opens a small form for your thoughts, suggestions and corrections. Fill in only
-            what you want to say.
+            After an ending, “Write a note” opens a small form for your thoughts, suggestions and corrections. Fill in only what
+            you want to say.
           </p>
           <p>“Read every path” shows the whole text. You can comment there on any card. Small remarks help too.</p>
         </>
@@ -114,13 +114,13 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
       text: (
         <>
           <p>
-            Under “Decide”, approve the story, or ask for changes and say what has to change. Both help equally and count the
-            same.
+            Once you have seen every ending, approve the story as it is, or give a suggestion and say if the story has to wait
+            for it. Both help equally and count the same.
           </p>
           <p>You can change your answer. If the text changes, the story comes back to you.</p>
         </>
       ),
-      picture: <Buttons labels={['Approve', 'Ask for changes']} />,
+      picture: <Buttons labels={['Approve as it is', 'Give a suggestion']} />,
     },
     {
       title: 'Nothing depends on you alone',
@@ -289,7 +289,7 @@ export function ReviewSteps({ seen, endings, decided }: { seen: number; endings:
   const steps = [
     { name: 'Play every ending', note: `${seen} of ${endings} seen`, done: seen >= endings },
     { name: 'Write what you notice', note: 'If you want to', done: false },
-    { name: 'Decide', note: 'Approve or ask for changes', done: decided },
+    { name: 'Decide', note: 'Approve as it is, or give a suggestion', done: decided },
   ];
   // On a phone the story itself comes first.
   const [open] = useState(() => matchMedia('(min-width: 44rem)').matches);

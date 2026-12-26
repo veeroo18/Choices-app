@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { HELPLINES, type Problem } from '../../src/content/problems';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
+import { Suggest } from './Answer';
 import { clipName, clipsOf } from './clips';
 import { Notes } from './Notes';
 import { PathMap } from './PathMap';
@@ -51,6 +52,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const [at, setAt] = useState('opening');
   const [editing, setEditing] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const title = useTitleFocus();
   const comments = state.comments.filter((c) => c.storyId === id);
   const decided = verdicts(state, id).some((r) => r.by === me.id);
@@ -65,6 +67,14 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   useEffect(() => {
     if (allSeen) dispatch({ type: 'played', storyId: id });
   }, [allSeen, id]);
+  useEffect(() => {
+    if (decided) setSuggesting(false);
+  }, [decided]);
+
+  /** The record knows it when someone played on another device, or an earlier version. */
+  const played = state.played.some((p) => p.by === me.id && p.storyId === id);
+  const left = played ? 0 : Object.keys(original.endings).filter((e) => !seen.includes(e)).length;
+  const deciding = canReview(state, original, me) && !decided;
 
   const show = (part: keyof typeof TABS) => {
     setTab(part);
@@ -119,6 +129,20 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
                 setNoting(true);
                 scrollTo(0, 0);
               }}
+              answer={
+                deciding
+                  ? {
+                      ready: left === 0,
+                      onApprove: async () => {
+                        if (await dispatch({ type: 'review', storyId: id, version, verdict: 'approve' })) show('decide');
+                      },
+                      onSuggest: () => {
+                        setSuggesting(true);
+                        show('decide');
+                      },
+                    }
+                  : undefined
+              }
             />
             <p className="note">
               You have seen {seen.length} of {Object.keys(story.endings).length} endings.
@@ -182,7 +206,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         </section>
 
         <aside className="col-decide">
-          <Decide {...{ original, story, state, me, dispatch, next, seen }} />
+          <Decide {...{ original, story, state, me, dispatch, next, seen, left, suggesting, setSuggesting }} />
         </aside>
       </div>
 
@@ -198,7 +222,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
             )
           ) : (
             <button className="main" onClick={() => show('decide')}>
-              {me.role === 'admin' ? 'Next step' : canReview(state, original, me) && !decided ? 'Decide' : 'Approvals'}
+              {me.role === 'admin' ? 'Next step' : deciding ? 'Decide' : 'Approvals'}
             </button>
           )}
         </StoryBar>
@@ -423,9 +447,12 @@ interface DecideProps {
   dispatch: Dispatch;
   next?: string;
   seen: string[];
+  left: number;
+  suggesting: boolean;
+  setSuggesting: (on: boolean) => void;
 }
 
-function Decide({ original, story, state, me, dispatch, next, seen }: DecideProps) {
+function Decide({ original, story, state, me, dispatch, next, seen, left, suggesting, setSuggesting }: DecideProps) {
   const { id } = original;
   const recognition = useContext(Recognition);
   const version = versionOf(state, id);
@@ -482,7 +509,7 @@ function Decide({ original, story, state, me, dispatch, next, seen }: DecideProp
           </p>
         </div>
       ) : (
-        <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ id, me, mine, dispatch, next, version }} />
+        <Verdict key={`${me.id}-${version}-${mine?.at}`} {...{ story, me, mine, dispatch, next, version, left, suggesting, setSuggesting }} />
       )}
 
       <Counted {...{ original, me, seen }} reviewed={Boolean(mine)} />
@@ -520,18 +547,20 @@ function Decide({ original, story, state, me, dispatch, next, seen }: DecideProp
 }
 
 interface VerdictProps {
-  id: string;
+  story: Problem;
   me: Person;
   version: number;
   mine?: State['reviews'][number];
   next?: string;
   dispatch: Dispatch;
+  /** Endings this person has not seen yet. */
+  left: number;
+  suggesting: boolean;
+  setSuggesting: (on: boolean) => void;
 }
 
-function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
-  const [ticks, setTicks] = useState<string[]>([]);
-  const [asking, setAsking] = useState(false);
-  const [text, setText] = useState('');
+function Verdict({ story, me, version, mine, next, dispatch, left, suggesting, setSuggesting }: VerdictProps) {
+  const ready = left === 0;
   const [again, setAgain] = useState(false);
   if (mine && !again)
     return (
@@ -550,49 +579,31 @@ function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
     );
   return (
     <div className="panel strong">
-      <h2>Your review</h2>
+      <h2>{suggesting ? 'Your suggestion' : 'Your review'}</h2>
       <p className="note">
         As {ROLE[me.role].toLowerCase()}, for version {version}
       </p>
-      {asking ? (
-        <form
-          className="form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (text.trim()) dispatch({ type: 'review', storyId: id, version, verdict: 'changes', comment: text.trim() });
-          }}
-        >
-          <label htmlFor="ask">What has to change?</label>
-          <textarea id="ask" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
-          <button className="main" disabled={!text.trim()}>
-            Ask for changes
-          </button>
-          <button type="button" className="outline" onClick={() => setAsking(false)}>
-            Go back
-          </button>
-        </form>
+      {suggesting ? (
+        <Suggest {...{ story, version, dispatch }} onBack={() => setSuggesting(false)} />
       ) : (
         <div className="form">
-          {QUESTIONS.map((q, i) => (
-            <label key={q} className="tick">
-              <input
-                id={`question-${i}`}
-                type="checkbox"
-                checked={ticks.includes(q)}
-                onChange={(e) => setTicks(e.target.checked ? [...ticks, q] : ticks.filter((t) => t !== q))}
-              />
-              {q}
-            </label>
-          ))}
-          <button
-            className="main"
-            disabled={ticks.length < QUESTIONS.length}
-            onClick={() => dispatch({ type: 'review', storyId: id, version, verdict: 'approve' })}
-          >
-            Approve
+          {ready ? (
+            <>
+              <p>By approving you say:</p>
+              <ul className="promise">
+                {QUESTIONS.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>You can answer once you have seen every ending. {left === 1 ? 'One is' : `${left} are`} left.</p>
+          )}
+          <button className="main" disabled={!ready} onClick={() => dispatch({ type: 'review', storyId: story.id, version, verdict: 'approve' })}>
+            Approve as it is
           </button>
-          <button className="outline" onClick={() => setAsking(true)}>
-            Ask for changes
+          <button className="outline" disabled={!ready} onClick={() => setSuggesting(true)}>
+            Give a suggestion
           </button>
         </div>
       )}

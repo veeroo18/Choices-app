@@ -41,7 +41,7 @@ export function Notes({ story, version, me, dispatch, onBack, onDecide }: Props)
         <p>They are with the story now, and on the Feedback page.</p>
         {me.role !== 'admin' && (
           <button className="main" onClick={onDecide}>
-            Approve or ask for changes
+            Go to the decision
             <Icon name="right" />
           </button>
         )}
