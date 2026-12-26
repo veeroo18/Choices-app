@@ -9,7 +9,7 @@
 }
 
 [data-age] {
-  --font-text: 'Atkinson Hyperlegible Next Variable', 'Noto Sans Devanagari Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', 'Anek Devanagari Variable', 'Segoe UI', system-ui, sans-serif;
   /* Added to every line height. */
   --tall: 0;
 }
@@ -18,6 +18,13 @@
 [data-age]:is(:lang(mr), :lang(hi)) {
   --tall: 0.2;
   --tracking: 0;
+  /* Heavier than this, the small openings in the letters close up. */
+  --weight-display: 700;
+}
+
+/* Marathi and Hindi words run long, so what has little room uses the narrower Anek. */
+[data-age]:is(:lang(mr), :lang(hi)) :is(h1, h2, h3, button, nav a) {
+  font-stretch: 87.5%;
 }
 
 body {

@@ -83,8 +83,7 @@ test.describe('on a phone set to Hindi', () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'इस हफ़्ते' })).toBeVisible();
-    for (const font of ['Noto Sans Devanagari Variable', 'Baloo 2 Variable'])
-      expect(await page.evaluate((f) => document.fonts.load(`700 1rem "${f}"`, 'क').then((l) => l.length), font)).toBe(1);
+    expect(await page.evaluate(() => document.fonts.load('700 1rem "Anek Devanagari Variable"', 'क').then((l) => l.length))).toBe(1);
     await page.getByRole('link', { name: 'निजता' }).click();
     await expect(page.getByRole('heading', { name: 'निजता' })).toBeVisible();
   });
