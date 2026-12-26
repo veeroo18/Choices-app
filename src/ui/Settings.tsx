@@ -3,6 +3,7 @@ import type { AgeSet } from '../content/problems';
 import { parseBackup, type Action, type Player, type Progress } from '../game/progress';
 import type { Shared } from '../sharing/settings';
 import { FocusedHeading } from './FocusedHeading';
+import { InstallSetting } from './Install';
 import { LanguagePicker } from './LanguagePicker';
 import { Footer } from './Nav';
 import { NameSetting } from './PetName';
@@ -97,6 +98,7 @@ export function Settings({ age, player, progress, shared, dispatch }: Props) {
           onChange={(on) => dispatch({ type: 'set', setting: 'calm', on })}
         />
       </section>
+      <InstallSetting />
       <SharingSettings player={player} shared={shared} dispatch={dispatch} />
       <SharePath age={age} player={player} />
       <section className="stack-small">

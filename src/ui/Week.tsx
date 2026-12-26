@@ -3,6 +3,7 @@ import { storyIn } from '../content/subjects';
 import { nextStory, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
+import { InstallOffer } from './Install';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
 import { useText } from './text';
@@ -56,6 +57,8 @@ export function Week({ age, player, today, dispatch }: Props) {
       <p className="small">
         {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
       </p>
+
+      <InstallOffer />
 
       {saved.length > 0 && (
         <details open={saved.some((s) => s.story === next)}>
