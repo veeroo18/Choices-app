@@ -50,7 +50,7 @@ export function Release({ state, dispatch, children }: Props) {
   const open = newStories.filter((s) => !canGoLive(state, s)).length;
   const goesOut = going.some((s) => newStories.includes(s));
   const approved = by('record');
-  const letters = approved.reduce((sum, s) => sum + lettersOf(textOf(state, s)), 0);
+  const letters = server ? 0 : approved.reduce((sum, s) => sum + lettersOf(textOf(state, s)), 0);
   const last = state.releases.at(-1);
   const { settings } = state;
   const set = (change: Partial<Settings>) => dispatch({ type: 'settings', settings: { ...settings, ...change } });

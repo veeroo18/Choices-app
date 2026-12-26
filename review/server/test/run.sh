@@ -59,3 +59,4 @@ if ! "$@"; then
   grep -v 'Accepted\|Closing\|\[200\]' "$work/php.log" | tail -30
   exit 1
 fi
+if [ "$*" = 'node --test review/server/test/server.test.mjs' ]; then php review/server/test/kept.php "$work/site"; fi

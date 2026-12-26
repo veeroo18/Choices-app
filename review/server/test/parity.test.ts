@@ -7,6 +7,7 @@ import { clipsOf } from '../../src/clips';
 import {
   EMPTY,
   reduce,
+  replay,
   SITE,
   statusOf,
   toSend,
@@ -48,6 +49,14 @@ const people = [
   { id: 'h', name: 'Health', role: 'health-expert' },
   { id: 'l', name: 'Language', role: 'language-checker' },
 ] as const;
+
+const title = <T extends { title: string }>({ title }: T) => title;
+const withoutTexts = (s: State) => ({
+  ...s,
+  stories: s.stories.map(({ id, ageSet, subject, title }) => ({ id, ageSet, subject, title })),
+  edits: Object.entries(s.edits).map(([id, all]) => [id, all.map(title)]),
+  translations: TRANSLATED.map((l) => Object.entries(s.translations[l] ?? {}).map(([id, all]) => [id, all.map((t) => [t.of, t.title])])),
+});
 
 /** The words of a story, as they would come from a file. */
 const texts = (id: string) => TRANSLATIONS.mr![id] ?? { ...stories.find((s) => s.id === id)!, version: 1 };
@@ -140,6 +149,9 @@ it.skipIf(!php).each([1, 2, 3, 4, 5, 6, 7, 8])('the server and the pages follow 
   expect(server.allowed).toEqual(allowed);
   expect(plain(server.checks)).toEqual(plain(checks));
   expect(plain(server.state)).toEqual(plain(state));
+  // The pages work with steps that have no texts, and have to come to the same state.
+  const light = replay(EMPTY, steps.map((s, i) => ({ id: i, at: s.at, by: s.me, action: server.light[i] })));
+  expect(withoutTexts(light)).toEqual(withoutTexts(state));
   expect(server.clips.map((c: string[]) => c.sort())).toEqual(state.stories.map((s) => clipsOf(s).map((c) => c.id).sort()));
 });
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** The database. The state is never stored: it is the list of allowed steps, one after the other. */
+/** The database. The list of allowed steps is the only truth, and the state follows from it. */
 final class Store
 {
     private const TABLES = [
@@ -61,7 +61,7 @@ final class Store
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         try {
-            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'feedback'")->fetch();
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'kept'")->fetch();
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -95,15 +95,17 @@ final class Store
         }
     }
 
-    /**
-     * The steps after a number, as JSON texts, ready to send. Thanks and the wish for a fee go only to
-     * the admin and the person they are about.
-     */
+    /** The steps after a number, as JSON texts, ready to send. */
     public function events(int $after, array $me): array
     {
-        $rows = $this->run('SELECT * FROM events WHERE id > ? ORDER BY id', [$after])->fetchAll();
+        return self::lines($this->run('SELECT * FROM events WHERE id > ? ORDER BY id', [$after])->fetchAll(), $me);
+    }
+
+    /** Thanks and the wish for a fee go only to the admin and the person they are about. */
+    public static function lines(array $rows, array $me): array
+    {
         $mine = function (array $row) use ($me): bool {
-            $action = $me['role'] === 'admin' ? [] : json_decode($row['action'], true);
+            $action = $me['role'] === 'admin' || strlen($row['action']) > 20_000 ? [] : json_decode($row['action'], true);
             return match ($action['type'] ?? null) {
                 'fee' => $me['id'] === $row['person'],
                 'thank' => $me['id'] === $action['to'],
@@ -117,16 +119,12 @@ final class Store
         );
     }
 
-    public function state(): array
+    /** The state after all steps, with the texts of these stories only. See Kept.php. */
+    public function state(array $withTexts = []): array
     {
-        $state = Rules::EMPTY;
-        foreach ($this->run('SELECT * FROM events ORDER BY id')->fetchAll() as $row) {
-            $me = Rules::person($state, $row['person']) ?? Rules::SITE;
-            $action = json_decode($row['action'], true, 32, JSON_THROW_ON_ERROR);
-            $state = Rules::reduce($state, $action, $me, $row['at'])
-                ?? throw new LogicException("Step {$row['id']} of the record does not follow the rules");
-        }
-        return $state;
+        $kept = new Kept($this);
+        $state = $kept->state();
+        return $withTexts ? $kept->fill($state, $withTexts) : $state;
     }
 
     /** Adds a step to the record. Call this inside `locked`. */
@@ -149,7 +147,7 @@ final class Store
     /** The first visit makes the tables, the admin and the first month. A later one adds what is new. */
     private function install(): void
     {
-        foreach (self::TABLES as $sql) {
+        foreach ([...self::TABLES, ...Kept::TABLES] as $sql) {
             $this->db->exec("$sql ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
         }
         $this->run("INSERT IGNORE INTO meta (k) VALUES ('lock')");
@@ -166,7 +164,7 @@ final class Store
                 $this->add($this->state(), ['type' => 'ownField'], Rules::SITE);
             }
             // The one that the constructor looks for. Give it a new name with every new table.
-            $this->run("INSERT IGNORE INTO meta (k) VALUES ('feedback')");
+            $this->run("INSERT IGNORE INTO meta (k) VALUES ('kept')");
         });
     }
 

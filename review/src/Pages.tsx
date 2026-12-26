@@ -14,6 +14,7 @@ import { Server, type Dispatch } from './server';
 import { pathOf, useRoute } from './route';
 import { StoryList } from './StoryList';
 import { StoryPage } from './StoryPage';
+import { WithTexts } from './Texts';
 import { needsWelcome, Welcome } from './Welcome';
 import { Write } from './Write';
 
@@ -97,25 +98,32 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
       ) : route === 'reviewers' ? (
         <Reviewers {...{ me, state }} />
       ) : language && translated ? (
-        <TranslationPage key={route} original={translated} {...{ language, state, me, dispatch }} />
+        <WithTexts key={route} id={translated.id} state={state}>
+          {(full) => (
+            <TranslationPage original={full.stories.find((s) => s.id === translated.id)!} state={full} {...{ language, me, dispatch }} />
+          )}
+        </WithTexts>
       ) : language ? (
         <StoryList key={language} route={full} {...{ language, state, me }}>
           {admin && server && <AddTranslations {...{ language, dispatch }} />}
         </StoryList>
       ) : story ? (
-        <StoryPage
-          key={story.id}
-          original={story}
-          state={state}
-          me={me}
-          dispatch={dispatch}
-          seen={seen[seenKey] ?? []}
-          onSeen={(ending) => {
-            const before = seen[seenKey] ?? [];
-            if (!before.includes(ending)) setSeen({ ...seen, [seenKey]: [...before, ending] });
-          }}
-          next={nextWaiting(story.id, 'en', (id) => waiting.has(id)) ?? [...waiting].find((id) => id !== story.id)}
-        />
+        <WithTexts key={story.id} id={story.id} state={state}>
+          {(full) => (
+            <StoryPage
+              original={full.stories.find((s) => s.id === story.id)!}
+              state={full}
+              me={me}
+              dispatch={dispatch}
+              seen={seen[seenKey] ?? []}
+              onSeen={(ending) => {
+                const before = seen[seenKey] ?? [];
+                if (!before.includes(ending)) setSeen({ ...seen, [seenKey]: [...before, ending] });
+              }}
+              next={nextWaiting(story.id, 'en', (id) => waiting.has(id)) ?? [...waiting].find((id) => id !== story.id)}
+            />
+          )}
+        </WithTexts>
       ) : page === 'release' && admin ? (
         <Release state={state} dispatch={dispatch}>
           {shortcuts}

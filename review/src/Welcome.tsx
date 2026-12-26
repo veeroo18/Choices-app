@@ -136,7 +136,7 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
           <p>You find these steps again under “How it works” in the menu.</p>
         </>
       ),
-      picture: <Scene story={story} at={Object.keys(story.endings)[0]} />,
+      picture: <Scene story={story} at="ending-1" />,
     },
   ];
 }
