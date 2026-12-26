@@ -5,6 +5,7 @@ import type { Shared } from '../sharing/settings';
 import { FocusedHeading } from './FocusedHeading';
 import { InstallSetting } from './Install';
 import { LanguagePicker } from './LanguagePicker';
+import { ModePicker } from './ModePicker';
 import { Footer } from './Nav';
 import { NameSetting } from './PetName';
 import { SharePath } from './SharePath';
@@ -57,6 +58,7 @@ export function Settings({ age, player, progress, shared, dispatch }: Props) {
           <strong>{strings.languageTitle}</strong>
           <LanguagePicker language={progress.language} dispatch={dispatch} />
         </div>
+        <ModePicker />
         <div className="setting">
           <span>
             <strong>{strings.ageSetting}</strong>
