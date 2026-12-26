@@ -101,7 +101,7 @@ export function growthPicture({ age, stories, fresh = 0, label = '' }) {
   for (const i of order) if (i < n && !gone(i, n)) body += `<g class="${i >= n - fresh ? 'g-new' : ''}">${q.steps[i](p)}</g>`;
   // A bigger tree is a shadow behind the present one; anything else goes in front
   const behind = age === '8-12' ? n < 5 : age === '41-75' ? n in q.over : false;
-  return `<svg class="growth" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" preserveAspectRatio="xMidYMid slice" ${label ? `role="img" aria-label="${label.replace(/"/g, '&quot;')}"` : 'aria-hidden="true"'}>${q.back(p)}${behind ? ghost : ''}${start}${body}${behind ? '' : ghost}</svg>`;
+  return `<svg class="growth" data-age="${age}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" preserveAspectRatio="xMidYMid slice" ${label ? `role="img" aria-label="${label.replace(/"/g, '&quot;')}"` : 'aria-hidden="true"'}>${q.back(p)}${behind ? ghost : ''}${start}${body}${behind ? '' : ghost}</svg>`;
 }
 
 const icon = (d, size = 28, width = 2) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" style="display:block">${d}</svg>`;

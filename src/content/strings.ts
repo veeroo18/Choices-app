@@ -132,6 +132,9 @@ export const strings = {
   languageTitle: 'Language',
   /** Shown below the choice of language. Empty for the language the app was written in. */
   languageNote: '',
+  modeTitle: 'Light or dark',
+  modes: { system: 'System', light: 'Light', dark: 'Dark' },
+  modeNote: 'System follows your phone or computer.',
   onlyEnglish: 'In English for now',
   storyInEnglish: 'This story is not in your language yet, so it plays in English.',
 

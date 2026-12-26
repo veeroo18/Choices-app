@@ -108,6 +108,9 @@ export const mr: Strings = {
   strings: {
     languageTitle: 'भाषा',
     languageNote: 'हे मराठी भाषांतर चाचणीसाठी आहे. मराठी भाषकाने ते अजून तपासलेलं नाही.',
+    modeTitle: 'लाइट की डार्क',
+    modes: { system: 'सिस्टिम', light: 'लाइट', dark: 'डार्क' },
+    modeNote: 'सिस्टिम निवडल्यास फोन किंवा कॉम्प्युटरप्रमाणे बदलतं.',
     onlyEnglish: 'सध्या फक्त इंग्रजीत',
     storyInEnglish: 'ही गोष्ट अजून मराठीत नाही, म्हणून ती इंग्रजीत आहे.',
 

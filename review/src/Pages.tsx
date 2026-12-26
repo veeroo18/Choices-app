@@ -4,6 +4,7 @@ import { Feedback } from './Feedback';
 import { TranslationList, TranslationPage } from './Languages';
 import { Analytics } from './Analytics';
 import { Certificate, PersonPage } from './PersonPage';
+import { ModeSetting } from './Mode';
 import { People, Record as RecordPage } from './People';
 import { Recognition } from './recognition';
 import { Release } from './Release';
@@ -135,6 +136,7 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
       ) : (
         <Stories {...{ state, me, filter, age, setFilter, setAge, dispatch }} />
       )}
+      <ModeSetting />
     </>
   );
 }
