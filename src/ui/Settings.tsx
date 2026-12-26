@@ -99,6 +99,12 @@ export function Settings({ age, player, progress, shared, dispatch }: Props) {
           on={player.calm}
           onChange={(on) => dispatch({ type: 'set', setting: 'calm', on })}
         />
+        <div className="setting">
+          <strong>{strings.guideSetting}</strong>
+          <button className="outline" onClick={() => dispatch({ type: 'guide', open: true })}>
+            {strings.guideShow}
+          </button>
+        </div>
       </section>
       <InstallSetting />
       <SharingSettings player={player} shared={shared} dispatch={dispatch} />

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import type { Language } from '../content/languages';
+import { LANGUAGE_NAMES, type Language } from '../content/languages';
 import { AGE_SETS, type AgeSet } from '../content/problems';
 import { storiesOf } from '../content/subjects';
 import { needsParent, type Action } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { GrownUp } from './GrownUp';
-import { LanguagePicker } from './LanguagePicker';
+import { Icon } from './icons';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
 import { useText } from './text';
@@ -25,7 +25,10 @@ export function AgePicker({ lastAge, onPick, language, dispatch }: Props) {
   const pick = (age: AgeSet) => (lastAge && needsParent(lastAge) && !needsParent(age) ? setAsking(age) : onPick(age));
   return (
     <div className="page ages">
-      <LanguagePicker language={language} dispatch={dispatch} />
+      <button className="quiet to-language" onClick={() => dispatch({ type: 'askLanguage' })}>
+        <Icon name="left" />
+        {strings.languageTitle}: {LANGUAGE_NAMES[language]}
+      </button>
       <FocusedHeading>{strings.ageTitle}</FocusedHeading>
       <p>{strings.ageSubtitle}</p>
       {AGE_SETS.map((age) => {
@@ -42,6 +45,7 @@ export function AgePicker({ lastAge, onPick, language, dispatch }: Props) {
         );
       })}
       <p className="small">{strings.ageBack}</p>
+      {strings.languageNote && <p className="small">{strings.languageNote}</p>}
       <Footer />
     </div>
   );

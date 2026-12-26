@@ -24,6 +24,7 @@ npm run build      # files to publish, in dist/
 | Languages, and the words of each | `src/content/languages.ts`, `src/content/strings.mr.ts`, `src/content/strings.hi.ts` |
 | Translated stories | `src/content/translations/` |
 | Suggested pet names | `src/content/names.ts` |
+| First start: language, age, name and the guide | order in `src/ui/App.tsx`, `src/ui/LanguagePage.tsx`, `src/ui/Guide.tsx` |
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
@@ -45,6 +46,8 @@ The app and the review site start in the light or dark mode of the device. The c
 Players choose English, Marathi or Hindi on the first page or in the settings. The choice changes only the words, never the progress. A translation in `src/content/translations/` holds the texts of a story and nothing else: paths, skills, safer choices and sources come from the English story. `of` is the version of the English story it was made from. When a release brings another version, or a story has no translation, the story plays in English and says so. A release can carry translations in the same form, in `translations`, by language and story id. The privacy page has one file for each language in `public/`.
 
 Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
+
+A new player goes through language, age, a note for a parent (under 18), pet name, guide, subjects and, for adults, what is shared. Nothing is sent before that last page. `guided` and `languageChosen` in the progress keep people who already play out of it. The settings open the guide again.
 
 The player's pet name is kept with the progress. It is sent only with `src/sharing/path.ts`, for adults who said yes. Never add it to the totals, fault reports, Google or Meta. It is not checked against other players, so two people can have the same one.
 
