@@ -213,6 +213,7 @@ export const strings = {
   guideEnd: [
     'Your choices lead to one. Then you see why, and what was safer.',
     'Play again another way to find the others.',
+    'Each story you finish gives 1 point.',
   ],
   guideLater: 'Find this again in Settings.',
   guideDone: 'Pick my subjects',
