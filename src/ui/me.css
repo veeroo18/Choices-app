@@ -51,7 +51,7 @@
 
 .medals button {
   display: flex;
-  flex: 0 0 6.75rem;
+  flex: 0 0 6.2rem;
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
@@ -178,7 +178,7 @@
 }
 
 .topics .subject-icon {
-  width: 1.75rem;
+  width: 1.4rem;
 }
 
 .my-takeaway {
