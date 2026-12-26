@@ -22,6 +22,7 @@ async function playToTheEnd(page: Page, age: string) {
     Object.defineProperty(navigator, 'share', { value: async (data: object) => void Object.assign(window, { shared: data }) });
   });
   await page.goto('/');
+  await button(page, 'Continue in English').click();
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
   const own = page.getByRole('textbox', { name: 'Or type your own pet name' });
@@ -29,6 +30,7 @@ async function playToTheEnd(page: Page, age: string) {
   if (await parent.isVisible()) await parent.click();
   await own.fill(PET_NAME);
   await button(page, `Call me ${PET_NAME}`).click();
+  await button(page, 'Skip').click();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
   await page.locator('.story button').first().click();
