@@ -69,7 +69,7 @@ What reviewers earn is worked out in `review/src/recognition.ts`. Thanks and the
 
 Translations are checked there too, each with its own versions and approval. A changed English story makes its translations out of date. One approval by someone who is not the admin is enough, a translation never holds a release up, and the approved ones go out in the `translations` field of the release. The first files come from `src/content/translations`.
 
-The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analytics.php`) sets what the app measures. The settings and totals are in tables of their own, not in the record, which every reviewer can read. The app reads `/release/settings.json` at each start and follows these rules:
+The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analytics.php`) sets what the app measures. The settings and totals are in tables of their own, not in the record, which every reviewer can read. The app reads `/release/settings.json` at each start, and again when it is opened after an hour. It follows these rules:
 
 - For the ages under 18 it sends nothing and loads nothing.
 - Adults see one page before anything is sent. Google Analytics and Meta Pixel load only after a yes.
