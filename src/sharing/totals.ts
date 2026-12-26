@@ -16,6 +16,16 @@ export function stepBetween(before: Player, after: Player): { story: string; ste
   return { story, step: is.stage === 'ending' ? 'end' : (String(is.swipes.length) as Step) };
 }
 
+/** The same step for Google, by name. Replays have names of their own. It never says what was chosen. */
+export function eventBetween(before: Player, after: Player): string | null {
+  const step = stepBetween(before, after)?.step;
+  if (step) return step === 'start' || step === 'end' ? `story_${step}` : `story_swipe_${step}`;
+  const [was, is] = [before.session, after.session];
+  if (!was || !is || was.storyId !== is.storyId || !(is.storyId in before.stories)) return null;
+  if (is.stage === 'card' && was.stage !== 'card' && was.stage !== 'pause') return 'story_replay';
+  return is.stage === 'ending' && is.swipes.length === was.swipes.length + 1 ? 'story_replay_end' : null;
+}
+
 /**
  * Adds one to a total on our own server. It carries no number for the player or the device, so two
  * of them can't be linked. What can't be sent now is left out, never kept for later.

@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { storyById } from '../content/subjects';
 import type { Progress } from '../game/progress';
 import type { ProgressStore } from '../storage/ProgressStore';
 import type { Route } from '../ui/useRoute';
-import { sync, tellGoogle } from './companies';
+import { sync, tellPage, tellStep } from './companies';
 import { forgetPaths, sendPath } from './path';
-import { fetchSettings, inBoth, mayCount, savedSettings, sharedWith, type Shared, type SharingSettings } from './settings';
-import { countStep, countVisit, sendFault, stepBetween } from './totals';
+import { fetchSettings, inBoth, mayCount, QUESTION, savedSettings, sharedWith, type Company, type Shared, type SharingSettings } from './settings';
+import { countStep, countVisit, eventBetween, sendFault, stepBetween } from './totals';
 
 /** An installed app can stay open for days, so it looks again when it is opened after this long. */
 const LOOK_AGAIN_MS = 60 * 60_000;
+
+/** The names in Google Analytics. A story has a page of its own, so that each one can be followed there. */
+const PAGES = { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' };
 
 /** Shares only what is switched on, for adults, and as each of them chose. */
 export function useSharing(progress: Progress | null, today: string, route: Route, store: ProgressStore): Shared[] {
@@ -46,16 +50,24 @@ export function useSharing(progress: Progress | null, today: string, route: Rout
     waiting.current = undefined;
   }, [route]);
 
-  const agreed = (company: 'google' | 'meta') =>
-    player?.agreed.includes(company) && shared.includes(company) ? settings[company] : null;
+  const agreed = (company: Company) =>
+    player?.agreed.includes(QUESTION[company]) && shared.includes(QUESTION[company]) ? settings[company] : null;
   const google = agreed('google');
   const meta = agreed('meta');
   const latest = useRef(progress);
   latest.current = progress;
   useEffect(() => {
+    if (!loaded) return;
     // Saved first, so that the reload can't lose the answer.
     if (sync({ google, meta }) && latest.current) store.save(latest.current).then(() => location.reload(), () => {});
-  }, [google, meta, store]);
+  }, [google, meta, store, loaded]);
+
+  const story = route === 'story' ? player?.session?.storyId : undefined;
+  useEffect(() => {
+    if (!google) return;
+    if (story) tellPage({ path: `story/${story}`, title: `Story: ${storyById(story)?.title ?? story}` });
+    else if (route !== 'story') tellPage({ path: route, title: PAGES[route] });
+  }, [google, route, story]);
 
   const counting = Boolean(player && shared.includes('counts') && mayCount(player));
   const counts = counting && settings.counts;
@@ -82,12 +94,14 @@ export function useSharing(progress: Progress | null, today: string, route: Rout
     const last = before.current;
     before.current = progress;
     const old = age && last?.age === age ? last.players[age] : undefined;
-    const step = old && player && stepBetween(old, player);
+    if (!old || !player) return;
+    const event = google && eventBetween(old, player);
+    if (event) tellStep(event);
+    const step = stepBetween(old, player);
     if (!step) return;
     if (counts) countStep(age!, step.story, step.step);
     if (path && name) sendPath(age!, name, step);
-    if (step.step === 'start' || step.step === 'end') tellGoogle(`story_${step.step}`);
-  }, [progress, age, player, counts, path, name]);
+  }, [progress, age, player, counts, path, name, google]);
 
   const faults = counting && settings.errors;
   useEffect(() => {
