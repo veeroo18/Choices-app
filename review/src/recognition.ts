@@ -70,10 +70,10 @@ export function recognise(state: State, now = Date.now()) {
       const key = `${r.language} ${r.storyId}`;
       if (r.by === p.id && !checks.has(key)) checks.set(key, r.at);
     }
-    return [...stories, ...checks.values(), ...usedNotes(p).map((c) => c.doneAt ?? c.at)];
+    return [...stories, ...checks.values(), ...usedNotes(p).map((c) => c.usedAt!)];
   };
-  /** Notes that someone else has solved. Solving your own note earns nothing. */
-  const usedNotes = (p: Person) => state.comments.filter((c) => c.by === p.id && c.done && c.doneBy !== p.id);
+  /** Notes that someone else has solved at least once. Solving your own note earns nothing. */
+  const usedNotes = (p: Person) => state.comments.filter((c) => c.by === p.id && c.usedAt);
   const times = new Map(state.people.map((p) => [p.id, timesOf(p)]));
 
   const thisMonth = monthOf(now);

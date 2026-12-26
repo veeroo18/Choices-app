@@ -16,6 +16,7 @@ import {
   type Person,
   type State,
 } from './rules';
+import { recognise } from './recognition';
 
 const admin: Person = { id: 'a', name: 'Admin', role: 'admin' };
 const child: Person = { id: 'c', name: 'Child', role: 'child-psychologist' };
@@ -215,4 +216,18 @@ it('takes a story from a reviewer who has earned it, and lets others approve it'
   const second: Person = { ...finance, id: 'f2' };
   const two = { ...sent, people: [...sent.people, second] };
   expect(toSend(run(two, [child, approve('my-story')], [second, approve('my-story')]))).toEqual([mine]);
+});
+
+it('keeps what a solved note has earned when the note is opened again', () => {
+  const note: Action = { type: 'comment', storyId: grown.id, part: '1', text: 'A note', must: false };
+  const written = run(empty, [adult, note]);
+  const { id } = written.comments[0];
+  const solve = (done: boolean): Action => ({ type: 'solve', id, done });
+  const earned = (state: State) => recognise(state, Date.parse(AT)).contribution(adult).all;
+  expect(earned(run(written, [adult, solve(true)]))).toBe(0);
+  const solved = run(written, [admin, solve(true)]);
+  expect(earned(solved)).toBe(1);
+  expect(earned(run(solved, [admin, solve(false)]))).toBe(1);
+  expect(earned(run(solved, [admin, solve(false)], [adult, solve(true)]))).toBe(1);
+  expect(earned(run(solved, [admin, solve(false)], [admin, solve(true)]))).toBe(1);
 });

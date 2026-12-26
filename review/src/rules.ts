@@ -44,9 +44,8 @@ export interface Comment {
   by: string;
   at: string;
   done?: boolean;
-  /** Who solved it, and when. */
-  doneBy?: string;
-  doneAt?: string;
+  /** When someone else first solved it. It stays, so that opening the note again takes nothing from its writer. */
+  usedAt?: string;
 }
 
 export type NoteKind = 'review' | 'suggestion' | 'correction';
@@ -636,8 +635,10 @@ export function reduce(state: State, action: Action, me: Person, at: string): St
     case 'solve': {
       const comment = state.comments.find((c) => c.id === action.id);
       if (!comment || (expert && comment.by !== me.id)) return refuse;
+      const solved = { ...comment, done: action.done };
+      if (action.done && comment.by !== me.id) solved.usedAt ??= at;
       return logged(
-        { comments: state.comments.map((c) => (c === comment ? { ...c, done: action.done, doneBy: me.id, doneAt: at } : c)) },
+        { comments: state.comments.map((c) => (c === comment ? solved : c)) },
         action.done ? 'Marked a comment as solved' : 'Opened a comment again',
         comment.storyId,
       );

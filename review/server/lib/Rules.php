@@ -407,7 +407,10 @@ final class Rules
                         if ($expert && $comment['by'] !== $me['id']) {
                             return null;
                         }
-                        $state['comments'][$i] = ['done' => $action['done'], 'doneBy' => $me['id'], 'doneAt' => $at] + $comment;
+                        $state['comments'][$i]['done'] = $action['done'];
+                        if ($action['done'] && $comment['by'] !== $me['id']) {
+                            $state['comments'][$i]['usedAt'] ??= $at;
+                        }
                         $text = $action['done'] ? 'Marked a comment as solved' : 'Opened a comment again';
                         return $log($state, $text, $comment['storyId']);
                     }
