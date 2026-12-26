@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Progress } from '../game/progress';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { sync, tellGoogle } from './companies';
+import { forgetPaths, sendPath } from './path';
 import { fetchSettings, inBoth, mayCount, savedSettings, sharedWith, type Shared, type SharingSettings } from './settings';
 import { countStep, countVisit, sendFault, stepBetween } from './totals';
 
@@ -42,6 +43,19 @@ export function useSharing(progress: Progress | null, today: string, store: Prog
     if (counts && age) countVisit(age, language, today);
   }, [counts, age, language, today]);
 
+  // A yes can be taken back even while the admin has this switched off.
+  const mayPath = Boolean(player?.agreed.includes('path'));
+  const path = mayPath && shared.includes('path');
+  const name = player?.name ?? '';
+  const players = progress?.players;
+  const yeses = players && Object.entries(players).filter(([, p]) => p.agreed.includes('path')).map(([a]) => a).join();
+  useEffect(() => {
+    if (latest.current) forgetPaths(latest.current.players);
+  }, [yeses]);
+  useEffect(() => {
+    if (path && age && name) sendPath(age, name, { step: 'visit', language });
+  }, [path, age, name, language, today]);
+
   const before = useRef(progress);
   useEffect(() => {
     const last = before.current;
@@ -50,8 +64,9 @@ export function useSharing(progress: Progress | null, today: string, store: Prog
     const step = old && player && stepBetween(old, player);
     if (!step) return;
     if (counts) countStep(age!, step.story, step.step);
+    if (path && name) sendPath(age!, name, step);
     if (step.step === 'start' || step.step === 'end') tellGoogle(`story_${step.step}`);
-  }, [progress, age, player, counts]);
+  }, [progress, age, player, counts, path, name]);
 
   const faults = counting && settings.errors;
   useEffect(() => {
@@ -66,5 +81,5 @@ export function useSharing(progress: Progress | null, today: string, store: Prog
     };
   }, [faults]);
 
-  return shared;
+  return mayPath && !path ? [...shared, 'path'] : shared;
 }

@@ -12,6 +12,7 @@ import {
   unfinishedStories,
   weekIndex,
   weekView,
+  withDefaults,
   type Action,
   type Progress,
 } from './progress';
@@ -195,4 +196,16 @@ it('remembers the age that was played before, once a parent has agreed', () => {
   const picked = run(NEW_PROGRESS, { type: 'pickAge', age: '8-12', today: FRIDAY }, { type: 'changeAge' });
   expect(picked.lastAge).toBeNull();
   expect(run(start('8-12'), { type: 'changeAge' }).lastAge).toBe('8-12');
+});
+
+it('keeps a pet name for each age, and players from before names lose nothing', () => {
+  const named = run(start(), { type: 'setName', name: ' cutepuppy94 ' });
+  expect(player(named).name).toBe('cutepuppy94');
+  expect(player(run(named, { type: 'setName', name: '  ' })).name).toBe('cutepuppy94');
+  expect(player(run(named, { type: 'pickAge', age: '41-75', today: FRIDAY })).name).toBe('');
+  expect(player(parseBackup(JSON.stringify(named))!).name).toBe('cutepuppy94');
+
+  const { name: _, ...before } = player(play(start(), weekView(player(start()), '18-40', FRIDAY).stories[0].id));
+  const old = { ...start(), players: { '18-40': before } } as unknown as Progress;
+  expect(player(withDefaults(old))).toEqual({ ...before, name: '' });
 });

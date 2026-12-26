@@ -1,11 +1,15 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
-const ALL = { format: 1, google: 'G-ABC1234567', meta: '1234567890123456', counts: true, errors: true };
+const PET_NAME = 'Zebrafish';
+const ALL = { format: 1, google: 'G-ABC1234567', meta: '1234567890123456', counts: true, errors: true, path: true };
 
 /** Answers for our server, Google and Meta, and notes everything that the app sends them. */
 async function listen(context: BrowserContext, settings: object) {
   const heard = { counts: [] as Record<string, string>[], others: [] as string[] };
+  context.on('request', (request) => {
+    if (!request.url().endsWith('/release/path')) expect(request.url() + (request.postData() ?? '')).not.toContain(PET_NAME);
+  });
   await context.route('**/release/settings.json', (route) => route.fulfill({ json: settings }));
   await context.route('**/release/count', (route) => {
     const request = route.request();
@@ -26,9 +30,11 @@ async function open(page: Page, age: string) {
   await settled;
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
-  const pick = page.getByRole('heading', { name: 'Pick 2 subjects' });
-  await parent.or(pick).waitFor();
+  const own = page.getByRole('textbox', { name: 'Or type your own pet name' });
+  await parent.or(own).waitFor();
   if (await parent.isVisible()) await parent.click();
+  await own.fill(PET_NAME);
+  await button(page, `Call me ${PET_NAME}`).click();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
 }
@@ -44,11 +50,23 @@ async function playFirst(page: Page) {
   await button(page, 'See how you got here').click();
 }
 
+/** Notes what is sent about one player. While `online` is false, the server can't be reached. */
+async function listenToPaths(context: BrowserContext, server = { online: true }) {
+  const paths: Record<string, string>[] = [];
+  await context.route(/\/release\/(path|forget)$/, (route) => {
+    if (!server.online) return route.abort();
+    paths.push({ to: route.request().url().split('/').pop()!, ...route.request().postDataJSON() });
+    return route.fulfill({ json: {} });
+  });
+  return paths;
+}
+
 const asks = (page: Page) => page.getByRole('heading', { name: 'What the app shares' });
 
 for (const age of ['8 to 12', '13 to 17'])
   test(`${age}: nothing is asked, loaded or sent`, async ({ page, context }) => {
     const heard = await listen(context, ALL);
+    const paths = await listenToPaths(context);
     await open(page, age);
     await expect(asks(page)).toHaveCount(0);
     await playFirst(page);
@@ -56,11 +74,13 @@ for (const age of ['8 to 12', '13 to 17'])
     await expect(page.getByRole('heading', { name: 'Your progress' })).toBeVisible();
     await expect(asks(page)).toHaveCount(0);
     expect(heard).toEqual({ counts: [], others: [] });
+    expect(paths).toEqual([]);
   });
 
 for (const age of ['18 to 40', '41 to 75'])
   test(`${age}: a no is kept, and totals name nobody`, async ({ page, context }) => {
     const heard = await listen(context, ALL);
+    const paths = await listenToPaths(context);
     await open(page, age);
     await expect(asks(page)).toBeFocused();
     await expect(button(page, 'Continue')).toBeDisabled();
@@ -76,6 +96,7 @@ for (const age of ['18 to 40', '41 to 75'])
     await expect(page.getByRole('img', { name: '1 of 3 done this week' })).toBeVisible();
     expect(heard.others).toEqual([]);
     expect(heard.counts).toHaveLength(7);
+    expect(paths).toEqual([]);
     expect(await context.cookies()).toEqual([]);
   });
 
@@ -83,6 +104,7 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   const heard = await listen(context, ALL);
   await open(page, '18 to 40');
   await page.getByRole('group', { name: 'May we use Google Analytics?' }).getByRole('button', { name: 'Yes' }).click();
+  await page.getByRole('group', { name: 'Can we see your pet name' }).getByRole('button', { name: 'No' }).click();
   await page.getByRole('group', { name: 'May we use Meta Pixel?' }).getByRole('button', { name: 'No' }).click();
   await button(page, 'Continue').click();
   await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
@@ -100,13 +122,13 @@ test('a yes loads only that company, and a later no removes it and its cookies',
 });
 
 test('changing to an age under 18 takes Google out of the page', async ({ page, context }) => {
-  const heard = await listen(context, { ...ALL, meta: null });
+  const heard = await listen(context, { ...ALL, meta: null, path: false });
   await open(page, '18 to 40');
   await button(page, 'Yes').click();
   await button(page, 'Continue').click();
   await expect.poll(() => heard.others.length).toBe(1);
   await page.getByRole('link', { name: 'Settings' }).click();
-  await Promise.all([page.waitForEvent('load'), button(page, 'Change').click()]);
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Change', exact: true }).click()]);
   await button(page, '8 to 12').click();
   await expect(button(page, 'I’m a parent or guardian')).toBeVisible();
   expect(await page.evaluate(() => 'gtag' in window)).toBe(false);
@@ -119,7 +141,7 @@ test('totals stop when they are turned off, and a player from before is asked on
   await open(page, '18 to 40');
   await expect(asks(page)).toHaveCount(0);
   await context.unroute('**/release/settings.json');
-  await context.route('**/release/settings.json', (route) => route.fulfill({ json: { ...ALL, google: null, meta: null } }));
+  await context.route('**/release/settings.json', (route) => route.fulfill({ json: { ...ALL, google: null, meta: null, path: false } }));
   const settled = page.waitForResponse('**/release/settings.json');
   await page.reload();
   await settled;
@@ -132,3 +154,65 @@ test('totals stop when they are turned off, and a player from before is asked on
   await playFirst(page);
   expect(heard.counts).toEqual([]);
 });
+
+test('a yes shares the pet name and each step, and a no deletes it, also after being offline', async ({ page, context }) => {
+  const server = { online: true };
+  await listen(context, { ...ALL, google: null, meta: null });
+  const paths = await listenToPaths(context, server);
+  await open(page, '18 to 40');
+  await expect(page.getByText('We never see what you choose.')).toBeVisible();
+  await button(page, 'Yes').click();
+  await button(page, 'Continue').click();
+  await playFirst(page);
+  await expect.poll(() => paths.map((p) => p.step)).toEqual(['visit', 'start', '1', '2', '3', '4', 'end']);
+  const { id } = paths[0];
+  expect(id).toMatch(/^[a-f0-9]{32}$/);
+  for (const p of paths) {
+    expect(p).toMatchObject({ to: 'path', id, name: PET_NAME, age: '18-40' });
+    expect(Object.keys(p).sort()).toEqual(['age', 'id', 'name', p.step === 'visit' ? 'language' : 'story', 'step', 'to'].sort());
+  }
+
+  await page.goto('/#settings');
+  await expect(page.getByText('You also share your pet name')).toBeVisible();
+  server.online = false;
+  paths.length = 0;
+  await page.getByRole('switch', { name: /Your pet name and how you play/ }).click();
+  await expect(page.getByText('Nobody else can see it.')).toBeVisible();
+  server.online = true;
+  await page.reload();
+  await expect.poll(() => paths).toEqual([{ to: 'forget', id }]);
+
+  // Another yes is a new start. "Delete everything" deletes it on the server too.
+  await page.getByRole('switch', { name: /Your pet name and how you play/ }).click();
+  await expect.poll(() => paths.length).toBe(2);
+  expect(paths[1].id).not.toBe(id);
+  await button(page, 'Delete everything').click();
+  await button(page, 'Yes, delete it').click();
+  await expect.poll(() => paths[2]).toEqual({ to: 'forget', id: paths[1].id });
+});
+
+for (const age of ['8 to 12', '18 to 40'])
+  test(`${age}: the summary to send says how far each story went, and not what was chosen`, async ({ page, context }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { value: async (data: object) => void Object.assign(window, { sent: data }) });
+    });
+    await listen(context, { ...ALL, google: null, meta: null, counts: false, errors: false, path: false });
+    await open(page, age);
+    const names = await page.locator('.story-text strong').allTextContents();
+    await playFirst(page);
+    await page.goto('/#week');
+    await page.locator('.story-start').click();
+    await button(page, 'Begin').click();
+    await page.locator('.choices button').first().click();
+    await expect(page.getByRole('img', { name: 'Swipe 2 of 5' })).toBeVisible();
+    await button(page, 'Leave the story').click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await expect(page.getByText('Send this together with a parent')).toHaveCount(age === '8 to 12' ? 1 : 0);
+    await button(page, 'Share my path').click();
+    const { text } = await page.evaluate(() => (window as unknown as { sent: { text: string } }).sent);
+    expect(await page.locator('.path-summary').textContent()).toBe(text);
+    const [who, first, second, ...more] = text.split('\n');
+    expect([who, more]).toEqual([`${PET_NAME} (${age})`, []]);
+    expect(names.map((n) => `${n}: finished`)).toContain(first);
+    expect(names.map((n) => `${n}: stopped after swipe 1`)).toContain(second);
+  });

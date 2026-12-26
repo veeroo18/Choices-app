@@ -1,5 +1,5 @@
 import type { Badge } from '../game/progress';
-import type { Company, Shared } from '../sharing/settings';
+import type { Agreed, Shared } from '../sharing/settings';
 import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
 import type { SubjectId } from './subjects';
 
@@ -11,6 +11,9 @@ export interface AgeStrings {
   week: string;
   weekDone: string;
   start: string;
+  /** The question about the pet name: what comes before the name, and after it with any space. */
+  nameAsk: [string, string];
+  nameNote: string;
   pauseTitle: string;
   swipeHint: string;
   finish: string;
@@ -39,6 +42,9 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'Your 3 stories',
     weekDone: 'All done!',
     start: 'Start the story',
+    nameAsk: ['Hey there! Can I call you', '?'],
+    nameNote:
+      'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
     pauseTitle: 'Hold on a moment',
     swipeHint: 'Swipe or tap to choose',
     finish: 'All done',
@@ -59,6 +65,9 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done',
     start: 'Open the story',
+    nameAsk: ['Hey! Can I call you', '?'],
+    nameNote:
+      'Don’t worry, this name stays only on this phone. You can change it or delete everything in Settings, anytime. Just don’t use your full name.',
     pauseTitle: 'Leave it on read for a sec',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Done for now',
@@ -71,6 +80,9 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
+    nameAsk: ['Hey there! Can I call you', '?'],
+    nameNote:
+      'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
     pauseTitle: 'Before you answer',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Finish here',
@@ -83,6 +95,9 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
+    nameAsk: ['Hello there! May I call you', '?'],
+    nameNote:
+      'Don’t worry, this name stays on this phone unless you say we can see it. You can change it in Settings, and delete all your data there too.',
     pauseTitle: 'Take your time',
     swipeHint: 'Swipe the card, or press a button',
     finish: 'Finish for today',
@@ -138,6 +153,14 @@ export const strings = {
   grownUpNote: 'The next stories are written for adults. Please ask a parent or guardian to answer.',
   grownUpSum: (a: number, b: number) => `What is ${a} × ${b}?`,
   grownUpMissed: 'That’s not it. Here is a new one.',
+
+  nameOther: 'Suggest another',
+  nameOwn: 'Or type your own pet name',
+  nameUse: (name: string) => `Call me ${name}`,
+  nameSetting: 'Your pet name',
+  nameChange: 'Change your pet name',
+  save: 'Save',
+  hello: (name: string) => `Hi, ${name}`,
 
   pickTitle: (n: number) => `Pick ${n} subjects`,
   pickIntro: (included: string) => `${included} is included for everyone. You get one new story from each subject every week.`,
@@ -252,27 +275,36 @@ export const strings = {
   vibrationNote: 'A light buzz with each swipe',
   /** Only for adults. */
   sharingTitle: 'What the app shares',
-  sharingIntro: 'Your progress stays on this device. The app works the same, whatever you choose here.',
+  sharingIntro: 'Your progress is saved on this device. The app works the same, whatever you choose here.',
   sharingLater: 'You can change this at any time in Settings.',
-  sharingNames: { counts: 'Anonymous totals', google: 'Google Analytics', meta: 'Meta Pixel' } as Record<Shared, string>,
+  sharingNames: { counts: 'Anonymous totals', path: 'Your pet name and how you play', google: 'Google Analytics', meta: 'Meta Pixel' } as Record<Shared, string>,
   sharingNotes: {
-    counts: 'Helps us see where people stop, and what is broken. We don’t get your name, or anything that tells you apart from other players.',
+    counts: 'Helps us see where people stop, and what is broken. These totals carry no name, and nothing that tells you apart from other players.',
+    path: 'It shows us what to make better. We see your pet name, age group and language, the days you open the app, and how far you get in each story. We never see what you choose. If you turn this off later, we delete it.',
     google: 'It shows us how often the app is used. Google gets a random number for this browser, your type of device and your rough location.',
     meta: 'It tells Meta, the company behind Facebook and Instagram, that you use this app. Meta can use this to show you ads.',
   } as Record<Shared, string>,
-  sharingAsk: { google: 'May we use Google Analytics?', meta: 'May we use Meta Pixel?' } as Record<Company, string>,
+  sharingAsk: { path: 'Can we see your pet name and how you play?', google: 'May we use Google Analytics?', meta: 'May we use Meta Pixel?' } as Record<Agreed, string>,
   yes: 'Yes',
   no: 'No',
+  pathShareTitle: 'Share my path',
+  pathShareNote: 'You can send this to the person who invited you. This is everything it says. It doesn’t say what you chose.',
+  pathShareChild: 'Send this together with a parent or guardian. This is everything it says. It doesn’t say what you chose.',
+  pathFinished: (title: string) => `${title}: finished`,
+  pathStopped: (title: string, swipes: number) => `${title}: stopped after swipe ${swipes}`,
+  pathEmpty: 'No story started yet',
   ageSetting: 'Age',
   change: 'Change',
   progressTitle: 'Your progress',
   progressNote: 'It is kept on this device only. Nobody else can see it.',
+  /** For someone who shares their path. */
+  progressShared: 'It is saved on this device. You also share your pet name and how you play with us.',
   backup: 'Save a backup',
   restore: 'Open a backup',
   restored: 'Your backup is open.',
   restoreFailed: 'That file isn’t a backup from this app. Nothing was changed.',
   remove: 'Delete everything',
-  removeAsk: 'This deletes the progress of every age on this device. It can’t be undone.',
+  removeAsk: 'This deletes the pet names and progress of every age on this device. It can’t be undone.',
   removeYes: 'Yes, delete it',
   removeNo: 'Keep it',
   notSaved: 'This browser is not letting the app save your progress.',

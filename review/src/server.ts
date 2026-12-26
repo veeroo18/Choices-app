@@ -51,6 +51,7 @@ export interface AppSettings {
   meta: Service;
   counts: boolean;
   errors: boolean;
+  path: boolean;
 }
 export interface Report {
   settings: AppSettings;
@@ -58,6 +59,8 @@ export interface Report {
   visits: { age: AgeSet; language: string; n: number }[];
   steps: { age: AgeSet; story: string; step: string; n: number }[];
   faults: { message: string; place: string; browser: string; last: string; n: number }[];
+  /** Adults who said yes, with the furthest step in each story. */
+  players: { name: string; age: AgeSet; language: string | null; last: string; days: number; stories: { story: string; step: string }[] }[];
 }
 
 export const server = {

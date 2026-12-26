@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * What the app may measure, and the totals it sends. Only totals are kept: no row says who played,
- * and nothing here stores an address, a cookie or a number for a device.
+ * What the app may measure, and what it sends. The totals say nothing about who played. Only the paths
+ * of adults who said yes have a pet name, and a random number to delete them by. No address or cookie is stored.
  */
 final class Analytics
 {
@@ -17,11 +17,16 @@ final class Analytics
         'meta' => ['id' => '', 'on' => false],
         'counts' => true,
         'errors' => true,
+        'path' => true,
     ];
     private const IDS = ['google' => '/^G-[A-Z0-9]{4,20}$/D', 'meta' => '/^[0-9]{10,20}$/D'];
     private const APP = 'https://choices.webio.in';
     private const MAX_FAULTS = 200;
     private const FAULT_DAYS = 90;
+    /** Players, and rows for each of them, so that nobody can fill the database. */
+    private const MAX_PATHS = 5_000;
+    private const MAX_STEPS = 1_000;
+    private const PATH_DAYS = 90;
 
     public function __construct(private readonly Store $store, private readonly array $config)
     {
@@ -54,6 +59,8 @@ final class Analytics
             }
             $clean[$key] = $sent[$key];
         }
+        // Missing in a page that was opened before this came.
+        $clean['path'] = ($sent['path'] ?? null) === true;
         $this->store->run("REPLACE INTO app_settings (k, v) VALUES ('analytics', ?)", [Store::json($clean)]);
     }
 
@@ -70,10 +77,11 @@ final class Analytics
             'meta' => $id('meta'),
             'counts' => $settings['counts'],
             'errors' => $settings['errors'],
+            'path' => $settings['path'],
         ]);
     }
 
-    /** Adds one to a total, or notes a fault. This is open to everyone, so it accepts only known values. */
+    /** Adds one to a total, notes a fault, or adds to or deletes a path. This is open to everyone, so it accepts only known values. */
     public function receive(string $path): void
     {
         $app = $this->config['app'] ?? self::APP;
@@ -87,6 +95,9 @@ final class Analytics
         match ($path) {
             '/release/count' => $settings['counts'] && $this->count($text),
             '/release/fault' => $settings['errors'] && $this->fault($text),
+            '/release/path' => $settings['path'] && $this->path($text),
+            // Also while it is switched off: a no always counts.
+            '/release/forget' => $this->store->run('DELETE FROM paths WHERE id = ?', [$text('id')]),
             default => throw new Refused('Not found', 404),
         };
         echo '{}';
@@ -97,12 +108,14 @@ final class Analytics
     {
         $days = in_array($days, [7, 30, 90], true) ? $days : 30;
         $from = self::today()->modify('-' . ($days - 1) . ' days')->format('Y-m-d');
+        $this->deleteOld();
         return [
             'settings' => $this->settings(),
             'days' => $days,
             'visits' => $this->totals('SELECT age, detail AS language, SUM(n) AS n FROM totals WHERE step = \'visit\' AND day >= ? GROUP BY age, detail', $from),
             'steps' => $this->totals('SELECT age, detail AS story, step, SUM(n) AS n FROM totals WHERE step <> \'visit\' AND day >= ? GROUP BY age, detail, step', $from),
             'faults' => $this->store->run('SELECT message, place, browser, last, n FROM faults ORDER BY last DESC LIMIT 30')->fetchAll(),
+            'players' => $this->players($from),
         ];
     }
 
@@ -111,7 +124,52 @@ final class Analytics
         return array_map(fn ($row) => ['n' => (int) $row['n']] + $row, $this->store->run($sql, [$from])->fetchAll());
     }
 
-    private function count(callable $text): void
+    /** Those who played in these days, the latest first, each with everything they did since they said yes. */
+    private function players(string $from): array
+    {
+        $rows = $this->store->run(
+            'SELECT p.id, p.name, p.age, p.last, s.day, s.step, s.detail
+             FROM (SELECT * FROM paths WHERE last >= ? ORDER BY last DESC, name, id LIMIT 200) p
+             JOIN path_steps s ON s.id = p.id ORDER BY p.last DESC, p.name, p.id, s.day',
+            [$from],
+        )->fetchAll();
+        $players = [];
+        foreach ($rows as $row) {
+            ['id' => $id, 'step' => $step, 'detail' => $detail] = $row;
+            $players[$id] ??= ['name' => $row['name'], 'age' => $row['age'], 'last' => $row['last'], 'days' => [], 'stories' => []];
+            if ($step === 'visit') {
+                $players[$id]['days'][$row['day']] = true;
+                $players[$id]['language'] = $detail;
+            } else {
+                $players[$id]['stories'][$detail][] = $step;
+            }
+        }
+        // The number stays here: whoever has it can delete the path.
+        return array_values(array_map(fn ($p) => [
+            'name' => $p['name'],
+            'age' => $p['age'],
+            'language' => $p['language'] ?? null,
+            'last' => $p['last'],
+            'days' => count($p['days']),
+            'stories' => array_map(fn ($story, $steps) => [
+                'story' => $story,
+                'step' => self::STEPS[max(array_map(fn ($s) => (int) array_search((string) $s, self::STEPS, true), $steps))],
+            ], array_keys($p['stories']), $p['stories']),
+        ], $players));
+    }
+
+    private function deleteOld(): void
+    {
+        $this->store->run('DELETE FROM faults WHERE last < ?', [
+            (new DateTimeImmutable('-' . self::FAULT_DAYS . ' days', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+        ]);
+        $this->store->run('DELETE FROM paths WHERE last < ?', [
+            self::today()->modify('-' . self::PATH_DAYS . ' days')->format('Y-m-d'),
+        ]);
+    }
+
+    /** The age, and what was opened or played. Refuses anything that the app doesn't send. */
+    private function step(callable $text): array
     {
         $step = $text('step');
         $age = $text('age');
@@ -122,10 +180,39 @@ final class Analytics
         if (!$known || !in_array($age, self::AGES, true)) {
             throw new Refused('This could not be read.', 400);
         }
+        return [$age, $step, $detail];
+    }
+
+    private function count(callable $text): void
+    {
         $this->store->run(
             'INSERT INTO totals (day, age, step, detail, n) VALUES (?, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE n = n + 1',
-            [self::today()->format('Y-m-d'), $age, $step, $detail],
+            [self::today()->format('Y-m-d'), ...$this->step($text)],
         );
+    }
+
+    private function path(callable $text): void
+    {
+        [$age, $step, $detail] = $this->step($text);
+        $id = $text('id');
+        $name = mb_substr(trim(preg_replace('/[\p{Cc}\s]+/u', ' ', $text('name')) ?? ''), 0, 24);
+        if (!preg_match('/^[a-f0-9]{32}$/D', $id) || $name === '') {
+            throw new Refused('This could not be read.', 400);
+        }
+        $this->deleteOld();
+        $today = self::today()->format('Y-m-d');
+        $known = $this->store->run('SELECT 1 FROM paths WHERE id = ?', [$id])->fetch();
+        if (!$known && $this->store->run('SELECT COUNT(*) FROM paths')->fetchColumn() >= self::MAX_PATHS) {
+            return;
+        }
+        if ($this->store->run('SELECT COUNT(*) FROM path_steps WHERE id = ?', [$id])->fetchColumn() >= self::MAX_STEPS) {
+            return;
+        }
+        $this->store->run(
+            'INSERT INTO paths (id, name, age, last) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), last = VALUES(last)',
+            [$id, $name, $age, $today],
+        );
+        $this->store->run('INSERT IGNORE INTO path_steps (id, day, step, detail) VALUES (?, ?, ?, ?)', [$id, $today, $step, $detail]);
     }
 
     /** One of the stories that the app came with, or one of the newest release. */
@@ -154,8 +241,7 @@ final class Analytics
             throw new Refused('This could not be read.', 400);
         }
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
-        $old = (new DateTimeImmutable('-' . self::FAULT_DAYS . ' days', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
-        $this->store->run('DELETE FROM faults WHERE last < ?', [$old]);
+        $this->deleteOld();
         $key = hash('sha256', Store::json([$message, $place, $browser]));
         $again = $this->store->run('UPDATE faults SET n = n + 1, last = ? WHERE id = ?', [$now, $key])->rowCount();
         if (!$again && $this->store->run('SELECT COUNT(*) FROM faults')->fetchColumn() < self::MAX_FAULTS) {

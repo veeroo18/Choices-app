@@ -45,7 +45,10 @@ export function Week({ age, player, today, dispatch }: Props) {
   return (
     <div className="page week" key={week}>
       <header className="week-head">
-        <FocusedHeading>{back ? strings.welcomeBack : allDone ? text.weekDone : text.week}</FocusedHeading>
+        <div>
+          <p className="hello">{strings.hello(player.name)}</p>
+          <FocusedHeading>{back ? strings.welcomeBack : allDone ? text.weekDone : text.week}</FocusedHeading>
+        </div>
         <WeekMarks done={done} total={stories.length} label={strings.doneOf(done, stories.length)} />
       </header>
       {started.length > 0 ? <p>{strings.carryOnNote}</p> : back && <p>{strings.welcomeBackNote}</p>}

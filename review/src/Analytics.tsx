@@ -63,6 +63,7 @@ export function Analytics({ state }: { state: State }) {
   );
 }
 
+const languageName = (l: string) => (l === 'mr' || l === 'hi' ? LANGUAGE[l] : 'English');
 const sum = (rows: { n: number }[]) => rows.reduce((total, row) => total + row.n, 0);
 const percent = (part: number, whole: number) => (whole ? `${Math.round((100 * part) / whole)}%` : '–');
 
@@ -76,7 +77,7 @@ const STOPS: [string, string, string][] = [
 ];
 
 function Totals({ report, state, days, setDays }: { report: Report; state: State; days: number; setDays: (days: number) => void }) {
-  const { visits, steps, faults } = report;
+  const { visits, steps, faults, players } = report;
   const at = (step: string, rows = steps) => sum(rows.filter((s) => s.step === step));
   const stories = [...new Set(steps.map((s) => s.story))]
     .map((id) => {
@@ -132,7 +133,7 @@ function Totals({ report, state, days, setDays }: { report: Report; state: State
                 ))}
                 {(['en', 'mr', 'hi'] as const).map((l) => (
                   <tr key={l}>
-                    <th scope="row">{l === 'en' ? 'English' : LANGUAGE[l]}</th>
+                    <th scope="row">{languageName(l)}</th>
                     <td>{by('language', l)}</td>
                   </tr>
                 ))}
@@ -176,6 +177,51 @@ function Totals({ report, state, days, setDays }: { report: Report; state: State
             show who played.
           </p>
         </>
+      )}
+      {(players.length > 0 || report.settings.path) && (
+        <table className="players">
+          <caption>Players who share how they play</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pet name</th>
+              <th scope="col">Days</th>
+              <th scope="col">Finished</th>
+            </tr>
+          </thead>
+          <tbody>
+            {players.map((p, i) => (
+              <tr key={i}>
+                <th scope="row">
+                  <details>
+                    <summary>{p.name}</summary>
+                    <p className="note">
+                      {[AGE[p.age], p.language && languageName(p.language), `last here on ${new Date(p.last).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`].filter(Boolean).join(', ')}
+                    </p>
+                    <ul>
+                      {p.stories.map((s) => (
+                        <li key={s.story}>
+                          {title(s.story)}: {s.step === 'end' ? 'finished' : `stopped ${STOPS.find(([from]) => from === s.step)![2].toLowerCase()}`}
+                        </li>
+                      ))}
+                      {!p.stories.length && <li>No story started yet</li>}
+                    </ul>
+                  </details>
+                </th>
+                <td>{p.days}</td>
+                <td>
+                  {p.stories.filter((s) => s.step === 'end').length} of {p.stories.length}
+                </td>
+              </tr>
+            ))}
+            {!players.length && (
+              <tr>
+                <th scope="row" colSpan={3}>
+                  Nobody in this time.
+                </th>
+              </tr>
+            )}
+          </tbody>
+        </table>
       )}
       {faults.length > 0 && (
         <details>
@@ -247,7 +293,17 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
             <span className="note">What broke, where, and in which browser. Kept for 90 days.</span>
           </span>
         </label>
-        <p className="note">Adults are told about these before anything is sent, and can turn them off in the app.</p>
+        <label className="tick">
+          <input type="checkbox" checked={form.path} onChange={(e) => change({ path: e.target.checked })} />
+          <span>
+            Pet names and how each person plays
+            <span className="note">
+              Only adults who say yes when the app asks. You see how far they get in each story, not what they choose. It is deleted
+              when they change their mind, or after 90 days without playing.
+            </span>
+          </span>
+        </label>
+        <p className="note">Adults are told about the first two before anything is sent, and can turn them off in the app.</p>
       </section>
       {(['google', 'meta'] as const).map((company) => {
         const { name, id, example, note: about, wrong: hint } = COMPANIES[company];

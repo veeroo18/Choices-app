@@ -197,7 +197,8 @@ button[aria-disabled='true'] {
   text-align: center;
 }
 
-.main:disabled {
+.main:disabled,
+.outline:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -457,13 +458,26 @@ nav a[aria-current] {
   letter-spacing: var(--tracking);
 }
 
-.sum {
+.field {
   display: grid;
   gap: 0.75rem;
+}
+
+form.setting {
+  display: grid;
+  justify-content: stretch;
+}
+
+/* The field shows it already. */
+label.field:focus-within {
+  outline: none;
+}
+
+.sum {
   font-size: calc(var(--size-body) * 1.2);
 }
 
-.sum input {
+.field input {
   width: 100%;
   min-height: 3.75rem;
   padding: 0.5rem 1rem;
@@ -472,6 +486,14 @@ nav a[aria-current] {
   background: var(--ground);
   color: var(--ink);
   font: inherit;
+}
+
+.name-ask span {
+  color: var(--mix);
+}
+
+.path-summary {
+  white-space: pre-line;
 }
 
 .points {
@@ -647,6 +669,11 @@ nav a[aria-current] {
 }
 
 /* ---------- the week: the same list, laid out for each age ---------- */
+
+.hello {
+  color: var(--soft);
+  font-weight: 700;
+}
 
 .week-head {
   display: flex;

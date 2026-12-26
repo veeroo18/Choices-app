@@ -7,6 +7,7 @@ import { AgePicker } from './AgePicker';
 import { Growth } from './Growth';
 import { Nav } from './Nav';
 import { ParentNote } from './ParentNote';
+import { PetName } from './PetName';
 import { Settings } from './Settings';
 import { Sharing } from './Sharing';
 import { Story } from './Story';
@@ -48,7 +49,7 @@ export function App({ store }: { store: ProgressStore }) {
   // Only what puts other buttons on the screen counts, not a switch in the settings.
   const session = route === 'story' ? player?.session : null;
   const screen = [
-    Boolean(progress), age, player?.parentAgreed, player?.picks.length, player?.extraWeeks, unasked.length, route,
+    Boolean(progress), age, player?.parentAgreed, Boolean(player?.name), player?.picks.length, player?.extraWeeks, unasked.length, route,
     session?.storyId, session?.stage, session?.swipes.length,
   ].join();
   const main = useFreshScreen(screen);
@@ -75,6 +76,8 @@ export function App({ store }: { store: ProgressStore }) {
         />
       );
     if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
+    // Someone who played before there were names finishes the open story first.
+    if (!player.name && !(route === 'story' && player.session)) return <PetName key={age} age={age} dispatch={dispatch} />;
     if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
     const props = { age, player, dispatch };
     if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;

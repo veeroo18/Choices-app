@@ -4,7 +4,7 @@ import { NEW_PROGRESS, parseBackup, reduce, type Action, type Progress } from '.
 import { inBoth, NOTHING, read, sharedWith } from './settings';
 import { faultOf, stepBetween } from './totals';
 
-const all = { google: 'G-ABC1234567', meta: '1234567890123456', counts: true, errors: true };
+const all = { google: 'G-ABC1234567', meta: '1234567890123456', counts: true, errors: true, path: true };
 const adult = reduce(NEW_PROGRESS, { type: 'pickAge', age: '18-40', today: '2026-12-26' });
 const player = (p: Progress) => p.players['18-40']!;
 
@@ -12,7 +12,7 @@ it('shares nothing with anyone under 18, whatever is switched on', () => {
   expect(sharedWith(all, '8-12')).toEqual([]);
   expect(sharedWith(all, '13-17')).toEqual([]);
   expect(sharedWith(all, null)).toEqual([]);
-  expect(sharedWith(all, '18-40')).toEqual(['counts', 'google', 'meta']);
+  expect(sharedWith(all, '18-40')).toEqual(['counts', 'path', 'google', 'meta']);
   expect(sharedWith(NOTHING, '41-75')).toEqual([]);
 });
 
@@ -32,11 +32,11 @@ it('remembers each answer, and asks again after a backup is opened', () => {
   expect(player(adult)).toMatchObject({ asked: [], agreed: [], counts: true });
   let next = reduce(adult, { type: 'answerSharing', shared: ['counts', 'google'], agreed: [] });
   expect(player(next)).toMatchObject({ asked: ['counts', 'google'], agreed: [] });
-  next = reduce(next, { type: 'share', company: 'google', on: true });
-  next = reduce(next, { type: 'share', company: 'google', on: true });
+  next = reduce(next, { type: 'share', item: 'google', on: true });
+  next = reduce(next, { type: 'share', item: 'google', on: true });
   expect(player(next).agreed).toEqual(['google']);
   expect(player(parseBackup(JSON.stringify(next))!)).toMatchObject({ asked: [], agreed: [] });
-  expect(player(reduce(next, { type: 'share', company: 'google', on: false })).agreed).toEqual([]);
+  expect(player(reduce(next, { type: 'share', item: 'google', on: false })).agreed).toEqual([]);
 });
 
 it('counts each step of a first play once, and no replay', () => {

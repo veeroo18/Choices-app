@@ -1,4 +1,5 @@
 import type { Language } from '../content/languages';
+import { cleanName } from '../content/names';
 import { SKILLS, type AgeSet, type Problem, type Skill } from '../content/problems';
 import {
   ALL_SUBJECTS,
@@ -10,7 +11,7 @@ import {
   storyById,
   type SubjectId,
 } from '../content/subjects';
-import type { Company, Shared } from '../sharing/settings';
+import type { Agreed, Shared } from '../sharing/settings';
 import { follow, swipesToNewEnding, type Side } from './story';
 
 /** The part of a story that is on screen. */
@@ -42,6 +43,8 @@ export interface WeekStart {
 export interface Player {
   /** A parent has agreed. Only asked for the age sets under 18. */
   parentAgreed: boolean;
+  /** A pet name, kept on this device only. Empty until the player has chosen one. */
+  name: string;
   picks: SubjectId[];
   /** The local date of the first visit, as YYYY-MM-DD. */
   startedOn: string;
@@ -61,8 +64,8 @@ export interface Player {
   counts: boolean;
   /** What this player was already told or asked about. */
   asked: Shared[];
-  /** The companies this player said yes to. */
-  agreed: Company[];
+  /** What this player said yes to. */
+  agreed: Agreed[];
   session: Session | null;
   /** Other stories that were left part of the way through, by story id. */
   paused: Record<string, Session>;
@@ -92,6 +95,7 @@ export type Action =
   | { type: 'setLanguage'; language: Language }
   | { type: 'visit'; today: string }
   | { type: 'agree' }
+  | { type: 'setName'; name: string }
   | { type: 'pickSubjects'; picks: SubjectId[] }
   | { type: 'openStory'; storyId: string }
   | { type: 'begin' }
@@ -100,8 +104,8 @@ export type Action =
   | { type: 'replay'; from: 'start' | 'newEnding' }
   | { type: 'closeStory' }
   | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration' | 'counts'; on: boolean }
-  | { type: 'answerSharing'; shared: Shared[]; agreed: Company[] }
-  | { type: 'share'; company: Company; on: boolean }
+  | { type: 'answerSharing'; shared: Shared[]; agreed: Agreed[] }
+  | { type: 'share'; item: Agreed; on: boolean }
   | { type: 'setVoice'; voice: string }
   | { type: 'openNextWeek' }
   | { type: 'restore'; progress: Progress }
@@ -109,6 +113,7 @@ export type Action =
 
 const newPlayer = (age: AgeSet, today: string): Player => ({
   parentAgreed: !needsParent(age),
+  name: '',
   picks: [],
   startedOn: today,
   visitedOn: today,
@@ -170,6 +175,8 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
     }
     case 'agree':
       return { ...player, parentAgreed: true };
+    case 'setName':
+      return { ...player, name: cleanName(action.name) || player.name };
     case 'pickSubjects': {
       const allowed = pickableSubjects(age);
       const picks = [...new Set(action.picks)].filter((s) => allowed.includes(s));
@@ -202,7 +209,7 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
         agreed: [...player.agreed.filter((c) => !action.shared.includes(c)), ...action.agreed],
       };
     case 'share':
-      return { ...player, agreed: [...player.agreed.filter((c) => c !== action.company), ...(action.on ? [action.company] : [])] };
+      return { ...player, agreed: [...player.agreed.filter((c) => c !== action.item), ...(action.on ? [action.item] : [])] };
     case 'setVoice':
       return { ...player, voice: action.voice };
     case 'openNextWeek': {
@@ -469,7 +476,8 @@ export function parseBackup(text: string): Progress | null {
       const weekStart = isWeekStart(saved.weekStart) ? saved.weekStart : null;
       // A yes counts for the browser it was given in, so the question comes again.
       const answers = { asked: [], agreed: [] };
-      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, ...answers, weekStart, session: null, paused: {} };
+      const name = cleanName(saved.name ?? '');
+      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, ...answers, name, weekStart, session: null, paused: {} };
     }
     return { ...NEW_PROGRESS, age: data.age in players ? data.age : null, players };
   } catch {

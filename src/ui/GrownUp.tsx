@@ -22,7 +22,7 @@ export function GrownUp({ onPass, onBack }: { onPass: () => void; onBack: () => 
     <form className="page" onSubmit={check}>
       <FocusedHeading>{strings.grownUpTitle}</FocusedHeading>
       <p>{strings.grownUpNote}</p>
-      <label className="panel sum">
+      <label className="panel field sum">
         <strong>{strings.grownUpSum(sum.a, sum.b)}</strong>
         <input
           value={answer}
