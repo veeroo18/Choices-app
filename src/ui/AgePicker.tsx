@@ -56,7 +56,7 @@ export function AgePicker({ first, lastAge, onPick, language, dispatch }: Props)
           </button>
         );
       })}
-      <p className="small">{strings.ageBack}</p>
+      {!first && <p className="small">{strings.ageBack}</p>}
       {strings.languageNote && <p className="small">{strings.languageNote}</p>}
       <Footer />
     </div>
