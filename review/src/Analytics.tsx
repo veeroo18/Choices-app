@@ -185,7 +185,7 @@ function Totals({ report, state, days, setDays }: { report: Report; state: State
               <li key={f.message + f.place + f.browser}>
                 <strong>{f.message}</strong>
                 <span className="note">
-                  {f.n} times, last on {when(f.last)}. {[f.browser, f.place].filter(Boolean).join(', ')}
+                  {f.n === 1 ? 'Once' : `${f.n} times, last`} on {when(f.last)}. {[f.browser, f.place].filter(Boolean).join(', ')}
                 </span>
               </li>
             ))}

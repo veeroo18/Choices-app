@@ -73,7 +73,7 @@ for (const age of ['18 to 40', '41 to 75'])
     for (const c of heard.counts) expect(Object.keys(c).sort()).toEqual(['age', c.step === 'visit' ? 'language' : 'story', 'step'].sort());
     await page.goto('/');
     await page.reload();
-    await expect(page.getByText('1 of 3 done this week')).toBeVisible();
+    await expect(page.getByRole('img', { name: '1 of 3 done this week' })).toBeVisible();
     expect(heard.others).toEqual([]);
     expect(heard.counts).toHaveLength(7);
     expect(await context.cookies()).toEqual([]);
