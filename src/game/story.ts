@@ -61,6 +61,7 @@ function endingsFrom(problem: Problem, id: string): string[] {
 /**
  * Where to go back to for an ending the player has not seen: the swipes to keep, up to the
  * latest decision that can still lead to a new one. Null when there is nothing left to find.
+ * Only for reviewers, who read every ending. Players start again from the beginning.
  */
 export function swipesToNewEnding(problem: Problem, swipes: Side[], found: string[]): Side[] | null {
   for (let keep = swipes.length - 1; keep >= 0; keep--) {

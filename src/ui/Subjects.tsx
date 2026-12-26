@@ -13,7 +13,6 @@ import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { SubjectIcon, SubjectPicture } from './Picture';
 import { useText } from './text';
-import { useSounds } from './useSounds';
 
 interface Props {
   age: AgeSet;
@@ -28,13 +27,11 @@ export function Subjects({ age, player, dispatch, first = false }: Props) {
   const [picks, setPicks] = useState<SubjectId[]>(player.picks);
   const names = byAge[age].subjects;
   const needed = picksNeeded(age);
-  const sounds = useSounds(age, player);
   const canSwap = pickableSubjects(age).length > needed;
 
   const toggle = (subject: SubjectId) => {
     const next = picks.includes(subject) ? picks.filter((s) => s !== subject) : [...picks, subject];
     if (next.length > needed) return;
-    sounds(next.length > picks.length ? 'pick' : 'unpick');
     setPicks(next);
     if (!first && next.length === needed) dispatch({ type: 'pickSubjects', picks: next });
   };

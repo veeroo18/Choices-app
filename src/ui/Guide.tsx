@@ -170,7 +170,7 @@ function DayPicture() {
 function Try({ age, player, dispatch, onBack, onPick }: StepProps & { onPick: (side: Side) => void }) {
   const { byAge, strings } = useText();
   const sounds = useSounds(age, player);
-  const onLeave = (side: Side) => sounds(`swipe-${side}`, 0);
+  const onLeave = (side: Side) => sounds(`swipe-${side}`);
   const { ref, handlers, flyOut } = useSwipe(onPick, { onLeave });
   // As on the cards of a story: keyboards and screen readers get the answer without the motion.
   const onClick = (side: Side) => (event: MouseEvent) => {

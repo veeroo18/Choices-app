@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { AgeSet, Problem } from '../content/problems';
 import { versionOf } from '../content/translations';
 import { needsParent } from '../game/progress';
+import { tellButton } from '../sharing/companies';
 import { KINDS, NOTE_LENGTH, sendFeedback, type Kind } from '../sharing/feedback';
 import { useText } from './text';
 
@@ -42,6 +43,7 @@ export function StoryFeedback({ age, problem }: { age: AgeSet; problem: Problem 
     }
     setStage('sending');
     const sent = await sendFeedback({ age, story: problem.id, version: versionOf(problem), language, kinds, note: note.trim() });
+    if (sent) tellButton('send_feedback');
     setStage(sent ? 'sent' : 'failed');
   };
   return (

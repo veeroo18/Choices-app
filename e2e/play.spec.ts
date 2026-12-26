@@ -81,9 +81,19 @@ test('a story plays by swiping, and shows what happened only at the end', async 
   await expect(page.getByRole('link', { name: '1930' })).toHaveAttribute('href', 'tel:1930');
   await expect(page.getByText('1 of 3 done this week')).toBeVisible();
 
-  // The other ending is one decision back.
-  await button(page, 'See another ending').click();
-  await expect(page.getByText('What is your first thought?')).toBeVisible();
+  await expect(page.getByText('+1 point')).toBeVisible();
+  await expect(page.getByText('1 of 4 endings found')).toBeVisible();
+
+  // Another ending means another path, from the very beginning.
+  await button(page, 'Start again for another ending').click();
+  await expect(page.getByRole('heading', { name: 'A message from Neha' })).toBeFocused();
+  await button(page, 'Begin').click();
+  await playToTheEnd(page);
+  await expect(page.getByRole('heading', { name: 'You found a new ending' })).toBeFocused();
+  await expect(page.getByText('2 of 4 endings found')).toBeVisible();
+  await expect(page.getByText('+1 point')).toHaveCount(0);
+  await button(page, 'Finish here').click();
+  await expect(page.getByText('1 point', { exact: true })).toBeVisible();
 });
 
 test('a reading voice is chosen by ear in the settings, and then used in the stories', async ({ page }) => {

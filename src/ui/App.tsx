@@ -18,6 +18,7 @@ import { Subjects } from './Subjects';
 import { TextContext, textIn } from './text';
 import { useFreshScreen } from './useFreshScreen';
 import { go, useRoute } from './useRoute';
+import { useTaps } from './useSounds';
 import { useToday } from './useToday';
 import { Week } from './Week';
 
@@ -27,6 +28,8 @@ export function App({ store }: { store: ProgressStore }) {
   const today = useToday();
   const age = progress?.age ?? null;
   const player = age ? progress?.players[age] : undefined;
+  const listening = age ?? progress?.lastAge ?? null;
+  useTaps(listening ?? '18-40', listening ? progress?.players[listening] : undefined);
   const shared = useSharing(progress, today, route, store);
   const unasked = player ? shared.filter((s) => !player.asked.includes(s)) : [];
 

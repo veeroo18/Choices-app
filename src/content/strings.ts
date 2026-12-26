@@ -68,7 +68,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     pauseTitle: 'Hold on a moment',
     swipeHint: 'Swipe or tap to choose',
     finish: 'All done',
-    otherEnding: 'Try another way',
+    otherEnding: 'Start again, try another way',
     subjects: {
       'cyber-security': 'Staying safe online',
       finances: 'Money',
@@ -92,7 +92,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     pauseTitle: 'Leave it on read for a sec',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Done for now',
-    otherEnding: 'Play another ending',
+    otherEnding: 'Start again for another ending',
     subjects: SUBJECTS,
   },
   '18-40': {
@@ -108,7 +108,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     pauseTitle: 'Before you answer',
     swipeHint: 'Swipe or tap to choose',
     finish: 'Finish here',
-    otherEnding: 'See another ending',
+    otherEnding: 'Start again for another ending',
     subjects: SUBJECTS,
   },
   '41-75': {
@@ -124,7 +124,7 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     pauseTitle: 'Take your time',
     swipeHint: 'Swipe the card, or press a button',
     finish: 'Finish for today',
-    otherEnding: 'See another ending',
+    otherEnding: 'Start again for another ending',
     subjects: SUBJECTS,
   },
 };
@@ -291,7 +291,11 @@ export const strings = {
   next: 'Continue',
   levelUp: (skill: string, level: number) => `${skill} is now level ${level}`,
   storyFinished: 'Story finished',
+  newEnding: 'You found a new ending',
   allEndings: 'You’ve found every ending',
+  /** 1 for each finished story. */
+  points: (n: number) => (n === 1 ? '1 point' : `${n} points`),
+  pointEarned: (total: number) => (total === 1 ? '+1 point' : `+1 point, ${total} in all`),
   newBadge: 'New badge',
   helpTitle: 'If this happens for real',
   factSource: 'Where the facts come from',
@@ -342,7 +346,7 @@ export const strings = {
   calmTitle: 'Calmer motion',
   calmNote: 'Fades instead of movement',
   soundTitle: 'Sound effects',
-  soundNote: 'Short sounds for swipes, endings and badges',
+  soundNote: 'Short sounds for swipes, taps, endings and badges',
   vibrationTitle: 'Vibration',
   vibrationNote: 'A light buzz with each swipe',
   installTitle: 'Keep the app on your home screen',
