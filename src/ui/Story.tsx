@@ -11,6 +11,7 @@ import { Lens } from './Lens';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { canSpeak, hush, say, useReadAloud, useSpeaking, type Listener } from './speech';
+import { StoryFeedback } from './StoryFeedback';
 import { textIn, useText } from './text';
 import { go } from './useRoute';
 import { useSounds } from './useSounds';
@@ -247,6 +248,7 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
         <Lens overlap={0.7} />
         <strong>{problem.takeaway}</strong>
       </div>
+      <StoryFeedback age={age} problem={problem} />
       <button className="main" onClick={() => dispatch({ type: 'show', stage: 'path' })}>
         {strings.seePath}
         <Icon name="right" />

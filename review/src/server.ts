@@ -1,5 +1,7 @@
 import { createContext } from 'react';
+import type { Language } from '../../src/content/languages';
 import type { AgeSet } from '../../src/content/problems';
+import type { Kind } from '../../src/sharing/feedback';
 import type { Action, Event, Role } from './rules';
 
 /** The answer of the server when it could not do something. 401 means nobody is logged in. */
@@ -63,11 +65,28 @@ export interface Report {
   players: { name: string; age: AgeSet; language: string | null; last: string; days: number; stories: { story: string; step: string }[] }[];
 }
 
+/** What an adult sent about a story from the app. The same form as in `PlayerFeedback.php`. */
+export interface PlayerNote {
+  id: number;
+  day: string;
+  story: string;
+  version: number;
+  age: AgeSet;
+  language: Language;
+  kinds: Kind[];
+  note: string;
+  /** For the person who is logged in. Everyone has their own marks. */
+  unread: boolean;
+}
+
 export const server = {
   me: () => call<{ me: string | null }>('/api/me'),
   events: (after: number) => call<Event[]>(`/api/events?after=${after}`),
   act: (action: Action, after: number) => post<Event[]>('/api/act', { action, after }),
   logIn: (login: string, password: string, code: string) => post<{ me: string }>('/api/login', { login, password, code }),
+  playerNotes: () => call<PlayerNote[]>('/api/player-feedback'),
+  readPlayerNotes: (story: string, last: number) => post('/api/player-feedback/read', { story, last }),
+  deletePlayerNote: (id: number) => post('/api/player-feedback/delete', { id }),
   logOut: () => post('/api/logout', {}),
   look: (token: string) => post<Invited>('/api/look', { token }),
   join: (token: string, login: string, password: string, code: string) =>

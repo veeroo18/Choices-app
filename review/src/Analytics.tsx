@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { typeset } from '../../src/content/typography';
 import { LANGUAGE, textOf, type State } from './rules';
 import { Server, type AppSettings, type Report, type Service } from './server';
-import { AGE, when } from './words';
+import { AGE, day, when } from './words';
 
 type Company = 'google' | 'meta';
 
@@ -195,7 +195,7 @@ function Totals({ report, state, days, setDays }: { report: Report; state: State
                   <details>
                     <summary>{p.name}</summary>
                     <p className="note">
-                      {[AGE[p.age], p.language && languageName(p.language), `last here on ${new Date(p.last).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`].filter(Boolean).join(', ')}
+                      {[AGE[p.age], p.language && languageName(p.language), `last here on ${day(p.last)}`].filter(Boolean).join(', ')}
                     </p>
                     <ul>
                       {p.stories.map((s) => (

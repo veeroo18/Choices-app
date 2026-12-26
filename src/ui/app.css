@@ -1598,3 +1598,52 @@ li:nth-child(n + 5)[data-in] {
     transform: none !important;
   }
 }
+
+/* ---------- feedback on a story ---------- */
+
+.feedback-link {
+  align-self: center;
+  margin-block: -0.5rem;
+  padding-inline: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.feedback {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.feedback:focus,
+.feedback h2:focus {
+  outline: none;
+}
+
+.feedback-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feedback .field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.feedback textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--soft);
+  border-radius: min(var(--r-button), 1rem);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback textarea:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}

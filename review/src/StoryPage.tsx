@@ -8,6 +8,7 @@ import { PathMap } from './PathMap';
 import { Recognition } from './recognition';
 import { Counted, Votes } from './Votes';
 import { Player } from './Player';
+import { PlayerNotesPanel } from './PlayerNotes';
 import {
   approvals,
   canReview,
@@ -76,6 +77,8 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         </div>
         <StatusChip status={statusOf(state, original)} />
       </header>
+
+      <PlayerNotesPanel story={id} me={me} />
 
       {canReview(state, original, me) && (
         <ReviewSteps
