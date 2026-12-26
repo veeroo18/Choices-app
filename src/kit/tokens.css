@@ -111,3 +111,85 @@
   --r-card: 20px;
   --r-button: 16px;
 }
+
+/* The other mode, chosen by data-mode on the page. 13 to 17 is dark by design, the other ages are light. */
+
+[data-mode="dark"] [data-age="8-12"],
+[data-age="8-12"][data-mode="dark"] {
+  color-scheme: dark;
+  --ground: #0E2A38;
+  --paper: #183D4F;
+  --panel: #4A3D16;
+  --ink: #EDF8FF;
+  --soft: #ABC9D6;
+  --line: #2F5F75;
+  --a: #FFC629;
+  --b: #52ABF5;
+  --mix: #A5DB74;
+  --on-a: #10303B;
+  --on-b: #10303B;
+  --on-mix: #10303B;
+  --mix-soft: #28502F;
+  --overlap: #FFFFFF;
+  --blend: screen;
+}
+
+[data-mode="light"] [data-age="13-17"],
+[data-age="13-17"][data-mode="light"] {
+  color-scheme: light;
+  --ground: #EFEAFF;
+  --paper: #FFFFFF;
+  --panel: #DDD4FF;
+  --ink: #1B1640;
+  --soft: #544C82;
+  --line: #C9BEF2;
+  --a: #FF6FA8;
+  --b: #3DD6F5;
+  --mix: #43309F;
+  --on-a: #15122E;
+  --on-b: #15122E;
+  --on-mix: #FFFFFF;
+  --mix-soft: #E1D9FF;
+  --overlap: #43309F;
+  --blend: multiply;
+}
+
+[data-mode="dark"] [data-age="18-40"],
+[data-age="18-40"][data-mode="dark"] {
+  color-scheme: dark;
+  --ground: #17161C;
+  --paper: #24222B;
+  --panel: #302D38;
+  --ink: #F3F0EA;
+  --soft: #B6B1A8;
+  --line: #413E4A;
+  --a: #7690FF;
+  --b: #FF7F5A;
+  --mix: #F3F0EA;
+  --on-a: #14131A;
+  --on-b: #14131A;
+  --on-mix: #1D1B26;
+  --mix-soft: #383542;
+  --overlap: #FFFFFF;
+  --blend: screen;
+}
+
+[data-mode="dark"] [data-age="41-75"],
+[data-age="41-75"][data-mode="dark"] {
+  color-scheme: dark;
+  --ground: #211F19;
+  --paper: #2E2B23;
+  --panel: #3A362B;
+  --ink: #F7EFDF;
+  --soft: #CBC1AB;
+  --line: #4D483A;
+  --a: #8DB5A0;
+  --b: #E3AE93;
+  --mix: #B2D6C0;
+  --on-a: #2B2A22;
+  --on-b: #2B2A22;
+  --on-mix: #1F2B23;
+  --mix-soft: #37473D;
+  --overlap: #FFFFFF;
+  --blend: screen;
+}

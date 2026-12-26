@@ -487,6 +487,11 @@ nav a[aria-current] {
   box-shadow: 0 0.25rem 1rem rgb(20 25 40 / 14%);
 }
 
+/* A shadow does not show on a dark page. */
+[data-mode='dark'] .age {
+  background: var(--paper);
+}
+
 .age-text {
   display: flex;
   flex-direction: column;
@@ -622,6 +627,11 @@ label.field:focus-within {
   stroke: var(--paper);
   stroke-width: 7;
   stroke-linecap: round;
+}
+
+/* The sun and the moon stay light. */
+[data-mode='dark'] .day {
+  --paper: var(--ink);
 }
 
 .day .hill {

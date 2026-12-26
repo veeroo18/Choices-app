@@ -1,16 +1,12 @@
 // Story pictures for the four age groups, drawn in code. No dependencies.
 // scene(storyId, cardId) returns an SVG string. See README.md.
 
-const PAL = {
-  // Colourful: a picture book on a sunny day.
-  '8-12': { sky: '#BFE8FF', sky2: '#8FD3FF', wall: '#FFE7A8', wall2: '#FFD36B', floor: '#F7A65A', wood: '#C9743B', wood2: '#A9582A', ink: '#10303B', paper: '#FFFFFF', c1: '#FF6B4A', c2: '#2F8DEB', c3: '#FFC629', c4: '#3FAE5B', c5: '#F582B4', dim: '#5F8FA8', leaf: '#3FAE5B', leaf2: '#2B8A49', glow: '#FFF6CF', skin: ['#C98A5B', '#A9683E', '#E0A878', '#8A5230'], hair: '#2B1A17', grey: '#B9BCC4' },
-  // Neon on dark: a phone screen at night.
-  '13-17': { sky: '#1B1840', sky2: '#2A2360', wall: '#241F52', wall2: '#312A6E', floor: '#17142F', wood: '#4A3FA0', wood2: '#372F80', ink: '#0F0D24', paper: '#FFF3FA', c1: '#FF5FA2', c2: '#3DD6F5', c3: '#D2F55A', c4: '#8B6CFF', c5: '#FFB347', dim: '#6F66B8', leaf: '#2FBF9B', leaf2: '#1D8F78', glow: '#8B6CFF', skin: ['#C68A62', '#A4673F', '#DBA57C', '#875133'], hair: '#0F0D24', grey: '#B7B3D8' },
-  // Neutral: stone, ink and one strong accent.
-  '18-40': { sky: '#E4E2DC', sky2: '#D3D0C8', wall: '#EDEBE6', wall2: '#DDD9D0', floor: '#C9C4B8', wood: '#A79F90', wood2: '#857D70', ink: '#1D1B26', paper: '#FFFFFF', c1: '#FF7048', c2: '#3457F5', c3: '#F2C14E', c4: '#6E7F73', c5: '#C9B8A6', dim: '#8E8A82', leaf: '#6E7F73', leaf2: '#4F5E55', glow: '#FFF4DC', skin: ['#BF8660', '#99623F', '#D7A47F', '#7D4C31'], hair: '#1D1B26', grey: '#A9A7A3' },
-  // Muted: faded cloth, clay and sage.
-  '41-75': { sky: '#DCE5DC', sky2: '#C3D3C8', wall: '#F1E6D2', wall2: '#E4D3B6', floor: '#C79A78', wood: '#9C6B4C', wood2: '#7C523A', ink: '#2B2A22', paper: '#FFFBF2', c1: '#C06B4E', c2: '#5E8C7A', c3: '#D9A94A', c4: '#7D93A0', c5: '#D9A08A', dim: '#9A8F7C', leaf: '#6F9A78', leaf2: '#4D7559', glow: '#FBEFCF', skin: ['#BC845E', '#9A6644', '#D3A27D', '#80513A'], hair: '#35302C', grey: '#C9C6BF' },
-};
+// The colours are in scenes.css, for every age in light and dark, so a picture changes by itself.
+const NAMES = ['sky', 'sky2', 'wall', 'wall2', 'floor', 'wood', 'wood2', 'ink', 'paper', 'c1', 'c2', 'c3', 'c4', 'c5', 'dim', 'leaf', 'leaf2', 'glow', 'hair', 'grey', 'shackle', 'device', 'screen', 'chat'];
+const PAL = Object.fromEntries(['8-12', '13-17', '18-40', '41-75'].map((age) => [age, {
+  ...Object.fromEntries(NAMES.map((name) => [name, `var(--p-${name})`])),
+  skin: [0, 1, 2, 3].map((i) => `var(--p-skin${i})`),
+}]));
 
 // ---------- tiny helpers ----------
 const at = (x, y, body, s = 1, r = 0, cls = '') => `<g transform="translate(${x} ${y})${r ? ` rotate(${r})` : ''}${s !== 1 ? ` scale(${s})` : ''}">${cls ? `<g class="${cls}">${body}</g>` : body}</g>`;
@@ -118,13 +114,13 @@ const T = {
   shoes: (p) => `<g transform="rotate(-10)">${path('M-56 26V-16Q-40 -4 -26 -18L10 8Q30 12 50 14Q60 18 58 32H-56z', p.paper)}${rect(-58, 26, 118, 13, p.c1, 6)}${path('M-20 -10L2 26H-26z', p.c2)}${line('M-14 -8l12 -8M-6 0l12 -8M2 7l12 -8', p.c3, 4)}</g>`,
   earphones: (p) => rect(-34, -10, 68, 50, p.paper, 20) + line('M-34 10h68', p.dim, 3) + `<g class="k-bob">${circ(-18, -26, 11, p.c2)}${rect(-22, -26, 8, 26, p.c2, 4)}${circ(18, -26, 11, p.c2)}${rect(14, -26, 8, 26, p.c2, 4)}</g>`,
   popcorn: (p) => many(6, (i) => circ(-26 + i * 10.5, -24 - (i % 2) * 9, 12, i % 2 ? p.paper : p.c3)) + path('M-36 -18H36L26 46H-26z', p.c1) + path('M-14 -18H-2L-4 46H-14zM12 -18H24L18 46H8z', p.paper),
-  lock: (p) => line('M-20 -8V-24a20 20 0 0 1 40 0V-8', p.ink === '#0F0D24' ? p.paper : p.ink, 9) + rect(-34, -10, 68, 54, p.c3, 14) + circ(0, 12, 7, p.ink) + line('M0 14v12', p.ink, 6),
+  lock: (p) => line('M-20 -8V-24a20 20 0 0 1 40 0V-8', p.shackle, 9) + rect(-34, -10, 68, 54, p.c3, 14) + circ(0, 12, 7, p.ink) + line('M0 14v12', p.ink, 6),
   key: (p) => circ(-26, 0, 22, p.c3) + circ(-26, 0, 9, p.wood2) + rect(-6, -7, 62, 14, p.c3, 5) + rect(34, 4, 9, 17, p.c3, 2) + rect(48, 4, 9, 13, p.c3, 2),
   alert: (p) => path('M0 -40L44 36H-44z', p.c3, ` stroke="${p.c3}" stroke-width="10" stroke-linejoin="round"`) + line('M0 -12v24', p.ink, 8) + circ(0, 27, 5, p.ink),
   shield: (p) => path('M0 -46L40 -30V2Q36 34 0 50Q-36 34 -40 2V-30z', p.c2) + line('M-17 2l13 13L20 -13', p.paper, 9),
   bubble: (p, f, dots) => path('M-52 -30H52a14 14 0 0 1 14 14v30a14 14 0 0 1 -14 14H-20l-20 18v-18h-12a14 14 0 0 1 -14 -14v-30a14 14 0 0 1 14 -14z', f || p.paper) + (dots ? many(3, (i) => circ(-22 + i * 22, 0, 6, p.ink, ` class="k-type" style="animation-delay:${i * 0.18}s"`)) : line('M-44 -8H44M-44 10H18', p.ink, 6, ' opacity=".55"')),
   pin: (p) => rect(-50, -40, 100, 84, p.paper, 8) + line('M-32 -12h64M-32 6h64M-32 24h38', p.dim, 6) + circ(0, -40, 11, p.c1),
-  phone: (p, inside = '') => rect(-62, -112, 124, 224, p.ink === '#0F0D24' ? '#05040F' : p.ink, 22) + rect(-54, -102, 108, 204, p.sky === '#1B1840' ? p.wall2 : p.paper, 14) + rect(-16, -97, 32, 6, p.ink, 3) + inside,
+  phone: (p, inside = '') => rect(-62, -112, 124, 224, p.device, 22) + rect(-54, -102, 108, 204, p.screen, 14) + rect(-16, -97, 32, 6, p.ink, 3) + inside,
   tablet: (p, inside = '') => rect(-118, -84, 236, 168, p.ink, 20) + rect(-106, -73, 212, 146, p.sky2, 10) + inside,
   laptop: (p, inside = '') => rect(-86, -66, 172, 112, p.ink, 10) + rect(-77, -57, 154, 94, p.sky2, 4) + inside + path('M-108 46H108L98 62H-98z', p.dim),
   card: (p) => rect(-56, -35, 112, 70, p.c4, 10) + rect(-56, -20, 112, 13, p.ink) + rect(-42, 6, 26, 14, p.c3, 3) + line('M10 18h30', p.paper, 5),
@@ -156,7 +152,7 @@ function rupee(c) { return line('M-13 -19H15M-13 -8H15M-11 -19h7c17 0 17 23 0 23
 
 // What a phone or tablet is showing.
 const V = {
-  chat: (p) => [0, 1, 0].map((r, i) => at(r ? 14 : -10, -62 + i * 44, T.bubble(p, r ? p.c2 : p.sky === '#1B1840' ? p.dim : p.wall2, i === 2), 0.56, 0, i === 2 ? 'k-pop' : '')).join('') + rect(-44, 72, 88, 20, p.wall, 10),
+  chat: (p) => [0, 1, 0].map((r, i) => at(r ? 14 : -10, -62 + i * 44, T.bubble(p, r ? p.c2 : p.chat, i === 2), 0.56, 0, i === 2 ? 'k-pop' : '')).join('') + rect(-44, 72, 88, 20, p.wall, 10),
   login: (p) => at(0, -58, T.lock(p), 0.5) + rect(-40, -20, 80, 20, p.wall, 6) + rect(-40, 8, 80, 20, p.wall, 6) + many(5, (i) => circ(-28 + i * 13, 18, 3.5, p.dim)) + rect(-40, 44, 80, 24, p.c1, 12),
   alert: (p) => `<g class="k-pop">${at(0, -28, T.alert(p), 0.72)}</g>` + line('M-32 34h64M-22 52h44', p.dim, 7) + rect(-36, 70, 72, 18, p.c1, 9),
   otp: (p) => `<g class="k-pop">${rect(-48, -72, 96, 62, p.c3, 12)}${many(6, (i) => rect(-39 + i * 13.400, -50, 10, 20, p.paper, 3))}</g>` + many(4, (i) => line(`M-36 ${18 + i * 18}h${[70, 52, 62, 34][i]}`, p.wall2, 7)),
@@ -461,7 +457,6 @@ export function hasScene({ age, storyId, at: spot = 'cover' }) { return !!SCENES
 /** The large picture for a subject, used when choosing subjects. */
 export function subjectScene({ age, subject, label = '' }) { return draw(age, SUB[age][subject], label); }
 
-const INK = { '8-12': ['#FFC629', '#52ABF5', 'multiply'], '13-17': ['#FF6FA8', '#3DD6F5', 'screen'], '18-40': ['#3457F5', '#FF7048', 'multiply'], '41-75': ['#8DB5A0', '#E3AE93', 'multiply'] };
 const ICON = {
   relations: (a, b) => [circ(21, 28, 15, a), circ(36, 28, 15, b)],
   'mind-wellness': (a, b) => [circ(28, 22, 15, a), path('M6 30c8-8 14 8 22 0s14 8 22 0v18H6z', b)],
@@ -473,12 +468,12 @@ const ICON = {
 };
 /** A small mark for a subject: two shapes in the age's two choice colours. */
 export function subjectIcon({ age, subject }) {
-  const [a, b, blend] = INK[age], [x, y] = ICON[subject](a, b);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="100%" height="100%" aria-hidden="true" style="display:block;isolation:isolate">${y}<g style="mix-blend-mode:${blend}">${x}</g></svg>`;
+  const [x, y] = ICON[subject]('var(--a)', 'var(--b)');
+  return `<svg data-age="${age}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="100%" height="100%" aria-hidden="true" style="display:block;isolation:isolate">${y}<g style="mix-blend-mode:var(--blend)">${x}</g></svg>`;
 }
 /** One person's face, for lists. */
 export function portrait({ age, who, mood = 'happy' }) {
   const p = PAL[age];
-  return `<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${rect(0, 0, 100, 100, p.wall2)}${person(p, age, who, 50, 52, mood, '', { s: age === '8-12' ? 0.86 : 0.95 })}</svg>`;
+  return `<svg class="scene" data-age="${age}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${rect(0, 0, 100, 100, p.wall2)}${person(p, age, who, 50, 52, mood, '', { s: age === '8-12' ? 0.86 : 0.95 })}</svg>`;
 }
 export const palettes = PAL;

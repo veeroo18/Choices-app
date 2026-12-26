@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { picksNeeded, storyById, storyIn } from '../content/subjects';
+import { useShownMode } from '../mode';
 import { useSharing } from '../sharing/useSharing';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
@@ -42,6 +43,7 @@ export function App({ store }: { store: ProgressStore }) {
     document.documentElement.lang = shown;
   }, [shown]);
 
+  const mode = useShownMode();
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
     // The pages before an age is picked use the neutral look.
@@ -49,7 +51,7 @@ export function App({ store }: { store: ProgressStore }) {
     dataset.calm = String(player?.calm ?? false);
     const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
-  }, [age, player?.calm]);
+  }, [age, player?.calm, mode]);
 
   // Only what puts other buttons on the screen counts, not a switch in the settings.
   const session = route === 'story' ? player?.session : null;
