@@ -108,6 +108,10 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   await page.getByRole('group', { name: 'May we use Meta Pixel?' }).getByRole('button', { name: 'No' }).click();
   await button(page, 'Continue').click();
   await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
+  // Google's script ignores its cookie settings unless they come before `config`.
+  const calls = await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((c) => [c[0], c[1]?.cookie_prefix]));
+  expect(calls.map(([name]) => name)).toEqual(['consent', 'set', 'js', 'config']);
+  expect(calls[1][1]).toBe('choices');
   await page.evaluate(() => (document.cookie = 'choices_ga=GA1.1.5; path=/'));
 
   await page.getByRole('link', { name: 'Settings' }).click();
@@ -119,6 +123,18 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   expect(await page.evaluate(() => 'gtag' in window)).toBe(false);
   expect(await context.cookies()).toEqual([]);
   expect(heard.others).toHaveLength(1);
+});
+
+test("Google's cookies from before the fix are removed, and another site's are kept", async ({ page, context }) => {
+  await listen(context, ALL);
+  const url = 'http://localhost:4173';
+  await context.addCookies([{ name: '_ga', value: 'GA1.1.7', url }]);
+  await open(page, '18 to 40');
+  await expect(asks(page)).toBeVisible();
+  expect((await context.cookies()).map((c) => c.name)).toEqual(['_ga']);
+  await context.addCookies([{ name: '_ga_SJQZPG4ME3', value: 'GS2.1.7', url }]);
+  await page.reload();
+  await expect.poll(async () => (await context.cookies()).length).toBe(0);
 });
 
 test('changing to an age under 18 takes Google out of the page', async ({ page, context }) => {

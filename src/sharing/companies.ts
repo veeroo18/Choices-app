@@ -28,14 +28,13 @@ const load: Record<Company, (id: string) => void> = {
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     });
+    // For the whole tag, before `config`: Google's script ignores the cookie settings when only `config` has them.
+    // Its own cookies, for this address only, so that visits are not joined with other sites of webio.in.
+    page.gtag('set', { cookie_domain: 'none', cookie_prefix: 'choices', cookie_expires: HALF_A_YEAR });
     page.gtag('js', new Date());
     page.gtag('config', id, {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      // Its own cookies, for this address only, so that visits are not joined with other sites of webio.in.
-      cookie_domain: 'none',
-      cookie_prefix: 'choices',
-      cookie_expires: HALF_A_YEAR,
       page_location: location.origin + location.pathname,
       page_referrer: '',
       page_title: document.title,
@@ -68,6 +67,14 @@ function forget(names: RegExp) {
   }
 }
 
+/**
+ * Until 26 December 2026 Google's cookies got its standard names, on all of webio.in, and stayed after a no.
+ * `_ga` goes only together with the one that is surely ours: other sites of webio.in may have their own.
+ */
+function forgetOldCookies() {
+  if (/(^|; )_ga_SJQZPG4ME3=/.test(document.cookie)) forget(/^_ga(_SJQZPG4ME3)?$/);
+}
+
 const stop: Record<Company, (id: string) => void> = {
   google(id) {
     page[`ga-disable-${id}`] = true;
@@ -84,6 +91,7 @@ const stop: Record<Company, (id: string) => void> = {
  * and only a reload takes it out of the page.
  */
 export function sync(wanted: Record<Company, string | null>): boolean {
+  forgetOldCookies();
   let left = false;
   for (const company of COMPANIES) {
     const id = wanted[company];
