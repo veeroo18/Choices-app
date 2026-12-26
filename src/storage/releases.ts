@@ -17,7 +17,7 @@ interface Schema extends DBSchema {
   releases: { key: string; value: Release };
 }
 
-const RELEASES = import.meta.env.VITE_RELEASES ?? 'https://review.webio.in/release/';
+export const RELEASES = import.meta.env.VITE_RELEASES ?? 'https://review.webio.in/release/';
 const KEY = 'latest';
 
 /** A database of its own, so that trouble with stories can never touch the player's progress. */

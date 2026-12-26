@@ -34,6 +34,7 @@ cat >"$work/site/server/config.php" <<'PHP'
 <?php
 return [
     'origin' => getenv('REVIEW_ORIGIN'),
+    'app' => 'http://app.test',
     'db' => ['dsn' => 'mysql:unix_socket=' . getenv('REVIEW_SOCKET') . ';dbname=review;charset=utf8mb4', 'user' => 'root', 'password' => ''],
     'admin' => 'Test admin',
     'first_link' => ['token' => hash('sha256', getenv('REVIEW_TOKEN')), 'until' => time() + 3600],

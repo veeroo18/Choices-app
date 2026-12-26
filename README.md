@@ -2,7 +2,7 @@
 
 A game that helps people practise smarter choices in real-life situations. Players pick their subjects and get one short story from each of them every week, with up to five swipes. What their choices led to is shown at the end. There are stories and a look for ages 8 to 12, 13 to 17, 18 to 40 and 41 to 75.
 
-It is a web app that runs in any modern browser, installs to the home screen, works offline and keeps progress on the device. There is no account and no server.
+It is a web app that runs in any modern browser, installs to the home screen, works offline and keeps progress on the device. There is no account. What players choose never leaves the device.
 
 ## Run it
 
@@ -29,6 +29,7 @@ npm run build      # files to publish, in dist/
 | Pictures, sounds and colours for each age group | `src/kit/`, see its README |
 | Text size and fonts for each age group | `src/ui/themes.css` |
 | Reading voice and pace for each age group | `src/ui/voices.ts`, `src/ui/speech.ts` |
+| What adults are told or asked to share, and the scripts of Google and Meta | `src/sharing/`, `src/ui/Sharing.tsx` |
 | Rules of the game | `src/game/` |
 | Saving on the device | `src/storage/` |
 
@@ -63,6 +64,14 @@ A new rule must not make an old step illegal, because the site replays all of th
 What reviewers earn is worked out in `review/src/recognition.ts`. Thanks and the wish for a fee are sent only to the admin and the person they are about (`Store::events`). Unfinished stories stay in the writer's browser. New reviewers see `review/src/Welcome.tsx` once, and again under "How it works".
 
 Translations are checked there too, each with its own versions and approval. A changed English story makes its translations out of date. One approval by someone who is not the admin is enough, a translation never holds a release up, and the approved ones go out in the `translations` field of the release. The first files come from `src/content/translations`.
+
+The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analytics.php`) sets what the app measures. The settings and totals are in tables of their own, not in the record, which every reviewer can read. The app reads `/release/settings.json` at each start and follows these rules:
+
+- For the ages under 18 it sends nothing and loads nothing.
+- Adults see one page before anything is sent. Google Analytics and Meta Pixel load only after a yes.
+- Our own totals carry no number for a person or device. `/release/count` accepts known values from the app's address only.
+- Only ids are stored, never code, so that nobody can add a script to the app from the review site.
+- A new service needs its own question, its text in all three languages, and a line in the three privacy pages.
 
 To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
 

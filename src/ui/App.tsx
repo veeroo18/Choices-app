@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { picksNeeded, storyById, storyIn } from '../content/subjects';
+import { useSharing } from '../sharing/useSharing';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
 import { AgePicker } from './AgePicker';
@@ -7,6 +8,7 @@ import { Growth } from './Growth';
 import { Nav } from './Nav';
 import { ParentNote } from './ParentNote';
 import { Settings } from './Settings';
+import { Sharing } from './Sharing';
 import { Story } from './Story';
 import { Subjects } from './Subjects';
 import { TextContext, textIn } from './text';
@@ -21,6 +23,8 @@ export function App({ store }: { store: ProgressStore }) {
   const today = useToday();
   const age = progress?.age ?? null;
   const player = age ? progress?.players[age] : undefined;
+  const shared = useSharing(progress, today, store);
+  const unasked = player ? shared.filter((s) => !player.asked.includes(s)) : [];
 
   // A story without a translation plays in English, with English buttons and an English voice.
   const language = progress?.language ?? 'en';
@@ -44,7 +48,7 @@ export function App({ store }: { store: ProgressStore }) {
   // Only what puts other buttons on the screen counts, not a switch in the settings.
   const session = route === 'story' ? player?.session : null;
   const screen = [
-    Boolean(progress), age, player?.parentAgreed, player?.picks.length, player?.extraWeeks, route,
+    Boolean(progress), age, player?.parentAgreed, player?.picks.length, player?.extraWeeks, unasked.length, route,
     session?.storyId, session?.stage, session?.swipes.length,
   ].join();
   const main = useFreshScreen(screen);
@@ -74,13 +78,14 @@ export function App({ store }: { store: ProgressStore }) {
     if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
     const props = { age, player, dispatch };
     if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;
+    if (unasked.length) return <Sharing player={player} shared={unasked} dispatch={dispatch} />;
     const tab = route === 'story' ? 'week' : route;
     return (
       <>
         {tab === 'week' && <Week {...props} today={today} />}
         {tab === 'subjects' && <Subjects {...props} />}
         {tab === 'growth' && <Growth {...props} today={today} />}
-        {tab === 'settings' && <Settings {...props} progress={progress} />}
+        {tab === 'settings' && <Settings {...props} progress={progress} shared={shared} />}
         <Nav current={tab} />
       </>
     );

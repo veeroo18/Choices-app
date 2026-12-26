@@ -1,4 +1,5 @@
 import type { Badge } from '../game/progress';
+import type { Company, Shared } from '../sharing/settings';
 import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
 import type { SubjectId } from './subjects';
 
@@ -249,6 +250,19 @@ export const strings = {
   soundNote: 'Short sounds for swipes, endings and badges',
   vibrationTitle: 'Vibration',
   vibrationNote: 'A light buzz with each swipe',
+  /** Only for adults. */
+  sharingTitle: 'What the app shares',
+  sharingIntro: 'Your progress stays on this device. The app works the same, whatever you choose here.',
+  sharingLater: 'You can change this at any time in Settings.',
+  sharingNames: { counts: 'Anonymous totals', google: 'Google Analytics', meta: 'Meta Pixel' } as Record<Shared, string>,
+  sharingNotes: {
+    counts: 'Helps us see where people stop, and what is broken. We don’t get your name, or anything that tells you apart from other players.',
+    google: 'It shows us how often the app is used. Google gets a random number for this browser, your type of device and your rough location.',
+    meta: 'It tells Meta, the company behind Facebook and Instagram, that you use this app. Meta can use this to show you ads.',
+  } as Record<Shared, string>,
+  sharingAsk: { google: 'May we use Google Analytics?', meta: 'May we use Meta Pixel?' } as Record<Company, string>,
+  yes: 'Yes',
+  no: 'No',
   ageSetting: 'Age',
   change: 'Change',
   progressTitle: 'Your progress',

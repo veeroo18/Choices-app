@@ -2,13 +2,14 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import type { AgeSet } from '../../src/content/problems';
 import { Feedback } from './Feedback';
 import { TranslationList, TranslationPage } from './Languages';
+import { Analytics } from './Analytics';
 import { Certificate, PersonPage } from './PersonPage';
 import { People, Record as RecordPage } from './People';
 import { Recognition } from './recognition';
 import { Release } from './Release';
 import { Reviewers } from './Reviewers';
 import { isExpert, TRANSLATED, translationOf, waitsFor, type Person, type State } from './rules';
-import type { Dispatch } from './server';
+import { Server, type Dispatch } from './server';
 import { Stories, type Filter } from './Stories';
 import { StoryPage } from './StoryPage';
 import { needsWelcome, Welcome } from './Welcome';
@@ -46,6 +47,7 @@ export function useRoute() {
 export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }: Props) {
   const route = useRoute();
   const recognition = useContext(Recognition);
+  const server = useContext(Server);
   const [welcomeDone, setWelcomeDone] = useState(false);
   const admin = me.role === 'admin';
   const [filter, setFilter] = useState<Filter>(isExpert(me) ? 'mine' : 'all');
@@ -65,6 +67,7 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
     ...(isExpert(me) ? ([['write', 'Write']] as [string, string][]) : []),
     ['feedback', 'Feedback'],
     ['record', 'Record'],
+    ...(admin && server ? ([['analytics', 'Analytics']] as [string, string][]) : []),
   ];
   return (
     <>
@@ -123,6 +126,8 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
         </Release>
       ) : page === 'people' && admin ? (
         <People state={state} dispatch={dispatch} />
+      ) : page === 'analytics' && admin && server ? (
+        <Analytics state={state} />
       ) : page === 'feedback' ? (
         <Feedback state={state} me={me} dispatch={dispatch} />
       ) : page === 'record' ? (

@@ -222,6 +222,12 @@ button[aria-disabled='true'] {
   opacity: 0;
 }
 
+.answer[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .icon-button {
   display: grid;
   place-items: center;
