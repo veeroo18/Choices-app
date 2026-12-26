@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: import.meta.dirname,
   base: './',
+  // The light and dark mode, which the app uses too.
+  publicDir: '../public/shared',
   plugins: [react()],
   build: { outDir: '../dist-review', emptyOutDir: true },
 });

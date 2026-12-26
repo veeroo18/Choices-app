@@ -9,6 +9,10 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 | `scenes.css` | The gentle loops inside the pictures. Import once |
 | `sounds.js`, `sounds.d.ts` | `play(name, age, { n })` and `vibrate(name)` |
 
+## Light and dark
+- 13 to 17 was designed dark, the other ages light. `tokens.css` has the other mode of each, used when the page or an element around it has `data-mode="dark"` or `"light"`.
+- The colours of the pictures are in `scenes.css`, also for `growth.js`, so a picture changes without being drawn again.
+
 ## Pictures
 - `scene({ age, storyId, at })`. The first three stories per age have a picture for every card and ending. The other 36 have a cover plus one picture for the second half. Anything unknown gets its subject's picture.
 - The old `13-16-…` and `17-40-…` story ids work too.
