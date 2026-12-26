@@ -7,9 +7,10 @@ import { App } from './ui/App';
 import './ui/fonts.css';
 import './kit/tokens.css';
 import './kit/scenes.css';
-import './kit/growth.css';
+import './kit/badges.css';
 import './ui/themes.css';
 import './ui/app.css';
+import './ui/me.css';
 
 const store = indexedDbStore();
 const release = await savedRelease();

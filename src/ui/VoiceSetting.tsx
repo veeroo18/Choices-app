@@ -17,7 +17,7 @@ export function VoiceSetting({ age, voice, onChange }: Props) {
   const speaking = useSpeaking();
   useEffect(() => hush, []);
 
-  const sample = storyIn(storiesOf(age, INCLUDED_SUBJECT)[0], language)?.opening ?? strings.growthNote;
+  const sample = storyIn(storiesOf(age, INCLUDED_SUBJECT)[0], language)?.opening ?? strings.firstBadge;
   const listen = (chosen: string) => say(sample, { age, voice: chosen, language });
   // A backup from another phone can name a voice that this one doesn't have.
   const known = voices.some((v) => v.voiceURI === voice) ? voice : '';

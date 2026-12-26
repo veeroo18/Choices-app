@@ -1,13 +1,10 @@
 import { expect, it } from 'vitest';
 import type { AgeSet } from '../content/problems';
 import {
-  earnedBadges,
   NEW_PROGRESS,
-  newThisWeek,
   nextStory,
   parseBackup,
   reduce,
-  skillLevels,
   STORIES_PER_SUBJECT,
   storyPoints,
   unfinishedStories,
@@ -97,18 +94,20 @@ it('plays a story through the pause to the ending and remembers it', () => {
   const done = player(play(p, story.id));
   expect(done.session?.stage).toBe('ending');
   expect(done.stories[story.id].endings).toHaveLength(1);
-  expect(done.secondThoughts).toBe(1);
   expect(weekView(done, '18-40', FRIDAY).done).toBe(1);
-  expect(earnedBadges(done, '18-40')).toEqual(expect.arrayContaining(['firstStory', 'secondThought']));
 });
 
-it('does not raise skills again for the same decisions', () => {
+it('keeps what was chosen the first time, also when a story is played again', () => {
   const story = weekView(player(start()), '18-40', FRIDAY).stories[0];
   const once = play(start(), story.id);
-  const twice = run(once, { type: 'replay' }, { type: 'begin' }, left, left, left, right, { type: 'show', stage: 'card' }, left);
-  expect(skillLevels(player(twice).stories)).toEqual(skillLevels(player(once).stories));
-  expect(player(twice).secondThoughts).toBe(1);
-  expect(player(twice).session!.gained).toEqual({ levels: [], badges: [], firstFinish: false, newEnding: false });
+  const first = player(once).stories[story.id].lastSwipes;
+  const twice = run(once, { type: 'replay' }, { type: 'begin' }, right, right, right, left, { type: 'show', stage: 'card' }, right);
+  expect(player(twice).stories[story.id]).toMatchObject({ firstSwipes: first, lastSwipes: ['right', 'right', 'right', 'left', 'right'] });
+  // Someone who played before the first choices were kept: the latest ones known then count as the first.
+  const { firstSwipes: _, ...old } = player(once).stories[story.id];
+  const earlier: Progress = { ...once, players: { '18-40': { ...player(once), stories: { [story.id]: old } } } };
+  const again = run(earlier, { type: 'replay' }, { type: 'begin' }, right, right, right, left, { type: 'show', stage: 'card' }, right);
+  expect(player(again).stories[story.id].firstSwipes).toEqual(first);
 });
 
 it('starts a replay from the beginning, and gives a point only for the first finish', () => {
@@ -125,41 +124,26 @@ it('starts a replay from the beginning, and gives a point only for the first fin
   expect(storyPoints(player(play(other, weekView(player(other), '18-40', FRIDAY).stories[1].id)))).toBe(2);
 });
 
-it('reports the levels that a story raised', () => {
-  let p = start();
-  for (const s of weekView(player(p), '18-40', FRIDAY).stories) p = play(p, s.id);
-  const levels = skillLevels(player(p).stories);
-  const { gained } = player(p).session!;
-  for (const { skill, level } of gained!.levels) expect(levels[skill].level).toBe(level);
-  expect(gained!.badges).toContain('fullWeek');
-  expect(earnedBadges(player(p), '18-40')).toContain('fullWeek');
-});
-
-it('shows what is new since the week began, and starts again on Monday', () => {
-  const visit = (p: Progress, today: string) => reduce(p, { type: 'visit', today });
-  let p = visit(start(), FRIDAY);
-  expect(newThisWeek(player(p))).toEqual({ stories: 0, skills: [] });
-  for (const s of weekView(player(p), '18-40', FRIDAY).stories) p = play(p, s.id);
-  p = visit(p, '2026-12-27');
-  expect(newThisWeek(player(p)).stories).toBe(3);
-  expect(newThisWeek(player(p)).skills.length).toBeGreaterThan(0);
-
-  p = visit(p, '2026-12-28');
-  expect(newThisWeek(player(p))).toEqual({ stories: 0, skills: [] });
-  p = play(p, weekView(player(p), '18-40', '2026-12-28').stories[0].id);
-  expect(newThisWeek(player(p)).stories).toBe(1);
-  // A backup keeps it, and one that was made before it existed still opens.
-  expect(newThisWeek(player(parseBackup(JSON.stringify(p))!)).stories).toBe(1);
-  const { weekStart: _, ...old } = player(p);
-  const older = parseBackup(JSON.stringify({ ...p, players: { '18-40': old } }))!;
-  expect(newThisWeek(player(older))).toEqual({ stories: 0, skills: [] });
-});
-
-it('counts how far each skill is on the way to the next level', () => {
-  const none = skillLevels({});
-  expect(none.notice).toEqual({ level: 1, have: 0, need: 2 });
-  for (const { have, need } of Object.values(skillLevels(player(play(start(), weekView(player(start()), '18-40', FRIDAY).stories[0].id)).stories)))
-    expect(have).toBeLessThan(need);
+it('keeps the own answers, also in a backup, and can clear them', () => {
+  const story = weekView(player(start()), '18-40', FRIDAY).stories[0];
+  const p = run(
+    play(start(), story.id),
+    { type: 'say', habit: 'listener', answer: 'often' },
+    { type: 'say', habit: 'speaker', answer: 'rarely' },
+    { type: 'say', habit: 'speaker', answer: null },
+    { type: 'learn', storyId: story.id, learnt: 'knew' },
+  );
+  const own = { said: { listener: 'often' }, learnt: { [story.id]: 'knew' } };
+  expect(player(p)).toMatchObject(own);
+  expect(player(p).said).toEqual(own.said);
+  expect(player(parseBackup(JSON.stringify(p))!)).toMatchObject(own);
+  // An answer this version doesn't know is left out, and a backup from before there were any still opens.
+  const odd = { ...player(p), said: { listener: 'daily', pilot: 'often' }, learnt: null };
+  expect(player(parseBackup(JSON.stringify({ ...p, players: { '18-40': odd } }))!)).toMatchObject({ said: {}, learnt: {} });
+  const { said: _, learnt: __, ...old } = player(p);
+  const before = { ...p, players: { '18-40': { ...old, secondThoughts: 1, weekStart: null } } };
+  expect(player(parseBackup(JSON.stringify(before))!)).toMatchObject({ said: {}, learnt: {} });
+  expect(player(withDefaults(before as unknown as Progress)).said).toEqual({});
 });
 
 it('offers a started story first, then the ones of this week, then nothing', () => {

@@ -215,7 +215,7 @@ test('totals stop when they are turned off, and a player from before is asked wh
   await settled;
   await expect(page.locator('.story button').first()).toBeVisible();
   await expect(asks(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Growth' }).click();
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
   await expect(asks(page)).toBeVisible();
   await page.getByRole('switch', { name: /Anonymous totals/ }).click();
   await button(page, 'Continue').click();
@@ -234,8 +234,8 @@ test('an app that stayed open finds out about Google an hour later, and never as
   const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
   await page.clock.fastForward('30:00');
   await comeBack();
-  await page.getByRole('link', { name: 'Growth' }).click();
-  await expect(page.getByRole('heading', { name: 'Your growth' })).toBeVisible();
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My page' })).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
 
   await page.locator('.story button').first().click();

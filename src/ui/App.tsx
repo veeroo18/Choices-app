@@ -5,9 +5,9 @@ import { useSharing } from '../sharing/useSharing';
 import type { ProgressStore } from '../storage/ProgressStore';
 import { useProgress } from '../storage/useProgress';
 import { AgePicker } from './AgePicker';
-import { Growth } from './Growth';
 import { Guide } from './Guide';
 import { LanguagePage } from './LanguagePage';
+import { MyPage } from './MyPage';
 import { Nav } from './Nav';
 import { ParentNote } from './ParentNote';
 import { PetName } from './PetName';
@@ -15,6 +15,7 @@ import { Settings } from './Settings';
 import { Sharing } from './Sharing';
 import { Story } from './Story';
 import { Subjects } from './Subjects';
+import { Talk } from './Talk';
 import { TextContext, textIn } from './text';
 import { useFreshScreen } from './useFreshScreen';
 import { go, useRoute } from './useRoute';
@@ -94,12 +95,13 @@ export function App({ store }: { store: ProgressStore }) {
     const props = { age, player, dispatch };
     if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;
     if (unasked.length) return <Sharing player={player} shared={unasked} dispatch={dispatch} />;
+    if (route === 'talk') return <Talk age={age} player={player} />;
     const tab = route === 'story' ? 'week' : route;
     return (
       <>
         {tab === 'week' && <Week {...props} today={today} />}
         {tab === 'subjects' && <Subjects {...props} />}
-        {tab === 'growth' && <Growth {...props} today={today} />}
+        {tab === 'growth' && <MyPage {...props} today={today} />}
         {tab === 'settings' && <Settings {...props} progress={progress} shared={shared} />}
         <Nav current={tab} />
       </>
