@@ -510,6 +510,108 @@ label.field:focus-within {
   color: var(--mix);
 }
 
+/* Each language in letters large enough to find it at a glance. */
+.language-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 6rem;
+  transition: transform 140ms var(--ease-out);
+}
+
+.language-start:active {
+  transform: scale(0.97);
+}
+
+.language-start > span {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.language-start strong {
+  font: var(--weight-display) var(--size-title) / calc(1.1 + var(--tall)) var(--font-display);
+}
+
+.language-start .icon {
+  color: var(--mix);
+}
+
+.guide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.swipes [data-done='true'] {
+  background: var(--mix);
+}
+
+.skip {
+  min-width: 3rem;
+  padding: 0 0.75rem;
+}
+
+.to-language {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  width: fit-content;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+}
+
+.day svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  fill: var(--paper);
+}
+
+.day .rays {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.day .hill {
+  position: absolute;
+  bottom: 0;
+  height: 22%;
+  fill: var(--mix);
+}
+
+.guide .card-title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+/* The way on stays in view while long text scrolls. */
+.guide .bottom {
+  margin-top: 0;
+}
+
+.guide-both {
+  display: grid;
+  flex: 1;
+  align-content: space-evenly;
+  gap: 1rem;
+}
+
+.guide-both .pause-lens {
+  text-align: center;
+}
+
+.guide-both .lens {
+  width: min(100%, 40dvh, 21rem);
+}
+
 /* ---------- putting the app on the home screen ---------- */
 
 .install-head {
@@ -1567,8 +1669,29 @@ li:nth-child(n + 5)[data-in] {
   animation: from-right 3s var(--ease-in-out) backwards;
 }
 
+/* Shows once, on the practice card, that a card can be moved. */
+@keyframes nudge {
+  25% {
+    transform: translateX(-1.75rem) rotate(-3deg);
+  }
+
+  65% {
+    transform: translateX(1.75rem) rotate(3deg);
+  }
+}
+
+.guide .deck .card {
+  animation:
+    rise 280ms var(--ease-out) backwards,
+    nudge 1.4s var(--ease-in-out) 900ms;
+}
+
 [data-calm='true'] :is([data-in], .card:not(.behind), .pause) {
   animation-name: fade;
+}
+
+[data-calm='true'] .guide .deck .card {
+  animation: fade 280ms var(--ease-out) backwards;
 }
 
 [data-calm='true'] .merging * {
@@ -1580,6 +1703,10 @@ li:nth-child(n + 5)[data-in] {
   .deck .card:not(.behind),
   .pause {
     animation-name: fade;
+  }
+
+  .guide .deck .card {
+    animation: fade 280ms var(--ease-out) backwards;
   }
 
   .merging * {

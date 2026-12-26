@@ -20,12 +20,18 @@ const swipesMade = (page: Page) => page.getByRole('img', { name: /^Swipe / });
 
 /** From the first page to the week, with the two subjects that have stories. */
 async function setUp(page: Page, age: string) {
+  await button(page, 'Continue in English').click();
+  await newPlayer(page, age);
+}
+
+async function newPlayer(page: Page, age: string) {
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
   const callMe = button(page, /^Call me /);
   await parent.or(callMe).waitFor();
   if (await parent.isVisible()) await parent.click();
   await callMe.click();
+  await button(page, 'Skip').click();
   await expect(button(page, 'See my stories')).toBeDisabled();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
@@ -155,6 +161,8 @@ test('the first read waits for the list of voices, and children never get an onl
   const spoken = () => page.evaluate(() => (window as any).spoken);
   await page.reload();
   await setUp(page, '8 to 12');
+  // The guide was read aloud already. A fresh start has nothing read yet.
+  await page.reload();
   await page.getByRole('link', { name: 'Settings' }).click();
   await button(page, 'Listen').waitFor();
   await page.evaluate(() => {
@@ -192,12 +200,13 @@ for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
   });
 
 test('under 18s start with a parent, and nobody is offered an upgrade', async ({ page }) => {
+  await button(page, 'Continue in English').click();
   for (const age of ['8 to 12', '13 to 17']) {
     await button(page, age).click();
     await expect(page.getByRole('heading', { name: 'A quick note for a parent or guardian' })).toBeVisible();
     await button(page, 'Go back').click();
   }
-  await setUp(page, '13 to 17');
+  await newPlayer(page, '13 to 17');
   for (const tab of ['Week', 'Subjects', 'Growth', 'Settings']) {
     await page.getByRole('link', { name: tab, exact: true }).click();
     await expect(page.getByRole('main')).not.toContainText(/\bpro\b|upgrade|₹/i);
@@ -256,6 +265,7 @@ test('each age keeps its own progress, and everything can be deleted', async ({ 
   await page.getByRole('button', { name: 'Change', exact: true }).click();
   await button(page, '41 to 75').click();
   await button(page, /^Call me /).click();
+  await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
@@ -264,8 +274,10 @@ test('each age keeps its own progress, and everything can be deleted', async ({ 
   await page.getByRole('link', { name: 'Settings' }).click();
   await button(page, 'Delete everything').click();
   await button(page, 'Yes, delete it').click();
+  await button(page, 'Continue in English').click();
   await button(page, '18 to 40').click();
   await button(page, /^Call me /).click();
+  await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
 });
 
@@ -378,6 +390,7 @@ test('a grown-up answers before a child moves to the adult stories', async ({ pa
   await page.getByRole('textbox').fill(String(a * b));
   await button(page, 'Continue').click();
   await button(page, /^Call me /).click();
+  await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: 'Pick 2 subjects' })).toBeVisible();
 });
 
@@ -428,6 +441,7 @@ for (const age of ['8 to 12', '13 to 17', '18 to 40', '41 to 75'])
   });
 
 test('a pet name is suggested, replaced by an own one, and changed in the settings', async ({ page }) => {
+  await button(page, 'Continue in English').click();
   await button(page, '18 to 40').click();
   const ask = page.getByRole('heading', { name: /^Hey there! Can I call you/ });
   await expect(ask).toBeFocused();
@@ -436,6 +450,7 @@ test('a pet name is suggested, replaced by an own one, and changed in the settin
   await expect(ask).not.toHaveText(first!);
   await page.getByRole('textbox').fill('cutepuppy94');
   await button(page, 'Call me cutepuppy94').click();
+  await button(page, 'Skip').click();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
   await expect(page.getByText('Hi, cutepuppy94')).toBeVisible();
@@ -467,6 +482,9 @@ test('someone who played before there were names is asked once, and keeps everyt
           store.get('player').onsuccess = (got) => {
             const saved = (got.target as IDBRequest).result;
             delete saved.players['18-40'].name;
+            // There was no guide and no language page yet either.
+            delete saved.players['18-40'].guided;
+            delete saved.languageChosen;
             store.put(saved, 'player');
           };
           tx.oncomplete = () => done();
@@ -476,4 +494,41 @@ test('someone who played before there were names is asked once, and keeps everyt
   await page.reload();
   await button(page, /^Call me /).click();
   await expect(page.getByRole('img', { name: '1 of 3 done this week' })).toBeVisible();
+});
+
+test('a new player learns to swipe on a practice card, and can open the guide again', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'Choose your language' })).toBeFocused();
+  await button(page, 'Continue in English').click();
+  await button(page, 'Language: English').click();
+  await button(page, 'Continue in English').click();
+  await button(page, '18 to 40').click();
+  await page.getByRole('textbox').fill('CalmBanyan');
+  await button(page, 'Call me CalmBanyan').click();
+
+  const step = page.getByRole('img', { name: /^Step / });
+  await expect(page.getByRole('heading', { name: 'CalmBanyan, try a swipe' })).toBeFocused();
+  await expect(step).toHaveAccessibleName('Step 1 of 3');
+  await swipe(page, 40);
+  await expect(step).toHaveAccessibleName('Step 1 of 3');
+  await swipe(page, 250);
+  await expect(page.getByRole('heading', { name: 'There’s no wrong side' })).toBeFocused();
+  await expect(page.getByText('Evenings')).toBeVisible();
+  await button(page, 'Go back').click();
+  await button(page, 'Mornings').click();
+  await expect(page.getByText('Mornings')).toBeVisible();
+  await button(page, 'Continue').click();
+  await expect(step).toHaveAccessibleName('Step 3 of 3');
+  await button(page, 'Pick my subjects').click();
+  for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
+  await button(page, 'See my stories').click();
+  await page.reload();
+  await expect(page.getByText('Hi, CalmBanyan')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await button(page, 'Show').click();
+  await expect(step).toHaveAccessibleName('Step 1 of 3');
+  await button(page, 'Evenings').press('Enter');
+  await button(page, 'Continue').click();
+  await button(page, 'Done').click();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeFocused();
 });
