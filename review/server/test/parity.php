@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../lib/Rules.php';
 require __DIR__ . '/../lib/Input.php';
+require __DIR__ . '/../lib/Kept.php';
 
 ['state' => $state, 'steps' => $steps] = json_decode(stream_get_contents(STDIN), true);
 $allowed = [];
@@ -23,4 +24,5 @@ foreach ($steps as ['me' => $by, 'action' => $action, 'at' => $at]) {
     ];
 }
 $clips = array_map(fn ($s) => Input::clipsOf($s), $state['stories']);
-echo json_encode(['allowed' => $allowed, 'checks' => $checks, 'state' => $state, 'clips' => $clips]);
+echo json_encode(['allowed' => $allowed, 'checks' => $checks, 'state' => $state, 'clips' => $clips,
+    'light' => array_map(fn ($step) => Kept::light($step['action']), $steps)]);

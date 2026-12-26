@@ -6,6 +6,9 @@ import { Recognition, type Period } from './recognition';
 import { textOf, type Person, type Role, type State } from './rules';
 import { ROLE } from './words';
 
+/** So many people show at first. */
+const FIRST = 20;
+
 const PERIOD: Record<Period, string> = { this: 'This month', last: 'Last month', all: 'All time' };
 
 /** Who gives their time, for everyone on the site to see. */
@@ -13,9 +16,13 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
   const recognition = useContext(Recognition);
   const [period, setPeriod] = useState<Period>('this');
   const [role, setRole] = useState<Role | 'all'>('all');
+  const [all, setAll] = useState(false);
   const { ranking, reviewers, choices, medals } = recognition;
   const everyone = ranking(period);
   const shown = role === 'all' ? everyone : ranking(period, role);
+  const own = shown.findIndex((r) => r.person.id === me.id);
+  /** The person sees their own place without looking for it. */
+  const rows = all ? shown : [...(own >= FIRST ? [shown[own]] : []), ...shown.slice(0, FIRST)];
   const top = everyone.filter((r) => r.place === 1 && r.count > 0);
   const roles = (Object.keys(ROLE) as Role[]).filter((r) => reviewers.some((p) => p.role === r));
   const leads = roles.flatMap((r) => {
@@ -38,9 +45,9 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
           <Icon name="right" />
         </a>
       )}
-      <div className="row periods" role="group" aria-label="Time">
+      <div className="views periods" role="group" aria-label="Time">
         {(Object.keys(PERIOD) as Period[]).map((p) => (
-          <button key={p} className={p === period ? 'main' : 'outline'} aria-pressed={p === period} onClick={() => setPeriod(p)}>
+          <button key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>
             {PERIOD[p]}
           </button>
         ))}
@@ -100,7 +107,7 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
           </select>
         </div>
         <ol>
-          {shown.map(({ person, count, place }) => (
+          {rows.map(({ person, count, place }) => (
             <li key={person.id} data-me={person.id === me.id}>
               <span className="place">{count ? place : ''}</span>
               <a href={`#person-${person.id}`}>
@@ -112,6 +119,11 @@ export function Reviewers({ me, state }: { me: Person; state: State }) {
             </li>
           ))}
         </ol>
+        {rows.length < shown.length && (
+          <button className="outline" onClick={() => setAll(true)}>
+            Show all {shown.length}
+          </button>
+        )}
         {hidden.length > 0 && (
           <p className="note">
             {hidden.length} {hidden.length === 1 ? 'reviewer prefers' : 'reviewers prefer'} not to be listed.

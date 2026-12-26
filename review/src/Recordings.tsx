@@ -3,6 +3,7 @@ import type { Problem } from '../../src/content/problems';
 import { clipsOf, fileOf, readFileName } from './clips';
 import { textOf, versionOf, type State } from './rules';
 import { Server, type Dispatch } from './server';
+import { loadTexts } from './Texts';
 
 /** Files sent at the same time. */
 const AT_ONCE = 4;
@@ -20,10 +21,21 @@ export function Recordings({ state, dispatch, list }: Props) {
   const [busy, setBusy] = useState('');
   const [notes, setNotes] = useState<string[]>([]);
 
-  const lines = list.flatMap((s) =>
-    clipsOf(textOf(state, s)).map((c) => ({ file: fileOf(s, versionOf(state, s.id), c.id), text: c.text })),
-  );
-  const save = () => {
+  const save = async () => {
+    setBusy('the list of texts');
+    setNotes([]);
+    let full: State;
+    try {
+      full = await loadTexts(server, state, list.map((s) => s.id));
+    } catch (e) {
+      setNotes([(e as Error).message]);
+      return;
+    } finally {
+      setBusy('');
+    }
+    const lines = list
+      .map(({ id }) => full.stories.find((s) => s.id === id)!)
+      .flatMap((s) => clipsOf(textOf(full, s)).map((c) => ({ file: fileOf(s, versionOf(full, s.id), c.id), text: c.text })));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(lines, null, 2)], { type: 'application/json' }));
     link.download = 'texts-to-record.json';
@@ -53,11 +65,12 @@ export function Recordings({ state, dispatch, list }: Props) {
     try {
       const there = await server.uploads();
       const complete: string[] = [];
-      for (const story of state.stories) {
+      const full = await loadTexts(server, state, [...new Set(there.map((u) => u.story))]);
+      for (const story of full.stories) {
         const version = versionOf(state, story.id);
         const have = there.filter((u) => u.story === story.id && u.version === version).map((u) => u.clip);
         if (!have.length) continue;
-        const missing = clipsOf(textOf(state, story)).filter((c) => !have.includes(c.id));
+        const missing = clipsOf(textOf(full, story)).filter((c) => !have.includes(c.id));
         // A second recording can be only the parts that were wrong.
         if (!missing.length || state.recordings[story.id]?.version === version) complete.push(story.id);
         else problems.push(`“${textOf(state, story).title}” still needs ${missing.length} files.`);
@@ -73,13 +86,13 @@ export function Recordings({ state, dispatch, list }: Props) {
   return (
     <section className="settings recordings">
       <h2>Recordings</h2>
-      {lines.length > 0 ? (
+      {list.length > 0 ? (
         <>
           <p>
-            {lines.length.toLocaleString('en-IN')} short texts to record. Save the list, make one MP3 for each line with
-            the voice you choose, and give each file the name from the list.
+            {list.length === 1 ? '1 story waits' : `${list.length} stories wait`} for a recording. Save the list, make one MP3
+            for each line with the voice you choose, and give each file the name from the list.
           </p>
-          <button className="outline" onClick={save}>
+          <button className="outline" disabled={Boolean(busy)} onClick={save}>
             Save the list of texts
           </button>
         </>
@@ -99,7 +112,7 @@ export function Recordings({ state, dispatch, list }: Props) {
           if (files.length) send(files);
         }}
       />
-      {busy && <p role="status">Sending {busy}</p>}
+      {busy && <p role="status">Working on {busy}</p>}
       {notes.length > 0 && (
         <ul role="alert">
           {notes.slice(0, 10).map((n) => (

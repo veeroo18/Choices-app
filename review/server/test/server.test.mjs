@@ -291,6 +291,20 @@ test('releases only what is approved, without names, comments or drafts', async 
   assert.deepEqual([of, version, title], [1, 2, 'नवीन नाव']);
   assert.ok(cards['1'].left.label);
   assert.doesNotMatch(text, /private note|Kind and clear|zebra|Psych|Child"|Test admin/);
+
+  // The app takes only the age set and language that is played.
+  const part = async (name) => {
+    const { file, sha256 } = latest.parts[name];
+    const body = await (await fetch(`${site}/release/${file}`)).text();
+    assert.equal(createHash('sha256').update(body).digest('hex'), sha256);
+    return JSON.parse(body);
+  };
+  const ages = [...new Set(month.map((s) => s.ageSet))];
+  const kids = month.find((s) => s.id === kid).ageSet;
+  assert.deepEqual(Object.keys(latest.parts).sort(), [...ages, `${kids}-mr`].sort());
+  for (const age of ages) assert.deepEqual(await part(age), { format: 1, stories: release.stories.filter((s) => s.ageSet === age) });
+  assert.deepEqual(await part(`${kids}-mr`), { format: 1, translations: release.translations });
+  assert.deepEqual(latest.withdrawn, []);
   const sound = `${site}/release/audio/${release.audio[kid].opening}.mp3`;
   assert.equal(await (await fetch(sound)).text(), 'ID3better');
   const replaced = createHash('sha256').update(mp3('opening')).digest('hex');
@@ -301,6 +315,9 @@ test('releases only what is approved, without names, comments or drafts', async 
   const next = (await nobody.get(`/release/${after.file}`)).body;
   assert.deepEqual([next.number, next.withdrawn, next.stories.length], [2, [kid], 47]);
   assert.deepEqual(next.translations, {});
+  assert.deepEqual([after.withdrawn, Object.keys(after.parts).sort()], [[kid], [...ages].sort()]);
+  for (const age of ages) assert.equal(after.parts[age].sha256 === latest.parts[age].sha256, age !== kids, 'unchanged parts keep their mark');
+  assert.equal((await fetch(`${site}/release/${latest.parts[kids].file}`)).status, 404);
   assert.equal((await fetch(`${site}/release/${latest.file}`)).status, 404);
   assert.equal((await fetch(sound)).status, 404);
 });

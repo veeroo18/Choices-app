@@ -516,8 +516,42 @@ export const EMPTY: State = {
   limits: { vote: 10, write: 25 },
 };
 
-export const replay = (state: State, events: Event[]): State =>
-  events.reduce((s, e) => reduce(s, e.action, s.people.find((p) => p.id === e.by) ?? SITE, e.at), state);
+/** Every version of the texts of one story, the first one first. */
+export interface StoryTexts extends Partial<Record<Translated, Texts[]>> {
+  en: Problem[];
+}
+
+/** Null when these texts are from before the newest version. */
+export function withTexts(state: State, all: Map<string, StoryTexts>, ids: string[]): State | null {
+  const next = { ...state, stories: [...state.stories], edits: { ...state.edits }, translations: { ...state.translations } };
+  for (const id of ids) {
+    const texts = all.get(id);
+    const at = state.stories.findIndex((s) => s.id === id);
+    if (!texts || at < 0 || texts.en.length < versionOf(state, id)) return null;
+    next.stories[at] = texts.en[0];
+    if (id in state.edits) next.edits[id] = texts.en.slice(1, versionOf(state, id));
+    for (const l of TRANSLATED) {
+      const has = state.translations[l]?.[id]?.length ?? 0;
+      const got = texts[l] ?? [];
+      if (got.length < has) return null;
+      if (has) next.translations[l] = { ...next.translations[l], [id]: got.slice(0, has) };
+    }
+  }
+  return next;
+}
+
+/** One step after the other. The log is put together at the end, because copying it for each step takes long. */
+export function replay(state: State, events: Event[]): State {
+  const log = [...state.log];
+  for (const e of events) {
+    // Removing someone is the one step that looks at the log.
+    const before = e.action.type === 'removePerson' ? log : [];
+    const me = state.people.find((p) => p.id === e.by) ?? SITE;
+    state = reduce({ ...state, log: before }, e.action, me, e.at);
+    log.push(...state.log.slice(before.length));
+  }
+  return { ...state, log };
+}
 
 /**
  * Returns the same state when a step is not allowed. The server has the same rules in

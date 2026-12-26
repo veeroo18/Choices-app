@@ -96,8 +96,8 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
       text: (
         <>
           <p>
-            After an ending, “Write your review” opens a small form for your thoughts, suggestions and corrections. Fill in only
-            what you want to say.
+            After an ending, “Write a note” opens a small form for your thoughts, suggestions and corrections. Fill in only what
+            you want to say.
           </p>
           <p>“Read every path” shows the whole text. You can comment there on any card. Small remarks help too.</p>
         </>
@@ -114,13 +114,13 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
       text: (
         <>
           <p>
-            Under “Decide”, approve the story, or ask for changes and say what has to change. Both help equally and count the
-            same.
+            Once you have seen every ending, approve the story as it is, or give a suggestion and say if the story has to wait
+            for it. Both help equally and count the same.
           </p>
           <p>You can change your answer. If the text changes, the story comes back to you.</p>
         </>
       ),
-      picture: <Buttons labels={['Approve', 'Ask for changes']} />,
+      picture: <Buttons labels={['Approve as it is', 'Give a suggestion']} />,
     },
     {
       title: 'Nothing depends on you alone',
@@ -133,10 +133,10 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
             Everyone on this site can read your name, reviews and comments. Players don’t see them. Please leave out names and
             details of real clients or patients.
           </p>
-          <p>You find these steps again under “How it works” on the Stories page.</p>
+          <p>You find these steps again under “How it works” in the menu.</p>
         </>
       ),
-      picture: <Scene story={story} at={Object.keys(story.endings)[0]} />,
+      picture: <Scene story={story} at="ending-1" />,
     },
   ];
 }
@@ -289,19 +289,29 @@ export function ReviewSteps({ seen, endings, decided }: { seen: number; endings:
   const steps = [
     { name: 'Play every ending', note: `${seen} of ${endings} seen`, done: seen >= endings },
     { name: 'Write what you notice', note: 'If you want to', done: false },
-    { name: 'Decide', note: 'Approve or ask for changes', done: decided },
+    { name: 'Decide', note: 'Approve as it is, or give a suggestion', done: decided },
   ];
+  // On a phone the story itself comes first.
+  const [open] = useState(() => matchMedia('(min-width: 44rem)').matches);
   return (
-    <ol className="review-steps" aria-label="Steps of a review">
-      {steps.map(({ name, note, done }, i) => (
-        <li key={name} data-earned={done}>
-          <span className="check">{done ? <Icon name="tick" /> : i + 1}</span>
-          <span>
-            <strong>{name}</strong>
-            <span className="note">{note}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
+    <details className="review-steps" open={open}>
+      <summary>
+        Steps of a review
+        <span className="note">
+          {seen} of {endings} endings seen
+        </span>
+      </summary>
+      <ol>
+        {steps.map(({ name, note, done }, i) => (
+          <li key={name} data-earned={done}>
+            <span className="check">{done ? <Icon name="tick" /> : i + 1}</span>
+            <span>
+              <strong>{name}</strong>
+              <span className="note">{note}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }

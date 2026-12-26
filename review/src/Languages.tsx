@@ -1,16 +1,15 @@
-import { useContext, useRef, useState } from 'react';
-import { LANGUAGE_NAMES, type Translated } from '../../src/content/languages';
-import { AGE_SETS, type Problem } from '../../src/content/problems';
+import { useRef, useState } from 'react';
+import type { Translated } from '../../src/content/languages';
+import type { Problem } from '../../src/content/problems';
 import { translate } from '../../src/content/translations';
 import { typeset } from '../../src/content/typography';
-import { Icon } from '../../src/ui/icons';
+import { nextWaiting } from './list';
 import { Player } from './Player';
 import {
   fieldsOf,
   LANGUAGE,
   partsOf,
   textOf,
-  TRANSLATED,
   translationOf,
   translationStatus,
   translationVerdicts,
@@ -19,19 +18,9 @@ import {
   type State,
   type TranslationStatus,
 } from './rules';
-import { Server, type Dispatch } from './server';
-import { AGE, partName, SUBJECT, TRANSLATION_STATUS, when } from './words';
-
-/** The way from the English stories to the other languages, and back. */
-export const LanguageLinks = ({ now }: { now: Translated | 'en' }) => (
-  <nav className="languages" aria-label="Language of the stories">
-    {(['en', ...TRANSLATED] as const).map((l) => (
-      <a key={l} lang={l} href={l === 'en' ? '#stories' : `#language-${l}`} aria-current={l === now ? 'page' : undefined}>
-        {LANGUAGE_NAMES[l]}
-      </a>
-    ))}
-  </nav>
-);
+import type { Dispatch } from './server';
+import { GoOn, StoryBar, StoryTop, useTitleFocus } from './StoryBar';
+import { partName, TRANSLATION_STATUS, when } from './words';
 
 const Chip = ({ status }: { status: TranslationStatus }) => (
   <span className="chip" data-status={status === 'old' ? 'changes' : status}>
@@ -46,56 +35,8 @@ interface ListProps {
   dispatch: Dispatch;
 }
 
-export function TranslationList({ language, state, me, dispatch }: ListProps) {
-  const server = useContext(Server);
-  const statusOf = (s: Problem) => translationStatus(state, language, s.id);
-  const made = state.stories.filter((s) => statusOf(s) !== 'missing');
-  const missing = state.stories.length - made.length;
-  const waiting = made.filter((s) => statusOf(s) === 'review' || (me.role !== 'admin' && statusOf(s) === 'old'));
-  return (
-    <main className="page">
-      <LanguageLinks now={language} />
-      <h1>{LANGUAGE[language]}</h1>
-      <p className="lead">
-        {waiting.length
-          ? `${waiting.length} ${waiting.length === 1 ? 'translation is' : 'translations are'} waiting for someone who reads ${LANGUAGE[language]} well.`
-          : 'No translation is waiting for a check.'}
-      </p>
-      <p className="note">
-        One approval is enough. The app shows English for a story that has no translation.
-      </p>
-      {AGE_SETS.filter((a) => made.some((s) => s.ageSet === a)).map((a) => (
-        <section key={a} className="translations">
-          <h2>{AGE[a]}</h2>
-          <ul>
-            {made
-              .filter((s) => s.ageSet === a)
-              .map((s) => (
-                <li key={s.id}>
-                  <a href={`#${language}-${s.id}`}>
-                    <strong lang={language}>{typeset(translationOf(state, language, s.id)!.title)}</strong>
-                    <span>
-                      {typeset(textOf(state, s).title)}, {SUBJECT[s.subject].toLowerCase()}
-                    </span>
-                  </a>
-                  <Chip status={statusOf(s)} />
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-      {missing > 0 && (
-        <p className="missing">
-          {missing} {missing === 1 ? 'story has' : 'stories have'} no {LANGUAGE[language]} translation yet.
-        </p>
-      )}
-      {server && me.role === 'admin' && <AddTranslations {...{ language, dispatch }} />}
-    </main>
-  );
-}
-
 /** Takes a file in the same form as `src/content/translations`. */
-function AddTranslations({ language, dispatch }: { language: Translated; dispatch: Dispatch }) {
+export function AddTranslations({ language, dispatch }: { language: Translated; dispatch: Dispatch }) {
   const [problem, setProblem] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const add = async (file: File) => {
@@ -130,6 +71,7 @@ interface PageProps extends ListProps {
 
 export function TranslationPage({ language, original, state, me, dispatch }: PageProps) {
   const { id } = original;
+  const title = useTitleFocus();
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   const [playing, setPlaying] = useState(false);
@@ -138,6 +80,8 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   const status = translationStatus(state, language, id);
   const english = textOf(state, original);
   const before = textOf(state, original, now.of);
+  const decided = translationVerdicts(state, language, id).some((r) => r.by === me.id);
+  const next = nextWaiting(id, language, (one) => translationStatus(state, language, one) === 'review');
   const canEdit = me.role === 'admin' || me.role === 'language-checker';
   const rows = partsOf(english).map((part) => ({
     part,
@@ -160,15 +104,12 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   };
   return (
     <main className="page translation">
-      <a className="back" href={`#language-${language}`}>
-        <Icon name="left" />
-        All {LANGUAGE[language]} stories
-      </a>
+      <StoryTop story={original} language={language} />
       <header className="story-head">
         <div>
-          <h1 lang={language}>{typeset(now.title)}</h1>
+          <h1 ref={title} tabIndex={-1} lang={language}>{typeset(now.title)}</h1>
           <p>
-            {typeset(english.title)}. {AGE[original.ageSet]}. {LANGUAGE[language]} version {now.version}, made from English version {now.of}.
+            {typeset(english.title)}. Version {now.version}, made from English version {now.of}.
           </p>
         </div>
         <Chip status={status} />
@@ -271,15 +212,29 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
           </div>
         )}
       </form>
-      {!editing && <Decide key={`${me.id}-${now.version}`} {...{ language, original, state, me, dispatch, status }} version={now.version} />}
+      {!editing && <Decide key={`${me.id}-${now.version}`} {...{ language, original, state, me, dispatch, status }} version={now.version} next={next} />}
+      {!editing && (
+        <StoryBar story={original} language={language}>
+          {decided ? (
+            <GoOn inBar next={next} language={language} />
+          ) : (
+            <button
+              className="main"
+              onClick={() => document.querySelector('.decide-translation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            >
+              {me.role === 'admin' ? 'Checks' : 'Decide'}
+            </button>
+          )}
+        </StoryBar>
+      )}
     </main>
   );
 }
 
 const QUESTIONS = ['It says the same as the English.', 'It sounds natural for this age.', 'Nothing in it can be misunderstood.'];
 
-function Decide(props: PageProps & { status: TranslationStatus; version: number }) {
-  const { language, original, state, me, dispatch, status, version } = props;
+function Decide(props: PageProps & { status: TranslationStatus; version: number; next?: string }) {
+  const { language, original, state, me, dispatch, status, version, next } = props;
   const [ticks, setTicks] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState('');
@@ -329,6 +284,7 @@ function Decide(props: PageProps & { status: TranslationStatus; version: number 
         </form>
       ) : (
         <div className="form">
+          {mine && <GoOn next={next} language={language} />}
           {mine?.verdict !== 'approve' && (
             <>
               <p className="note">Please approve only if you read {LANGUAGE[language]} well.</p>

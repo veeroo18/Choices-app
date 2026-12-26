@@ -1,5 +1,4 @@
-import { useContext, useState, type ReactNode } from 'react';
-import { typeset } from '../../src/content/typography';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../src/ui/icons';
 import {
   canGoLive,
@@ -12,10 +11,12 @@ import {
   statusOf,
   textOf,
   toSend,
+  versionOf,
   type Settings,
   type State,
   type Status,
 } from './rules';
+import { addressOf, monthName, needsAdmin } from './list';
 import { Recordings } from './Recordings';
 import { Server, type Dispatch } from './server';
 import { STATUS, when } from './words';
@@ -39,7 +40,6 @@ interface Props {
 export function Release({ state, dispatch, children }: Props) {
   const server = useContext(Server);
   const [sure, setSure] = useState(false);
-  const by = (status: Status) => state.stories.filter((s) => statusOf(state, s) === status);
   const going = toSend(state);
   const translated = translationsToSend(state);
   const possible = going.length + translated.length > 0;
@@ -49,8 +49,13 @@ export function Release({ state, dispatch, children }: Props) {
   const newStories = state.stories.filter((s) => state.months[month]?.includes(s.id) && isNew(s.id));
   const open = newStories.filter((s) => !canGoLive(state, s)).length;
   const goesOut = going.some((s) => newStories.includes(s));
+  /** What the numbers are about: that month, or else what the app does not have yet. */
+  const inWork = state.stories.filter((s) => (month < 0 ? state.live[s.id] !== versionOf(state, s.id) : state.months[month].includes(s.id)));
+  const others = state.stories.filter((s) => !inWork.includes(s));
+  const by = (status: Status, among = inWork) => among.filter((s) => statusOf(state, s) === status);
+  const elsewhere = others.filter((s) => needsAdmin(state, statusOf(state, s))).length;
   const approved = by('record');
-  const letters = approved.reduce((sum, s) => sum + lettersOf(textOf(state, s)), 0);
+  const letters = server ? 0 : approved.reduce((sum, s) => sum + lettersOf(textOf(state, s)), 0);
   const last = state.releases.at(-1);
   const { settings } = state;
   const set = (change: Partial<Settings>) => dispatch({ type: 'settings', settings: { ...settings, ...change } });
@@ -66,6 +71,7 @@ export function Release({ state, dispatch, children }: Props) {
             : `${open} of ${newStories.length} stories still need work before month ${month + 1} can go out.`}
       </p>
 
+      {month >= 0 && <h2 className="flow-title">{monthName(state, month + 1)}</h2>}
       <ol className="flow">
         {STEPS.map(({ status, now }) => {
           const list = by(status);
@@ -73,20 +79,16 @@ export function Release({ state, dispatch, children }: Props) {
             <li key={status} data-status={status}>
               <b>{list.length}</b>
               <div>
-                <h2>{STATUS[status]}</h2>
+                <h2>
+                  {list.length > 0 ? (
+                    <a href={addressOf('en', { view: 'all', age: 'all', states: [status], month: month < 0 ? null : month + 1 })}>
+                      {STATUS[status]}
+                    </a>
+                  ) : (
+                    STATUS[status]
+                  )}
+                </h2>
                 {status !== 'ready' && <p>{now}</p>}
-                {list.length > 0 && (
-                  <details>
-                    <summary>Show {list.length === 1 ? 'the story' : 'the stories'}</summary>
-                    <ul>
-                      {list.map((s) => (
-                        <li key={s.id}>
-                          <a href={`#story-${s.id}`}>{typeset(textOf(state, s).title)}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
                 {status === 'record' && list.length > 0 && !server && (
                   <>
                     <p>
@@ -102,8 +104,13 @@ export function Release({ state, dispatch, children }: Props) {
           );
         })}
       </ol>
+      {elsewhere > 0 && (
+        <a className="quiet" href={addressOf('en', { view: 'you', age: 'all' })}>
+          {elsewhere} {elsewhere === 1 ? 'story' : 'stories'} from other months {elsewhere === 1 ? 'needs' : 'need'} you too
+        </a>
+      )}
 
-      {server && <Recordings state={state} dispatch={dispatch} list={approved} />}
+      {server && <Recordings state={state} dispatch={dispatch} list={approved.length ? approved : by('record', others)} />}
 
       <div className="panel strong signoff">
         <h2>{month >= 0 && (goesOut || !possible) ? `Sign off month ${month + 1}` : 'Release changes'}</h2>
@@ -185,7 +192,42 @@ export function Release({ state, dispatch, children }: Props) {
         </label>
       </section>
 
+      {server && <AddMonth dispatch={dispatch} month={state.months.length + 1} />}
+
       {children}
     </main>
+  );
+}
+
+/** New stories come as one file, in the same form as the files in `src/content/problems`. */
+function AddMonth({ dispatch, month }: { dispatch: Dispatch; month: number }) {
+  const [problem, setProblem] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const add = async (file: File) => {
+    setProblem('');
+    try {
+      await dispatch({ type: 'addStories', stories: JSON.parse(await file.text()) });
+    } catch {
+      setProblem('That file is not a list of stories.');
+    }
+    input.current!.value = '';
+  };
+  return (
+    <section className="settings">
+      <h2>Add the stories of month {month}</h2>
+      <label htmlFor="stories-file">Story file (.json)</label>
+      <input
+        id="stories-file"
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        onChange={(e) => e.target.files?.[0] && add(e.target.files[0])}
+      />
+      <p className="note">
+        The site checks the ids, the lengths and every path. The new stories then wait for review, and nothing reaches
+        the app before your sign-off.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+    </section>
   );
 }

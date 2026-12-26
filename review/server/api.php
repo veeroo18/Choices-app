@@ -6,7 +6,7 @@ declare(strict_types=1);
 /** The same as `PAGE` in `review/src/server.ts`. */
 const PAGE = '3';
 
-foreach (['Rules', 'Input', 'Store', 'Login', 'Release', 'Analytics', 'PlayerFeedback'] as $class) {
+foreach (['Rules', 'Input', 'Kept', 'Store', 'Login', 'Release', 'Analytics', 'PlayerFeedback'] as $class) {
     require __DIR__ . "/server/lib/$class.php";
 }
 
@@ -14,6 +14,8 @@ ini_set('display_errors', '0');
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
+// The steps and the stories are long, and shrink to a tenth.
+ini_set('zlib.output_compression', '1');
 
 try {
     // The settings with the database password stay on the server, never in the repository. They live
@@ -47,7 +49,7 @@ function handle(array $config, string $path, string $method): void
         (new Release($store))->send(substr($path, 9));
         return;
     }
-    if (in_array($path, ['/api/events', '/api/act'], true) && ($_SERVER['HTTP_X_PAGE'] ?? '') !== PAGE) {
+    if (in_array($path, ['/api/events', '/api/steps', '/api/act'], true) && ($_SERVER['HTTP_X_PAGE'] ?? '') !== PAGE) {
         throw new Refused('This site was updated, so this was not saved. Copy what you were writing, then reload the page.', 426);
     }
     $login = new Login($store, $config);
@@ -75,7 +77,12 @@ function handle(array $config, string $path, string $method): void
     } elseif ($path === '/api/player-feedback') {
         echo Store::json((new PlayerFeedback($store))->all($me));
     } elseif ($path === '/api/events') {
+        // For pages that were opened before `/api/steps` came.
         sendEvents($store, (int) ($_GET['after'] ?? 0), $me);
+    } elseif ($path === '/api/steps') {
+        sendSteps($store, (int) ($_GET['after'] ?? 0), $me);
+    } elseif ($path === '/api/texts') {
+        sendTexts($store, array_slice(explode(',', (string) ($_GET['stories'] ?? '')), 0, 50));
     } elseif ($path === '/api/uploads') {
         // The files of recordings that are not complete yet.
         echo Store::json($store->run("SELECT story, version, clip FROM clips WHERE made = '' ORDER BY story, clip")->fetchAll());
@@ -100,7 +107,7 @@ function post(Store $store, Login $login, Analytics $analytics, string $path): v
     if (preg_match('#^/api/clip/([a-z0-9-]+)/(\d+)/([a-z0-9-]+)$#D', $path, $match)) {
         $body = (string) file_get_contents('php://input', length: 3_000_001);
         $store->locked(function () use ($store, $login, $match, $body) {
-            $state = $store->state();
+            $state = $store->state([$match[1]]);
             upload($store, $state, me($login, $state), $match[1], (int) $match[2], $match[3], $body);
         });
         echo '{}';
@@ -157,12 +164,13 @@ function post(Store $store, Login $login, Analytics $analytics, string $path): v
             return;
         case '/api/act':
             $me = $store->locked(function () use ($store, $login, $sent) {
-                $state = $store->state();
+                $state = $store->state(storiesOf($sent['action'] ?? null));
                 $me = me($login, $state);
                 act($store, $login, $state, Input::action($sent['action'] ?? null, $state), $me);
                 return $me;
             });
-            sendEvents($store, (int) ($sent['after'] ?? 0), $me);
+            $after = (int) ($sent['after'] ?? 0);
+            ($sent['light'] ?? false) === true ? sendSteps($store, $after, $me) : sendEvents($store, $after, $me);
             return;
     }
     throw new Refused('Not found', 404);
@@ -193,7 +201,7 @@ function act(Store $store, Login $login, array $state, array $action, array $me)
             break;
         case 'release':
         case 'withdraw':
-            (new Release($store))->write($next);
+            (new Release($store))->write((new Kept($store))->fill($next, $next['released']));
             break;
         case 'removePerson':
         case 'closePerson':
@@ -252,4 +260,34 @@ function completeRecording(Store $store, array $before, array $next, string $id)
 function sendEvents(Store $store, int $after, array $me): void
 {
     echo '[' . implode(',', $store->events($after, $me)) . ']';
+}
+
+/** The steps without the texts of the stories. */
+function sendSteps(Store $store, int $after, array $me): void
+{
+    echo '[' . implode(',', (new Kept($store))->steps($after, $me)) . ']';
+}
+
+/** Every version of the texts of some stories, by language. */
+function sendTexts(Store $store, array $ids): void
+{
+    $state = $store->state($ids);
+    $texts = [];
+    foreach ($state['stories'] as $story) {
+        $id = $story['id'];
+        if (in_array($id, $ids, true)) {
+            $texts[$id] = ['en' => [$story, ...($state['edits'][$id] ?? [])]];
+            foreach ($state['translations'] as $language => $all) {
+                $texts[$id][$language] = $all[$id] ?? [];
+            }
+        }
+    }
+    echo Store::json((object) $texts);
+}
+
+/** The stories that a step is about, because checking the step needs their texts. */
+function storiesOf(mixed $action): array
+{
+    $list = fn (string $key) => is_array($action) && is_array($action[$key] ?? null) ? $action[$key] : [];
+    return [is_array($action) ? $action['storyId'] ?? null : null, ...array_values($list('storyIds')), ...array_map(strval(...), array_keys($list('translations')))];
 }

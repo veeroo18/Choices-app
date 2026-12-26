@@ -2,7 +2,7 @@ import { createContext } from 'react';
 import type { Language } from '../../src/content/languages';
 import type { AgeSet } from '../../src/content/problems';
 import type { Kind } from '../../src/sharing/feedback';
-import type { Action, Event, Role } from './rules';
+import type { Action, Event, Role, StoryTexts } from './rules';
 
 /** The answer of the server when it could not do something. 401 means nobody is logged in. */
 export class Refused extends Error {
@@ -81,8 +81,10 @@ export interface PlayerNote {
 
 export const server = {
   me: () => call<{ me: string | null }>('/api/me'),
-  events: (after: number) => call<Event[]>(`/api/events?after=${after}`),
-  act: (action: Action, after: number) => post<Event[]>('/api/act', { action, after }),
+  /** The steps of the record, where a story has only its title. `Texts.tsx` gets the rest. */
+  steps: (after: number) => call<Event[]>(`/api/steps?after=${after}`),
+  texts: (stories: string[]) => call<Record<string, StoryTexts>>(`/api/texts?stories=${stories.join()}`),
+  act: (action: Action, after: number) => post<Event[]>('/api/act', { action, after, light: true }),
   logIn: (login: string, password: string, code: string) => post<{ me: string }>('/api/login', { login, password, code }),
   playerNotes: () => call<PlayerNote[]>('/api/player-feedback'),
   readPlayerNotes: (story: string, last: number) => post('/api/player-feedback/read', { story, last }),
@@ -100,8 +102,14 @@ export const server = {
   clipUrl: (storyId: string, clip: string, made: string) => `/api/clip/${storyId}/${clip}?made=${encodeURIComponent(made)}`,
 };
 
+export type Tools = typeof server & {
+  refresh: () => Promise<void>;
+  /** The texts that are already here, by story. */
+  loaded: Map<string, StoryTexts>;
+};
+
 /** Null in the click-through version, which has no server. */
-export const Server = createContext<(typeof server & { refresh: () => Promise<void> }) | null>(null);
+export const Server = createContext<Tools | null>(null);
 
 /** Resolves to false when the step was not saved, so that a form can keep what was typed. */
 export type Dispatch = (action: Action) => Promise<boolean>;

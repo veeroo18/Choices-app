@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Join, LogIn } from './Login';
 import { PlayerNotesFromServer } from './PlayerNotes';
-import { Pages, useRoute } from './Pages';
+import { Pages } from './Pages';
+import { useRoute } from './route';
 import { EMPTY, replay, type Event } from './rules';
 import { RecognitionProvider } from './RecognitionProvider';
 import { Refused, server, Server, type Dispatch } from './server';
@@ -62,7 +63,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
   }, []);
   const refresh = useCallback(async () => {
     try {
-      add(await server.events(last.current));
+      add(await server.steps(last.current));
     } catch (e) {
       setProblem(e as Error);
     }
@@ -82,7 +83,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
       return true;
     } catch (e) {
       setProblem(e as Error);
-      if ((e as Refused).status === 409) await server.events(last.current).then(add, () => {});
+      if ((e as Refused).status === 409) await server.steps(last.current).then(add, () => {});
       return false;
     }
   };
@@ -95,7 +96,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
     queue.current = turn;
     return turn;
   };
-  const tools = useMemo(() => ({ ...server, refresh }), [refresh]);
+  const tools = useMemo(() => ({ ...server, refresh, loaded: new Map() }), [refresh]);
 
   const alert = problem && (
     <div className="problem" role="alert">
