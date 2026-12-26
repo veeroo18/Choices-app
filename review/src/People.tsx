@@ -1,10 +1,10 @@
-import { useContext, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import type { Role, State } from './rules';
 import { Server, type Dispatch } from './server';
 import { textOf } from './rules';
 import { typeset } from '../../src/content/typography';
 import { Recognition } from './recognition';
-import { ROLE, when } from './words';
+import { ROLE } from './words';
 
 const CAN: Record<Role, string> = {
   admin: 'Edits stories, makes recordings, manages people and signs off the month. Can’t approve as an expert.',
@@ -130,26 +130,60 @@ function LoginLink({ id, name }: { id: string; name: string }) {
   );
 }
 
+/** So many lines show at first, and with every “Show more”. */
+const LINES = 50;
+
 export function Record({ state }: { state: State }) {
+  const [shown, setShown] = useState(LINES);
+  const list = useRef<HTMLDivElement>(null);
+  const titles = useMemo(() => new Map(state.stories.map((s) => [s.id, textOf(state, s).title])), [state]);
+  const total = state.log.length;
+  const lines = state.log.slice(Math.max(0, total - shown)).reverse();
+  const days = [...new Set(lines.map((e) => dayOf(e.at)))];
   return (
     <main className="page">
       <h1>Record</h1>
       <p className="lead">Who did what, and when. Lines are only added, never changed.</p>
-      <ol className="record">
-        {[...state.log].reverse().map((e, i) => {
-          const story = state.stories.find((s) => s.id === e.storyId);
-          return (
-            <li key={i}>
-              <time dateTime={e.at}>{when(e.at)}</time>
-              <div>
-                <strong>{e.text}</strong>
-                {story && <a href={`#story-${story.id}`}>{typeset(textOf(state, story).title)}</a>}
-                <span>{state.people.find((p) => p.id === e.by)?.name ?? 'The site'}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <div ref={list}>
+        {days.map((day) => (
+          <section key={day}>
+            <h2 className="record-day">{day}</h2>
+            <ol className="record">
+              {lines
+                .filter((e) => dayOf(e.at) === day)
+                .map((e, i) => (
+                  <li key={i} tabIndex={-1}>
+                    <time dateTime={e.at}>{timeOf(e.at)}</time>
+                    <div>
+                      <strong>{e.text}</strong>
+                      {e.storyId && titles.has(e.storyId) && <a href={`#story-${e.storyId}`}>{typeset(titles.get(e.storyId)!)}</a>}
+                      <span>{state.people.find((p) => p.id === e.by)?.name ?? 'The site'}</span>
+                    </div>
+                  </li>
+                ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <div className="more">
+        {total > shown && (
+          <button
+            className="outline"
+            onClick={() => {
+              setShown(shown + LINES);
+              requestAnimationFrame(() => list.current?.querySelectorAll('li')[shown]?.focus({ preventScroll: true }));
+            }}
+          >
+            Show {Math.min(LINES, total - shown)} more
+          </button>
+        )}
+        <p>
+          {lines.length} of {total}
+        </p>
+      </div>
     </main>
   );
 }
+
+const dayOf = (at: string) => new Date(at).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const timeOf = (at: string) => new Date(at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });

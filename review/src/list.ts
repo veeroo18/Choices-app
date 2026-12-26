@@ -50,8 +50,9 @@ export const stateName = (language: ListLanguage, state: string): string =>
         ? STATUS[state as Status]
         : TRANSLATION_STATUS[state as TranslationStatus];
 
-/** What the admin has to do something about. */
-const FOR_ADMIN: string[] = ['changes', 'record', 'listen'] satisfies Status[];
+/** What the admin has to do something about. Nobody has to record anything while releases don’t wait for it. */
+export const needsAdmin = (state: State, status: Status) =>
+  status === 'changes' || status === 'listen' || (status === 'record' && state.settings.waitForAudio);
 
 export const listRoute = (language: ListLanguage) => (language === 'en' ? 'stories' : `language-${language}`);
 
@@ -121,7 +122,7 @@ export function rowsOf(state: State, me: Person, language: ListLanguage, unread:
       ...base,
       status,
       title: textOf(state, story).title,
-      yours: me.role === 'admin' ? FOR_ADMIN.includes(status) : waitsFor(state, story, me),
+      yours: me.role === 'admin' ? needsAdmin(state, status) : waitsFor(state, story, me),
       fresh: unread[id] ?? 0,
       ...(status === 'review' && { approved: approvals(state, story) }),
     };

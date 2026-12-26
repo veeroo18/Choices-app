@@ -311,14 +311,11 @@ del { display: block; color: var(--soft); font-size: 0.9375rem; text-decoration:
 .clips [aria-pressed='true'] { background: var(--strong); color: var(--on-strong); }
 
 /* ---------- release, people, record ---------- */
-.flow { display: grid; margin-block: 1.5rem; }
+.flow { display: grid; margin-block: 1rem; }
+.flow-title { margin-top: 1.5rem; }
 .flow > li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; padding-block: 1rem; box-shadow: 0 -1px 0 var(--line); }
 .flow b { font-size: 3.5rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .flow > li > div { display: grid; justify-items: start; gap: 0.375rem; }
-.flow details { width: 100%; }
-.flow summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.flow details ul { columns: 16rem; }
-.flow details a { display: inline-block; padding-block: 0.375rem; }
 .signoff { justify-items: start; max-width: 44rem; }
 .signoff h2 { font-size: 1.5rem; }
 .settings { display: grid; gap: 0.625rem; max-width: 30rem; margin-top: 2.5rem; }
@@ -327,12 +324,12 @@ del { display: block; color: var(--soft); font-size: 0.9375rem; text-decoration:
 .people li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1rem; box-shadow: 0 -1px 0 var(--line); }
 .people li > div { flex: 1 1 20rem; max-width: 44rem; }
 .people strong { font-size: 1.125rem; }
-.record { margin-top: 1.5rem; }
-.record li { display: grid; gap: 0.125rem 1.5rem; padding-block: 0.75rem; box-shadow: 0 -1px 0 var(--line); }
+.record-day { padding-block: 1.5rem 0.5rem; font-size: 1.125rem; }
+.record li:focus { outline: none; }
+.record li { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); gap: 0.125rem 0.75rem; padding-block: 0.75rem; box-shadow: 0 -1px 0 var(--line); }
 .record time { color: var(--soft); }
 .record div { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; }
 .record span { color: var(--soft); }
-@media (min-width: 44rem) { .record li { grid-template-columns: 10rem minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
@@ -407,7 +404,8 @@ del { display: block; color: var(--soft); font-size: 0.9375rem; text-decoration:
 .medal[data-medal='platinum'] text { font-size: 17px; }
 .medal[data-earned='false'] .disc { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 5 4; }
 .medal[data-earned='false'] text { fill: var(--soft); }
-.periods { margin-top: 1.25rem; }
+.periods { width: fit-content; max-width: 100%; margin-top: 1.25rem; }
+.standing > .outline { margin-top: 0.25rem; }
 .podium { display: grid; gap: 0.75rem; margin-block: 1.5rem 2.5rem; }
 .podium section { display: grid; align-content: start; gap: 1rem; padding: 1.25rem; border-radius: 14px; background: var(--panel); }
 .podium .top-reviewer { background: var(--feature); color: #fff; }
