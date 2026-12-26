@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { renderSVG } from 'uqr';
+import { ModeSetting } from './Mode';
 import { Refused, server, type Invited } from './server';
 import { ROLE } from './words';
 
@@ -23,11 +24,14 @@ function useSend() {
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="page login">
-      <p className="name">Story review</p>
-      <h1>{title}</h1>
-      {children}
-    </main>
+    <>
+      <main className="page login">
+        <p className="name">Story review</p>
+        <h1>{title}</h1>
+        {children}
+      </main>
+      <ModeSetting />
+    </>
   );
 }
 

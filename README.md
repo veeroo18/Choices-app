@@ -29,6 +29,7 @@ npm run build      # files to publish, in dist/
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
 | Pictures, sounds and colours for each age group | `src/kit/`, see its README |
+| Light and dark mode | `public/shared/mode.js` for both sites, `src/mode.ts`. Its colours are in `src/kit/`, and in `:root` of `review/src/review.css` for the review site |
 | Text size and fonts for each age group | `src/ui/themes.css`, `src/ui/fonts.css` |
 | Font for Marathi and Hindi | Anek, in `src/ui/fonts/`. Use its family for other Indian languages too |
 | Reading voice and pace for each age group | `src/ui/voices.ts`, `src/ui/speech.ts` |
@@ -39,6 +40,8 @@ npm run build      # files to publish, in dist/
 | Saving on the device | `src/storage/` |
 
 Stories of one subject are played in the order they have in the file. The ids of stories, cards and endings are saved with the player's progress, so don't rename or reuse them. A subject opens by itself for an age as soon as it has stories.
+
+The app and the review site start in the light or dark mode of the device. The choice is in the settings, and at the end of each page of the review site. It is kept in the browser, not with the progress. Use the colour variables for anything new, so that it works in both modes.
 
 Players choose English, Marathi or Hindi on the first page or in the settings. The choice changes only the words, never the progress. A translation in `src/content/translations/` holds the texts of a story and nothing else: paths, skills, safer choices and sources come from the English story. `of` is the version of the English story it was made from. When a release brings another version, or a story has no translation, the story plays in English and says so. A release can carry translations in the same form, in `translations`, by language and story id. The privacy page has one file for each language in `public/`.
 
