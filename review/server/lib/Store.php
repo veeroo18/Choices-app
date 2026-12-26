@@ -26,6 +26,14 @@ final class Store
             PRIMARY KEY (story, version, clip, made), KEY (hash))",
         "CREATE TABLE IF NOT EXISTS releases (
             number INT UNSIGNED PRIMARY KEY, at CHAR(24) NOT NULL, hash CHAR(64) NOT NULL, body MEDIUMTEXT NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS app_settings (k VARCHAR(20) PRIMARY KEY, v TEXT NOT NULL)",
+        // Totals of a day. Nothing in them points to a person or a device.
+        "CREATE TABLE IF NOT EXISTS totals (
+            day CHAR(10) NOT NULL, age VARCHAR(5) NOT NULL, step VARCHAR(5) NOT NULL, detail VARCHAR(100) NOT NULL,
+            n INT UNSIGNED NOT NULL, PRIMARY KEY (day, age, step, detail))",
+        "CREATE TABLE IF NOT EXISTS faults (
+            id CHAR(64) PRIMARY KEY, message VARCHAR(200) NOT NULL, place VARCHAR(200) NOT NULL, browser VARCHAR(40) NOT NULL,
+            last CHAR(20) NOT NULL, n INT UNSIGNED NOT NULL)",
     ];
 
     public readonly PDO $db;
@@ -38,7 +46,7 @@ final class Store
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         try {
-            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'own-field'")->fetch();
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'analytics'")->fetch();
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -142,6 +150,8 @@ final class Store
             if ($this->run("INSERT IGNORE INTO meta (k) VALUES ('own-field')")->rowCount()) {
                 $this->add($this->state(), ['type' => 'ownField'], Rules::SITE);
             }
+            // The newest of these is the one that the constructor looks for.
+            $this->run("INSERT IGNORE INTO meta (k) VALUES ('analytics')");
         });
     }
 

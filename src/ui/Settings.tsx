@@ -1,11 +1,14 @@
 import { useState, type ChangeEvent } from 'react';
 import type { AgeSet } from '../content/problems';
 import { parseBackup, type Action, type Player, type Progress } from '../game/progress';
+import type { Shared } from '../sharing/settings';
 import { FocusedHeading } from './FocusedHeading';
 import { LanguagePicker } from './LanguagePicker';
 import { Footer } from './Nav';
+import { SharingSettings } from './Sharing';
 import { canSpeak } from './speech';
 import { useText } from './text';
+import { Toggle } from './Toggle';
 import { go } from './useRoute';
 import { VoiceSetting } from './VoiceSetting';
 
@@ -13,10 +16,12 @@ interface Props {
   age: AgeSet;
   player: Player;
   progress: Progress;
+  /** Empty for the ages under 18. */
+  shared: Shared[];
   dispatch: (action: Action) => void;
 }
 
-export function Settings({ age, player, progress, dispatch }: Props) {
+export function Settings({ age, player, progress, shared, dispatch }: Props) {
   const { byAge, strings } = useText();
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
@@ -89,6 +94,7 @@ export function Settings({ age, player, progress, dispatch }: Props) {
           onChange={(on) => dispatch({ type: 'set', setting: 'calm', on })}
         />
       </section>
+      <SharingSettings player={player} shared={shared} dispatch={dispatch} />
       <section className="stack-small">
         <h2>{strings.progressTitle}</h2>
         <p className="small">{strings.progressNote}</p>
@@ -130,24 +136,5 @@ export function Settings({ age, player, progress, dispatch }: Props) {
       </section>
       <Footer />
     </div>
-  );
-}
-
-interface ToggleProps {
-  title: string;
-  note: string;
-  on: boolean;
-  onChange: (on: boolean) => void;
-}
-
-function Toggle({ title, note, on, onChange }: ToggleProps) {
-  return (
-    <button className="setting" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
-      <span>
-        <strong>{title}</strong>
-        <span className="small">{note}</span>
-      </span>
-      <span className="switch" aria-hidden="true" />
-    </button>
   );
 }

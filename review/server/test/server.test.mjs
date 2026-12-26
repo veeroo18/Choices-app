@@ -348,6 +348,80 @@ test('shows thanks and the wish for a fee only to the two people they are betwee
   assert.ok(!answer.some((e) => ['fee', 'thank'].includes(e.action.type)));
 });
 
+test('lets only the admin see and change what the app measures', async () => {
+  const { Psych } = experts;
+  const off = { id: '', on: false };
+  const settings = { google: { id: 'G-ABC1234567', on: true }, meta: { id: '1234567890123456', on: false }, counts: true, errors: true };
+  const save = (browser, change = {}) => browser.call('/api/analytics', { settings: { ...settings, ...change } });
+  assert.equal((await nobody.get('/api/analytics')).status, 401);
+  assert.equal((await Psych.get('/api/analytics')).status, 403);
+  assert.equal((await save(nobody)).status, 401);
+  assert.equal((await save(Psych)).status, 403);
+  const open = async () => (await nobody.get('/release/settings.json')).body;
+  assert.deepEqual(await open(), { format: 1, google: null, meta: null, counts: true, errors: true });
+
+  const wrong = [
+    { google: { id: "G-1');alert(1)//", on: true } },
+    { google: { id: 'UA-12345-1', on: true } },
+    { google: { id: '', on: true } },
+    { meta: { id: '<script>', on: false } },
+    { google: 'G-ABC1234567' },
+    { counts: 'yes' },
+  ];
+  for (const change of wrong) assert.ok([400, 422].includes((await save(admin, change)).status), JSON.stringify(change));
+  assert.equal((await admin.call('/api/analytics', {})).status, 422);
+  assert.equal((await open()).google, null);
+  assert.equal((await save(admin)).status, 200);
+  assert.deepEqual(await open(), { format: 1, google: 'G-ABC1234567', meta: null, counts: true, errors: true });
+  assert.equal((await save(admin, { google: off })).status, 200);
+  assert.equal((await open()).google, null);
+});
+
+test('adds up totals from the app, and nothing else', async () => {
+  const story = month.find((s) => s.ageSet === '18-40').id;
+  const send = (path, body, Origin = 'http://app.test') =>
+    nobody.call(path, body, { headers: { Origin, 'Content-Type': 'text/plain' } });
+  const count = (body, origin) => send('/release/count', { age: '18-40', ...body }, origin);
+  const first = await count({ step: 'start', story });
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('access-control-allow-origin'), 'http://app.test');
+  assert.equal(first.headers.get('set-cookie'), null);
+  await Promise.all(Array.from({ length: 5 }, () => count({ step: 'start', story })));
+  assert.equal((await count({ step: 'end', story })).status, 200);
+  assert.equal((await count({ step: 'visit', language: 'mr' })).status, 200);
+
+  assert.equal((await count({ step: 'end', story }, 'https://elsewhere.test')).status, 404);
+  const wrong = [
+    { step: 'end', story: 'no-such-story' },
+    { step: 'end', story: kid },
+    { step: 'end', story: kid, age: '8-12' },
+    { step: 'visit', language: 'en', age: '13-17' },
+    { step: 'visit', language: 'Neha' },
+    { step: '9', story },
+    { step: ['end'], story },
+  ];
+  for (const body of wrong) assert.equal((await count(body)).status, 400, JSON.stringify(body));
+  assert.equal((await send('/release/count', 'x'.repeat(5000))).status, 400);
+
+  const fault = { message: 'x is\nundefined', place: 'index.js:1:2', browser: 'Chrome 143', age: 'ignored' };
+  assert.equal((await send('/release/fault', fault)).status, 200);
+  assert.equal((await send('/release/fault', fault)).status, 200);
+  assert.equal((await send('/release/fault', { message: ' ' })).status, 400);
+  assert.equal((await send('/release/other', {})).status, 404);
+
+  const { body } = await admin.get('/api/analytics?days=7');
+  assert.deepEqual(body.visits, [{ n: 1, age: '18-40', language: 'mr' }]);
+  assert.deepEqual(body.steps.map((s) => [s.step, s.n]).sort(), [['end', 1], ['start', 6]]);
+  assert.deepEqual(body.faults.map((f) => [f.message, f.n]), [['x is undefined', 2]]);
+
+  const off = { google: { id: '', on: false }, meta: { id: '', on: false }, counts: false, errors: false };
+  assert.equal((await admin.call('/api/analytics', { settings: off })).status, 200);
+  await count({ step: 'end', story });
+  await send('/release/fault', fault);
+  const after = (await admin.get('/api/analytics')).body;
+  assert.deepEqual([after.steps, after.faults.map((f) => f.n)], [body.steps, [2]]);
+});
+
 test('stops a person at once when their access is closed', async () => {
   const { Child } = experts;
   assert.equal((await Child.get('/api/events?after=1000000')).status, 200);

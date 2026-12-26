@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { AgeSet } from '../../src/content/problems';
 import type { Action, Event, Role } from './rules';
 
 /** The answer of the server when it could not do something. 401 means nobody is logged in. */
@@ -40,6 +41,25 @@ export interface Invited {
   key?: string;
 }
 
+export interface Service {
+  id: string;
+  on: boolean;
+}
+/** The same form as in `Analytics.php`. */
+export interface AppSettings {
+  google: Service;
+  meta: Service;
+  counts: boolean;
+  errors: boolean;
+}
+export interface Report {
+  settings: AppSettings;
+  days: number;
+  visits: { age: AgeSet; language: string; n: number }[];
+  steps: { age: AgeSet; story: string; step: string; n: number }[];
+  faults: { message: string; place: string; browser: string; last: string; n: number }[];
+}
+
 export const server = {
   me: () => call<{ me: string | null }>('/api/me'),
   events: (after: number) => call<Event[]>(`/api/events?after=${after}`),
@@ -50,6 +70,8 @@ export const server = {
   join: (token: string, login: string, password: string, code: string) =>
     post<{ me: string }>('/api/join', { token, login, password, code }),
   link: (id: string) => post<{ link: string }>('/api/link', { id }),
+  report: (days: number) => call<Report>(`/api/analytics?days=${days}`),
+  saveSettings: (settings: AppSettings) => post('/api/analytics', { settings }),
   uploads: () => call<{ story: string; version: number; clip: string }[]>('/api/uploads'),
   upload: (storyId: string, version: number, clip: string, file: Blob) =>
     call(`/api/clip/${storyId}/${version}/${clip}`, { method: 'POST', headers: { 'Content-Type': 'audio/mpeg' }, body: file }),

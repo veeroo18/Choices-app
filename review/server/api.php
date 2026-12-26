@@ -6,7 +6,7 @@ declare(strict_types=1);
 /** The same as `PAGE` in `review/src/server.ts`. */
 const PAGE = '3';
 
-foreach (['Rules', 'Input', 'Store', 'Login', 'Release'] as $class) {
+foreach (['Rules', 'Input', 'Store', 'Login', 'Release', 'Analytics'] as $class) {
     require __DIR__ . "/server/lib/$class.php";
 }
 
@@ -33,6 +33,16 @@ try {
 function handle(array $config, string $path, string $method): void
 {
     $store = new Store($config);
+    $analytics = new Analytics($store, $config);
+    if ($method === 'GET' && $path === '/release/settings.json') {
+        $analytics->sendSettings();
+        return;
+    }
+    // From the app on its own address, so this comes before the check for other sites. It reads no cookie.
+    if ($method === 'POST' && str_starts_with($path, '/release/')) {
+        $analytics->receive($path);
+        return;
+    }
     if ($method === 'GET' && str_starts_with($path, '/release/')) {
         (new Release($store))->send(substr($path, 9));
         return;
@@ -46,7 +56,7 @@ function handle(array $config, string $path, string $method): void
         if (($_SERVER['HTTP_ORIGIN'] ?? '') !== $config['origin']) {
             throw new Refused('This request came from another site.', 403);
         }
-        post($store, $login, $path);
+        post($store, $login, $analytics, $path);
         return;
     }
     if ($method !== 'GET') {
@@ -59,7 +69,10 @@ function handle(array $config, string $path, string $method): void
         return;
     }
     $me = me($login, $store->state());
-    if ($path === '/api/events') {
+    if ($path === '/api/analytics') {
+        onlyAdmin($me);
+        echo Store::json($analytics->report((int) ($_GET['days'] ?? 30)));
+    } elseif ($path === '/api/events') {
         sendEvents($store, (int) ($_GET['after'] ?? 0), $me);
     } elseif ($path === '/api/uploads') {
         // The files of recordings that are not complete yet.
@@ -80,7 +93,7 @@ function handle(array $config, string $path, string $method): void
     }
 }
 
-function post(Store $store, Login $login, string $path): void
+function post(Store $store, Login $login, Analytics $analytics, string $path): void
 {
     if (preg_match('#^/api/clip/([a-z0-9-]+)/(\d+)/([a-z0-9-]+)$#D', $path, $match)) {
         $body = (string) file_get_contents('php://input', length: 3_000_001);
@@ -125,6 +138,11 @@ function post(Store $store, Login $login, string $path): void
             });
             echo Store::json(['link' => $link]);
             return;
+        case '/api/analytics':
+            onlyAdmin(me($login, $store->state()));
+            $analytics->save($sent['settings'] ?? null);
+            echo '{}';
+            return;
         case '/api/act':
             $me = $store->locked(function () use ($store, $login, $sent) {
                 $state = $store->state();
@@ -143,6 +161,13 @@ function me(Login $login, array $state): array
     $id = $login->person();
     $me = $id === null ? null : Rules::person($state, $id);
     return $me && !($me['closed'] ?? false) ? $me : throw new Refused('login', 401);
+}
+
+function onlyAdmin(array $me): void
+{
+    if ($me['role'] !== 'admin') {
+        throw new Refused('Only the admin can open this.', 403);
+    }
 }
 
 function act(Store $store, Login $login, array $state, array $action, array $me): void

@@ -10,6 +10,7 @@ import {
   storyById,
   type SubjectId,
 } from '../content/subjects';
+import type { Company, Shared } from '../sharing/settings';
 import { follow, swipesToNewEnding, type Side } from './story';
 
 /** The part of a story that is on screen. */
@@ -56,6 +57,12 @@ export interface Player {
   calm: boolean;
   sound: boolean;
   vibration: boolean;
+  /** Adds to our own totals and sends fault reports. Only for adults, once `asked` has it. */
+  counts: boolean;
+  /** What this player was already told or asked about. */
+  asked: Shared[];
+  /** The companies this player said yes to. */
+  agreed: Company[];
   session: Session | null;
   /** Other stories that were left part of the way through, by story id. */
   paused: Record<string, Session>;
@@ -92,7 +99,9 @@ export type Action =
   | { type: 'show'; stage: 'card' | 'path' | 'done' }
   | { type: 'replay'; from: 'start' | 'newEnding' }
   | { type: 'closeStory' }
-  | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration'; on: boolean }
+  | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration' | 'counts'; on: boolean }
+  | { type: 'answerSharing'; shared: Shared[]; agreed: Company[] }
+  | { type: 'share'; company: Company; on: boolean }
   | { type: 'setVoice'; voice: string }
   | { type: 'openNextWeek' }
   | { type: 'restore'; progress: Progress }
@@ -110,6 +119,9 @@ const newPlayer = (age: AgeSet, today: string): Player => ({
   calm: age === '41-75',
   sound: true,
   vibration: true,
+  counts: true,
+  asked: [],
+  agreed: [],
   session: null,
   paused: {},
   stories: {},
@@ -183,6 +195,14 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return { ...player, session: null };
     case 'set':
       return { ...player, [action.setting]: action.on };
+    case 'answerSharing':
+      return {
+        ...player,
+        asked: [...new Set([...player.asked, ...action.shared])],
+        agreed: [...player.agreed.filter((c) => !action.shared.includes(c)), ...action.agreed],
+      };
+    case 'share':
+      return { ...player, agreed: [...player.agreed.filter((c) => c !== action.company), ...(action.on ? [action.company] : [])] };
     case 'setVoice':
       return { ...player, voice: action.voice };
     case 'openNextWeek': {
@@ -447,7 +467,9 @@ export function parseBackup(text: string): Progress | null {
       if (!saved) continue;
       if (!isPlayer(saved, age)) return null;
       const weekStart = isWeekStart(saved.weekStart) ? saved.weekStart : null;
-      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, weekStart, session: null, paused: {} };
+      // A yes counts for the browser it was given in, so the question comes again.
+      const answers = { asked: [], agreed: [] };
+      players[age] = { ...newPlayer(age, saved.startedOn), ...saved, ...answers, weekStart, session: null, paused: {} };
     }
     return { ...NEW_PROGRESS, age: data.age in players ? data.age : null, players };
   } catch {
