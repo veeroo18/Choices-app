@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { tellButton } from './sharing/companies';
 
 /** Chrome, Edge and Samsung Internet hand over their own install question, to be asked once. TypeScript doesn't know it. */
 interface InstallPrompt extends Event {
@@ -73,6 +74,7 @@ export async function askInstall() {
   const asked = question;
   if (!asked) return;
   question = null;
+  tellButton('install_app');
   await asked.prompt();
   const { outcome } = await asked.userChoice;
   if (outcome === 'dismissed') declineInstall();

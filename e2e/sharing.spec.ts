@@ -112,7 +112,7 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
   // Google's script ignores its cookie settings unless they come before `config`.
   const calls = await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((c) => [c[0], c[1]?.cookie_prefix]));
-  expect(calls.map(([name]) => name)).toEqual(['consent', 'set', 'js', 'config']);
+  expect(calls.map(([name]) => name)).toEqual(['consent', 'set', 'js', 'config', 'set', 'event']);
   expect(calls[1][1]).toBe('choices');
   await page.evaluate(() => (document.cookie = 'choices_ga=GA1.1.5; path=/'));
 
@@ -125,6 +125,54 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   expect(await page.evaluate(() => 'gtag' in window)).toBe(false);
   expect(await context.cookies()).toEqual([]);
   expect(heard.others).toHaveLength(1);
+});
+
+test('Google learns the page and the step, never the choice or the pet name, and an old yes is asked again', async ({ page, context }) => {
+  const heard = await listen(context, { ...ALL, meta: null, path: false });
+  await page.addInitScript(() => Object.assign(navigator, { share: async () => {} }));
+  await open(page, '18 to 40');
+  await button(page, 'Yes').click();
+  await button(page, 'Continue').click();
+  await playFirst(page);
+  await page.goto('/#settings');
+  await button(page, 'Share my path').click();
+  const calls = await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((c) => [...c]));
+  const told = calls.slice(4).map(([kind, what]) => (kind === 'set' ? new URL(what.page_location).pathname : what));
+  const story = told.find((t) => t.startsWith('/story/'));
+  expect(told).toEqual([
+    '/week', 'page_view', story, 'page_view', 'story_start', 'story_swipe_1', 'story_swipe_2', 'story_swipe_3', 'story_swipe_4', 'story_end',
+    '/settings', 'page_view', 'share_path',
+  ]);
+  expect(JSON.stringify(calls)).not.toContain(PET_NAME);
+
+  // The yes as it was saved when Google was told less.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        document.cookie = 'choices_ga=GA1.1.5; path=/';
+        const opening = indexedDB.open('smart-choices');
+        opening.onsuccess = () => {
+          const name = opening.result.objectStoreNames[0];
+          const store = opening.result.transaction(name, 'readwrite').objectStore(name);
+          store.openCursor().onsuccess = (event) => {
+            const cursor = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
+            if (!cursor) return done();
+            cursor.update(JSON.parse(JSON.stringify(cursor.value).replaceAll('googlePages', 'google')));
+            cursor.continue();
+          };
+        };
+      }),
+  );
+  heard.others.length = 0;
+  await page.goto('/#week');
+  await page.reload();
+  await expect(asks(page)).toBeVisible();
+  expect(heard.others).toEqual([]);
+  await expect.poll(() => context.cookies()).toEqual([]);
+  await button(page, 'No').click();
+  await button(page, 'Continue').click();
+  await expect(asks(page)).toHaveCount(0);
+  expect(heard.others).toEqual([]);
 });
 
 test("Google's cookies from before the fix are removed, and another site's are kept", async ({ page, context }) => {

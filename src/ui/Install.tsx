@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { askInstall, declineInstall, useInstall, useInstallDeclined } from '../install';
+import { tellButton } from '../sharing/companies';
 import { useText } from './text';
 
 function Steps({ iphone }: { iphone: boolean }) {
@@ -22,6 +23,10 @@ export function InstallOffer() {
   const install = useInstall();
   const declined = useInstallDeclined();
   const [open, setOpen] = useState(false);
+  const showSteps = () => {
+    tellButton('install_app');
+    setOpen(true);
+  };
   if (install !== 'installed' && (declined || (install !== 'ask' && install !== 'iphone'))) return null;
   return (
     <section className="panel stack-small install" aria-labelledby="install-title">
@@ -44,7 +49,7 @@ export function InstallOffer() {
             </button>
           ) : (
             !open && (
-              <button className="outline" onClick={() => setOpen(true)}>
+              <button className="outline" onClick={showSteps}>
                 {strings.installHow}
               </button>
             )

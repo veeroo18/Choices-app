@@ -78,6 +78,7 @@ The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analy
 
 - For the ages under 18 it sends nothing and loads nothing.
 - Adults see one page before anything is sent. Google Analytics and Meta Pixel load only after a yes.
+- Google is told which page or story is open (`/week`, `/story/<id>`), the steps of a story and the main buttons, never a choice, an ending or the pet name. If it is to learn more, change the question and its name in `QUESTION` (`src/sharing/settings.ts`), so that everyone who said yes is asked again.
 - An adult who says yes also shares a pet name and the steps of each story, never the choices (`/release/path`). The random number that goes with it stays out of the backup and the totals. A later no, “Delete everything” or 90 days without playing deletes the path (`/release/forget`).
 - Our own totals carry no number for a person or device. `/release/count` accepts known values from the app's address only.
 - Only ids are stored, never code, so that nobody can add a script to the app from the review site.
