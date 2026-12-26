@@ -9,7 +9,19 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'],
+        // Loaded and kept when someone picks Marathi or Hindi, see src/ui/devanagari.ts.
+        globIgnores: ['**/anek-devanagari-*'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/anek-devanagari-[^/]+\.woff2$/,
+            handler: 'CacheFirst',
+            // The page asks for a font with an Origin header, and devanagari.ts without one. The file is the same.
+            options: { cacheName: 'devanagari', matchOptions: { ignoreVary: true } },
+          },
+        ],
+      },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Smart Choices',

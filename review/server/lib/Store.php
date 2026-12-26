@@ -26,6 +26,9 @@ final class Store
             PRIMARY KEY (story, version, clip, made), KEY (hash))",
         "CREATE TABLE IF NOT EXISTS releases (
             number INT UNSIGNED PRIMARY KEY, at CHAR(24) NOT NULL, hash CHAR(64) NOT NULL, body MEDIUMTEXT NOT NULL)",
+        // Made from the newest release, see Release.php.
+        "CREATE TABLE IF NOT EXISTS release_parts (
+            number INT UNSIGNED NOT NULL, name VARCHAR(20) NOT NULL, body MEDIUMTEXT NOT NULL, PRIMARY KEY (number, name))",
         "CREATE TABLE IF NOT EXISTS app_settings (k VARCHAR(20) PRIMARY KEY, v TEXT NOT NULL)",
         // Totals of a day. Nothing in them points to a person or a device.
         "CREATE TABLE IF NOT EXISTS totals (
@@ -61,7 +64,7 @@ final class Store
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
         try {
-            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'kept'")->fetch();
+            $ready = $this->db->query("SELECT 1 FROM meta WHERE k = 'parts'")->fetch();
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') {
                 throw $e;
@@ -164,7 +167,7 @@ final class Store
                 $this->add($this->state(), ['type' => 'ownField'], Rules::SITE);
             }
             // The one that the constructor looks for. Give it a new name with every new table.
-            $this->run("INSERT IGNORE INTO meta (k) VALUES ('kept')");
+            $this->run("INSERT IGNORE INTO meta (k) VALUES ('parts')");
         });
     }
 

@@ -5,7 +5,7 @@
 
 [data-age='18-40'] {
   --on-overlap: #ffffff;
-  --font-display: 'Bricolage Grotesque Variable', 'Anek Devanagari Variable', 'Arial Narrow', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--devanagari), 'Arial Narrow', sans-serif;
   --tracking: -0.03em;
   --size-body: 1.0625rem;
   --size-small: 0.9375rem;
@@ -17,7 +17,7 @@
 
 [data-age='8-12'] {
   --on-overlap: #ffffff;
-  --font-display: 'Baloo 2 Variable', 'Anek Devanagari Variable', 'Trebuchet MS', sans-serif;
+  --font-display: 'Baloo 2 Variable', var(--devanagari), 'Trebuchet MS', sans-serif;
   --tracking: -0.01em;
   --size-body: 1.125rem;
   --size-small: 1rem;
@@ -29,7 +29,7 @@
 
 [data-age='13-17'] {
   --on-overlap: #161a2c;
-  --font-display: 'Bricolage Grotesque Variable', 'Anek Devanagari Variable', 'Arial Narrow', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--devanagari), 'Arial Narrow', sans-serif;
   --tracking: -0.02em;
   --size-body: 1.0625rem;
   --size-small: 0.9375rem;
@@ -41,7 +41,7 @@
 
 [data-age='41-75'] {
   --on-overlap: #ffffff;
-  --font-display: 'Bricolage Grotesque Variable', 'Anek Devanagari Variable', 'Arial Narrow', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--devanagari), 'Arial Narrow', sans-serif;
   --tracking: -0.015em;
   --size-body: 1.25rem;
   --size-small: 1.125rem;

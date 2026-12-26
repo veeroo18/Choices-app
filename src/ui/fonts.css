@@ -1,4 +1,4 @@
-/* Bundled, so the letters are right without a connection. The second file of each has the rupee sign. */
+/* Bundled, so the letters are right without a connection. Only the last one is loaded when it is needed. The second file of each has the rupee sign. */
 @font-face {
   font-family: 'Atkinson Hyperlegible Next Variable';
   font-weight: 200 800;

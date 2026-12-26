@@ -9,13 +9,17 @@
 }
 
 [data-age] {
-  --font-text: 'Atkinson Hyperlegible Next Variable', 'Anek Devanagari Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', var(--devanagari), 'Segoe UI', system-ui, sans-serif;
+  /* Every phone has letters for Marathi and Hindi, which do for the names of the languages. */
+  --devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI';
   /* Added to every line height. */
   --tall: 0;
 }
 
 /* Devanagari has signs above and below the letters, and a line along the top that spacing would break. */
 [data-age]:is(:lang(mr), :lang(hi)) {
+  /* 450 KB, so it is loaded only for those who read in it. See devanagari.ts. */
+  --devanagari: 'Anek Devanagari Variable';
   --tall: 0.2;
   --tracking: 0;
   /* Heavier than this, the small openings in the letters close up. */
