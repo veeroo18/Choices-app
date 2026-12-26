@@ -133,7 +133,7 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
             Everyone on this site can read your name, reviews and comments. Players don’t see them. Please leave out names and
             details of real clients or patients.
           </p>
-          <p>You find these steps again under “How it works” on the Stories page.</p>
+          <p>You find these steps again under “How it works” in the menu.</p>
         </>
       ),
       picture: <Scene story={story} at={Object.keys(story.endings)[0]} />,
@@ -291,17 +291,27 @@ export function ReviewSteps({ seen, endings, decided }: { seen: number; endings:
     { name: 'Write what you notice', note: 'If you want to', done: false },
     { name: 'Decide', note: 'Approve or ask for changes', done: decided },
   ];
+  // On a phone the story itself comes first.
+  const [open] = useState(() => matchMedia('(min-width: 44rem)').matches);
   return (
-    <ol className="review-steps" aria-label="Steps of a review">
-      {steps.map(({ name, note, done }, i) => (
-        <li key={name} data-earned={done}>
-          <span className="check">{done ? <Icon name="tick" /> : i + 1}</span>
-          <span>
-            <strong>{name}</strong>
-            <span className="note">{note}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
+    <details className="review-steps" open={open}>
+      <summary>
+        Steps of a review
+        <span className="note">
+          {seen} of {endings} endings seen
+        </span>
+      </summary>
+      <ol>
+        {steps.map(({ name, note, done }, i) => (
+          <li key={name} data-earned={done}>
+            <span className="check">{done ? <Icon name="tick" /> : i + 1}</span>
+            <span>
+              <strong>{name}</strong>
+              <span className="note">{note}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }

@@ -89,7 +89,7 @@ export function StoryList({ language, route, state, me, children }: Props) {
     const address = addressOf(language, filters);
     history.replaceState(null, '', address);
     // The address comes back decoded.
-    leaveList({ address: decodeURIComponent(address), language, order: list.map((r) => r.story.id), opened, top: scrollY });
+    leaveList({ address: decodeURIComponent(address), language, order: list.filter((r) => r.status !== 'missing').map((r) => r.story.id), opened, top: scrollY });
   };
   const openStory = (id: string) => ({ href: language === 'en' ? `#story-${id}` : `#${language}-${id}`, onClick: () => leave(id) });
 

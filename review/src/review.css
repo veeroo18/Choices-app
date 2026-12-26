@@ -78,12 +78,20 @@ textarea { display: block; line-height: 1.4; resize: vertical; field-sizing: con
 nav { display: flex; margin-left: auto; gap: clamp(0.75rem, 3vw, 1.75rem); }
 nav a { display: grid; place-items: center; min-height: 3.75rem; font-weight: 600; text-decoration: none; }
 nav a[aria-current] { box-shadow: inset 0 -4px 0 var(--accent); }
-@media (max-width: 30rem) {
-  .site { display: grid; grid-template-columns: 1fr auto auto; gap: 0 1.25rem; }
-  .name { padding-block: 0.625rem; }
-  nav { grid-row: 2; grid-column: 1 / -1; margin: 0; justify-content: space-between; gap: 0.5rem; }
-  nav a { min-height: 2.75rem; }
+.menu-button { display: none; }
+.site-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; padding-block: 1.25rem 2.5rem; }
+@media (max-width: 62.49rem) {
+  .site { min-height: 3.25rem; }
+  .site > :is(nav, .account) { display: none; }
+  .menu-button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-left: auto; padding: 0; font-weight: 700; }
+  .site-end { display: none; }
 }
+.menu { display: block; margin: 0; }
+.menu a { display: flex; align-items: center; min-height: 3rem; font-size: 1.125rem; font-weight: 600; }
+.menu a[aria-current] { padding-left: 0.875rem; box-shadow: inset 4px 0 0 var(--accent); }
+.menu ul + ul:not(:empty) { margin-top: 0.5rem; padding-top: 0.5rem; box-shadow: 0 -1px 0 var(--line); }
+.sheet .mode { margin-top: 0.5rem; padding-block: 1rem; box-shadow: 0 -1px 0 var(--line); }
+.sheet .account { min-height: 3rem; font-size: 1.125rem; }
 
 /* ---------- status ---------- */
 .chip { display: inline-block; justify-self: start; padding: 0.125rem 0.625rem; border-radius: 99px; background: var(--field); color: var(--strong); font-size: 0.875rem; font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 2px var(--strong); }
@@ -172,6 +180,19 @@ nav a[aria-current] { box-shadow: inset 0 -4px 0 var(--accent); }
 @keyframes from-right { from { transform: translateX(40%); opacity: 0; } }
 
 /* ---------- one story ---------- */
+.story-top { display: flex; align-items: center; gap: 0.5rem 1.5rem; }
+.story-top p { font-weight: 700; }
+.place-in-list { display: flex; align-items: center; gap: 1rem; margin-left: auto; font-variant-numeric: normal; }
+.story-page h1:focus-visible, .translation h1:focus-visible { outline: none; }
+.story-bar { display: none; }
+.review-steps { margin-bottom: 1rem; padding: 0 1.125rem; border-radius: 14px; background: var(--panel); }
+.review-steps summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.75rem; min-height: 3rem; font-weight: 700; cursor: pointer; }
+.review-steps ol { display: grid; gap: 0.625rem 1.5rem; padding-block: 0.25rem 1rem; }
+.review-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.review-steps li > span:last-child { display: grid; line-height: 1.3; }
+.review-steps .check { color: var(--on-strong); }
+.review-steps [data-earned='false'] > .check { color: var(--ink); font-weight: 700; }
+@media (min-width: 44rem) { .review-steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .back { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-weight: 700; }
 .story-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-block: 0.25rem 1rem; }
 .story-head .chip { font-size: 1rem; padding: 0.25rem 0.875rem; }
@@ -182,7 +203,8 @@ nav a[aria-current] { box-shadow: inset 0 -4px 0 var(--accent); }
 .columns { display: grid; gap: 1.5rem; }
 .col-decide, .col-read { display: grid; align-content: start; gap: 1rem; }
 .col-play .note { margin-top: 0.75rem; text-align: center; }
-@media (max-width: 30rem) { .tabs { top: 4.6rem; padding-top: 0.625rem; } .demo select { flex: 1; } .part { scroll-margin-top: 9rem; } }
+@media (max-width: 62.49rem) { .tabs { top: 3.25rem; } }
+@media (max-width: 30rem) { .demo select { flex: 1; } }
 @media (max-width: 69.99rem) {
   .columns[data-tab='play'] > :not(.col-play), .columns[data-tab='read'] > :not(.col-read), .columns[data-tab='decide'] > :not(.col-decide) { display: none; }
   .col-read, .col-decide { max-width: 44rem; width: 100%; margin-inline: auto; }
@@ -194,8 +216,31 @@ nav a[aria-current] { box-shadow: inset 0 -4px 0 var(--accent); }
   .col-decide { max-height: calc(100dvh - 5.75rem); overflow-y: auto; }
 }
 
+/* ---------- one story on a phone ---------- */
+@media (max-width: 69.99rem) {
+  .wide-only { display: none; }
+  /* The story has its own top line, and the way to the menu is the list. */
+  :root:has(.story-top) { scroll-padding: 7.5rem 0 5rem; }
+  :root:has(.story-top) .site { display: none; }
+  main:has(.story-top) { padding-block: 0 6.5rem; }
+  .story-top { position: sticky; top: 0; z-index: 5; min-height: 3.25rem; margin-inline: calc(-1 * max(1rem, 3vw)); padding: 0 max(1rem, 3vw) 0 0.375rem; background: var(--ground); box-shadow: 0 1px 0 var(--line); }
+  .story-top .back { justify-content: center; width: 2.75rem; }
+  .story-top .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story-top { gap: 0.25rem; }
+  .story-bar { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: 3.5rem minmax(0, 20rem) 3.5rem; justify-content: center; gap: 0.5rem; margin: 0; padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom)); background: var(--ground); box-shadow: 0 -1px 0 var(--line); }
+  .story-bar > .outline:is(a) { padding: 0; }
+  .story-bar .main { display: inline-flex; min-height: 3rem; }
+  /* The keyboard needs the room. */
+  :root:has(:is(textarea, input:not([type='checkbox'])):focus) .story-bar { display: none; }
+  .story-page .tabs [data-part='decide'] { display: none; }
+  .story-page .tabs { top: 3.25rem; }
+  .story-head { margin-top: 0.875rem; }
+  .story-head h1 { font-size: 1.75rem; }
+  .wide-only:is(a) { display: none; }
+}
+
 /* ---------- the player ---------- */
-.phone { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 23rem; height: 40rem; margin-inline: auto; padding: 0.875rem; border-radius: 28px; overflow: hidden; background: var(--ground); color: var(--ink); font-size: var(--size-body); line-height: 1.35; box-shadow: 0 0 0 2px var(--line); }
+.phone { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 23rem; min-height: clamp(33rem, calc(100dvh - 12rem), 40rem); margin-inline: auto; padding: 0.875rem; border-radius: 28px; overflow: hidden; background: var(--ground); color: var(--ink); font-size: var(--size-body); line-height: 1.35; box-shadow: 0 0 0 2px var(--line); }
 .phone h2 { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-card); line-height: 1.15; letter-spacing: var(--tracking); text-wrap: pretty; }
 .phone > .picture { flex: 1 1 0; min-height: 5rem; border-radius: var(--r-card); }
 .phone-bar { display: flex; align-items: center; gap: 0.75rem; }
@@ -442,7 +487,6 @@ blockquote { margin: 0.75rem 0; padding: 1rem 1.125rem; border-radius: 14px; bac
 .desk .save { display: grid; justify-items: start; gap: 0.5rem; }
 @media (max-width: 69.99rem) { .desk[data-tab='write'] .desk-preview, .desk[data-tab='preview'] .editor { display: none; } .desk .editor { max-width: 44rem; } }
 @media (min-width: 70rem) { .desk { grid-template-columns: 23rem minmax(0, 44rem); gap: 2.5rem; align-items: start; } .desk-preview { position: sticky; top: 4.75rem; } }
-@media (max-width: 30rem) { nav { overflow-x: auto; } nav a { font-size: 0.9375rem; } }
 .idea button { margin-top: 0.625rem; }
 .badge-list li > span:last-child { align-content: start; }
 .podium .top-reviewer { align-content: space-evenly; }
@@ -458,20 +502,12 @@ blockquote { margin: 0.75rem 0; padding: 1rem 1.125rem; border-radius: 14px; bac
 .welcome-buttons { display: grid; gap: 0.75rem; width: min(17rem, 80%); }
 .welcome-note { display: grid; gap: 0.25rem; width: min(22rem, 85%); padding: 1rem 1.125rem; border-radius: 14px; background: var(--remark); }
 @media (min-width: 44rem) { .welcome-picture { height: 17rem; } .welcome-text { min-height: 15rem; } }
-.review-steps { display: grid; gap: 0.625rem 1.5rem; margin-bottom: 1rem; padding: 1rem 1.125rem; border-radius: 14px; background: var(--panel); }
-.review-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem; }
-.review-steps li > span:last-child { display: grid; line-height: 1.3; }
-.review-steps [data-earned='false'] > .check { font-weight: 700; }
-.review-steps .check { color: var(--on-strong); }
-.review-steps [data-earned='false'] > .check { color: var(--ink); }
-@media (min-width: 44rem) { .review-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- analytics ---------- */
 .totals, .measure { max-width: 46rem; }
 .totals { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
 .totals .filters { margin-top: 0; }
 @media (min-width: 40rem) { .totals .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 30rem) { .site nav { gap: 1rem; } .site nav a { flex: none; } }
 .totals table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .totals caption { padding-bottom: 0.375rem; font: 700 1.375rem/1.1 'Bricolage Grotesque Variable', sans-serif; text-align: left; }
 .totals :is(th, td) { padding: 0.625rem 0; font-weight: 400; text-align: left; box-shadow: 0 1px 0 var(--line); }
@@ -519,6 +555,6 @@ blockquote { margin: 0.75rem 0; padding: 1rem 1.125rem; border-radius: 14px; bac
 .player-notes > .note { margin-top: 0.75rem; }
 
 /* ---------- light and dark ---------- */
-.mode { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding-block: 1.25rem 2.5rem; }
+.mode { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .mode label { font-weight: 700; }
 .mode select { width: auto; }

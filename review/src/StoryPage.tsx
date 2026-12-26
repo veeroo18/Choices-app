@@ -7,7 +7,6 @@ import { Notes } from './Notes';
 import { PathMap } from './PathMap';
 import { Recognition } from './recognition';
 import { Counted, Votes } from './Votes';
-import { backToList } from './list';
 import { Player } from './Player';
 import { PlayerNotesPanel } from './PlayerNotes';
 import {
@@ -26,9 +25,10 @@ import {
   type State,
 } from './rules';
 import { Server, type Dispatch } from './server';
+import { GoOn, StoryBar, StoryTop, useTitleFocus } from './StoryBar';
 import { ReviewSteps } from './Welcome';
 import { StatusChip } from './StatusChip';
-import { AGE, NOTE, partName, ROLE, SUBJECT, when } from './words';
+import { NOTE, partName, ROLE, when } from './words';
 
 interface Props {
   original: Problem;
@@ -37,7 +37,8 @@ interface Props {
   seen: string[];
   onSeen: (ending: string) => void;
   dispatch: Dispatch;
-  next?: Problem;
+  /** The id of the next story that waits for this person. */
+  next?: string;
 }
 
 const TABS = { play: 'Play', read: 'Read every path', decide: 'Decide' };
@@ -50,7 +51,10 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
   const [at, setAt] = useState('opening');
   const [editing, setEditing] = useState(false);
   const [noting, setNoting] = useState(false);
+  const title = useTitleFocus();
   const comments = state.comments.filter((c) => c.storyId === id);
+  const decided = verdicts(state, id).some((r) => r.by === me.id);
+
   const author = state.people.find((p) => p.id === state.authors[id]);
   const open = comments.filter((c) => !c.done);
   /** Tells the record once, because a review only counts after every ending. */
@@ -62,17 +66,21 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
     if (allSeen) dispatch({ type: 'played', storyId: id });
   }, [allSeen, id]);
 
+  const show = (part: keyof typeof TABS) => {
+    setTab(part);
+    scrollTo(0, 0);
+  };
+
   return (
-    <main className="page">
-      <a className="back" href={backToList('en')}>
-        <Icon name="left" />
-        All stories
-      </a>
+    <main className="page story-page">
+      <StoryTop story={original} language="en" />
       <header className="story-head">
         <div>
-          <h1>{typeset(story.title)}</h1>
+          <h1 ref={title} tabIndex={-1}>
+            {typeset(story.title)}
+          </h1>
           <p>
-            {AGE[story.ageSet]}, {SUBJECT[story.subject].toLowerCase()}. Version {version}.
+            Version {version}.
             {author && ` Written by ${author.name}.`}
           </p>
         </div>
@@ -85,13 +93,13 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
         <ReviewSteps
           seen={seen.length}
           endings={Object.keys(story.endings).length}
-          decided={verdicts(state, id).some((r) => r.by === me.id)}
+          decided={decided}
         />
       )}
 
       <div className="tabs" role="group" aria-label="Parts of this page">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
-          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+          <button key={t} data-part={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {TABS[t]}
             {t === 'read' && open.length > 0 && <span className="count">{open.length}</span>}
           </button>
@@ -123,8 +131,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
               onBack={() => setNoting(false)}
               onDecide={() => {
                 setNoting(false);
-                setTab('decide');
-                scrollTo(0, 0);
+                show('decide');
               }}
             />
           </div>
@@ -178,6 +185,24 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
           <Decide {...{ original, story, state, me, dispatch, next, seen }} />
         </aside>
       </div>
+
+      {!editing && (
+        <StoryBar story={original} language="en">
+          {tab === 'decide' ? (
+            decided ? (
+              <GoOn inBar next={next} language="en" />
+            ) : (
+              <button className="outline" onClick={() => show('play')}>
+                Back to the story
+              </button>
+            )
+          ) : (
+            <button className="main" onClick={() => show('decide')}>
+              {me.role === 'admin' ? 'Next step' : canReview(state, original, me) && !decided ? 'Decide' : 'Approvals'}
+            </button>
+          )}
+        </StoryBar>
+      )}
     </main>
   );
 }
@@ -396,7 +421,7 @@ interface DecideProps {
   state: State;
   me: Person;
   dispatch: Dispatch;
-  next?: Problem;
+  next?: string;
   seen: string[];
 }
 
@@ -499,7 +524,7 @@ interface VerdictProps {
   me: Person;
   version: number;
   mine?: State['reviews'][number];
-  next?: Problem;
+  next?: string;
   dispatch: Dispatch;
 }
 
@@ -517,12 +542,7 @@ function Verdict({ id, me, version, mine, next, dispatch }: VerdictProps) {
             ? 'If the text changes, it comes back to you.'
             : 'You will see it again when the text has changed.'}
         </p>
-        {next && (
-          <a className="main" href={`#story-${next.id}`}>
-            Next story
-            <Icon name="right" />
-          </a>
-        )}
+        <GoOn next={next} language="en" />
         <button className="outline" onClick={() => setAgain(true)}>
           Change my answer
         </button>

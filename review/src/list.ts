@@ -207,3 +207,22 @@ export function monthToPrepare(state: State): number | null {
 
 /** To the list as it was, or to a fresh one for someone who came by a link. */
 export const backToList = (language: ListLanguage) => (place?.language === language ? place.address : `#${listRoute(language)}`);
+
+/** The stories beside this one in the list as it was when it was left. Empty for someone who came by a link. */
+export function neighbours(id: string, language: ListLanguage) {
+  const order = place?.language === language ? place.order : [];
+  const i = order.indexOf(id);
+  return i < 0 ? { at: 0, of: 0 } : { before: order[i - 1] as string | undefined, after: order[i + 1] as string | undefined, at: i + 1, of: order.length };
+}
+
+/** The next story that still waits: further down in the list first, and then from its start. */
+export function nextWaiting(id: string, language: ListLanguage, waits: (id: string) => boolean): string | undefined {
+  const order = place?.language === language ? place.order : [];
+  const i = order.indexOf(id);
+  return [...order.slice(i + 1), ...order.slice(0, Math.max(i, 0))].find(waits);
+}
+
+/** The list opens at this story when someone goes back to it. */
+export function stepTo(id: string) {
+  if (place) place = { ...place, opened: id };
+}

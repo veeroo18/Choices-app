@@ -1,12 +1,12 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { Feedback } from './Feedback';
 import { AddTranslations, TranslationPage } from './Languages';
-import { lastUsed, listRoute } from './list';
+import { lastUsed, listRoute, nextWaiting } from './list';
+import { Menu, type PageLink } from './Menu';
 import { Analytics } from './Analytics';
 import { Certificate, PersonPage } from './PersonPage';
 import { ModeSetting } from './Mode';
 import { People, Record as RecordPage } from './People';
-import { Recognition } from './recognition';
 import { Release } from './Release';
 import { Reviewers } from './Reviewers';
 import { isExpert, TRANSLATED, translationOf, waitsFor, type Person, type State } from './rules';
@@ -36,7 +36,6 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
   const home = listRoute(me.role === 'language-checker' ? (lastUsed().language ?? 'mr') : 'en');
   const full = useRoute() || home;
   const route = pathOf(full);
-  const recognition = useContext(Recognition);
   const server = useContext(Server);
   const [welcomeDone, setWelcomeDone] = useState(false);
   const admin = me.role === 'admin';
@@ -46,35 +45,45 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
   const translated = language && state.stories.find((s) => route === `${language}-${s.id}` && translationOf(state, language, s.id));
   const person = state.people.find((p) => route === `person-${p.id}` || route === `certificate-${p.id}`);
   const writing = route === 'write' || route.startsWith('write-');
-  const page = story || language ? 'stories' : person ? (person === me ? 'me' : 'reviewers') : writing ? (admin ? 'reviewers' : 'write') : route;
+  const page = story || language || route === home ? 'stories' : person ? (person === me ? `person-${me.id}` : 'reviewers') : writing ? (admin ? 'reviewers' : 'write') : route;
+  const waiting = new Set(story ? state.stories.filter((s) => waitsFor(state, s, me)).map((s) => s.id) : []);
   const seenKey = `${me.id} ${story?.id}`;
-  const links: [string, string][] = [
-    ['stories', 'Stories'],
-    ...(admin ? ([['release', 'Release']] as [string, string][]) : []),
-    ['reviewers', 'Reviewers'],
-    ...(isExpert(me) ? ([['write', 'Write']] as [string, string][]) : []),
-    ['feedback', 'Feedback'],
-    ['record', 'Record'],
-    ...(admin && server ? ([['analytics', 'Analytics']] as [string, string][]) : []),
-  ];
+  const links: PageLink[] = (
+    [
+      [home, 'Stories', true],
+      ['release', 'Release', admin],
+      ['write', 'Write', isExpert(me)],
+      ['reviewers', 'Reviewers', true],
+      ['feedback', 'Feedback', true],
+      ['record', 'Record', true],
+      ['analytics', 'Analytics', admin && Boolean(server)],
+      [`person-${me.id}`, 'My page', !admin, true],
+      ['welcome', 'How it works', !admin, true],
+    ] as [to: string, label: string, show: boolean, own?: boolean][]
+  )
+    .filter(([, , show]) => show)
+    .map(([to, label, , own]) => ({
+      to,
+      label,
+      own,
+      current: to === home ? page === 'stories' : page === to || (page === 'people' && to === 'reviewers'),
+    }));
   return (
     <>
       <header className="site">
         <a href={`#${home}`} className="name">
           Story review
         </a>
+        <Menu links={links} account={account} />
         <nav aria-label="Main">
-          {links.map(([to, label]) => (
-            <a key={to} href={`#${to === 'stories' ? home : to}`} aria-current={page === to || (page === 'people' && to === 'reviewers') ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
+          {links
+            .filter((l) => l.to !== 'welcome')
+            .map(({ to, label, current }) => (
+              <a key={to} href={`#${to}`} aria-current={current ? 'page' : undefined}>
+                {label}
+              </a>
+            ))}
         </nav>
-        {!admin && (
-          <a className="account" href={`#person-${me.id}`} aria-current={page === 'me' ? 'page' : undefined}>
-            My page
-          </a>
-        )}
         {account}
       </header>
       {route === 'welcome' || (route === home && !welcomeDone && needsWelcome(state, me)) ? (
@@ -105,10 +114,7 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
             const before = seen[seenKey] ?? [];
             if (!before.includes(ending)) setSeen({ ...seen, [seenKey]: [...before, ending] });
           }}
-          next={
-            recognition.set(me).find((s) => !s.done && s.story !== story)?.story ??
-            state.stories.find((s) => s.id !== story.id && waitsFor(state, s, me))
-          }
+          next={nextWaiting(story.id, 'en', (id) => waiting.has(id)) ?? [...waiting].find((id) => id !== story.id)}
         />
       ) : page === 'release' && admin ? (
         <Release state={state} dispatch={dispatch}>
@@ -125,7 +131,14 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
       ) : (
         <StoryList key="en" language="en" route={full} {...{ state, me }} />
       )}
-      <ModeSetting />
+      <footer className="page site-end no-print">
+        <ModeSetting />
+        {!admin && (
+          <a className="quiet" href="#welcome">
+            How it works
+          </a>
+        )}
+      </footer>
     </>
   );
 }

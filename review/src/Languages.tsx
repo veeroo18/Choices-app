@@ -3,8 +3,7 @@ import type { Translated } from '../../src/content/languages';
 import type { Problem } from '../../src/content/problems';
 import { translate } from '../../src/content/translations';
 import { typeset } from '../../src/content/typography';
-import { Icon } from '../../src/ui/icons';
-import { backToList } from './list';
+import { nextWaiting } from './list';
 import { Player } from './Player';
 import {
   fieldsOf,
@@ -20,7 +19,8 @@ import {
   type TranslationStatus,
 } from './rules';
 import type { Dispatch } from './server';
-import { AGE, partName, TRANSLATION_STATUS, when } from './words';
+import { GoOn, StoryBar, StoryTop, useTitleFocus } from './StoryBar';
+import { partName, TRANSLATION_STATUS, when } from './words';
 
 const Chip = ({ status }: { status: TranslationStatus }) => (
   <span className="chip" data-status={status === 'old' ? 'changes' : status}>
@@ -71,6 +71,7 @@ interface PageProps extends ListProps {
 
 export function TranslationPage({ language, original, state, me, dispatch }: PageProps) {
   const { id } = original;
+  const title = useTitleFocus();
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   const [playing, setPlaying] = useState(false);
@@ -79,6 +80,8 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   const status = translationStatus(state, language, id);
   const english = textOf(state, original);
   const before = textOf(state, original, now.of);
+  const decided = translationVerdicts(state, language, id).some((r) => r.by === me.id);
+  const next = nextWaiting(id, language, (one) => translationStatus(state, language, one) === 'review');
   const canEdit = me.role === 'admin' || me.role === 'language-checker';
   const rows = partsOf(english).map((part) => ({
     part,
@@ -101,15 +104,12 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   };
   return (
     <main className="page translation">
-      <a className="back" href={backToList(language)}>
-        <Icon name="left" />
-        All {LANGUAGE[language]} stories
-      </a>
+      <StoryTop story={original} language={language} />
       <header className="story-head">
         <div>
-          <h1 lang={language}>{typeset(now.title)}</h1>
+          <h1 ref={title} tabIndex={-1} lang={language}>{typeset(now.title)}</h1>
           <p>
-            {typeset(english.title)}. {AGE[original.ageSet]}. {LANGUAGE[language]} version {now.version}, made from English version {now.of}.
+            {typeset(english.title)}. Version {now.version}, made from English version {now.of}.
           </p>
         </div>
         <Chip status={status} />
@@ -212,15 +212,29 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
           </div>
         )}
       </form>
-      {!editing && <Decide key={`${me.id}-${now.version}`} {...{ language, original, state, me, dispatch, status }} version={now.version} />}
+      {!editing && <Decide key={`${me.id}-${now.version}`} {...{ language, original, state, me, dispatch, status }} version={now.version} next={next} />}
+      {!editing && (
+        <StoryBar story={original} language={language}>
+          {decided ? (
+            <GoOn inBar next={next} language={language} />
+          ) : (
+            <button
+              className="main"
+              onClick={() => document.querySelector('.decide-translation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            >
+              {me.role === 'admin' ? 'Checks' : 'Decide'}
+            </button>
+          )}
+        </StoryBar>
+      )}
     </main>
   );
 }
 
 const QUESTIONS = ['It says the same as the English.', 'It sounds natural for this age.', 'Nothing in it can be misunderstood.'];
 
-function Decide(props: PageProps & { status: TranslationStatus; version: number }) {
-  const { language, original, state, me, dispatch, status, version } = props;
+function Decide(props: PageProps & { status: TranslationStatus; version: number; next?: string }) {
+  const { language, original, state, me, dispatch, status, version, next } = props;
   const [ticks, setTicks] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState('');
@@ -270,6 +284,7 @@ function Decide(props: PageProps & { status: TranslationStatus; version: number 
         </form>
       ) : (
         <div className="form">
+          {mine && <GoOn next={next} language={language} />}
           {mine?.verdict !== 'approve' && (
             <>
               <p className="note">Please approve only if you read {LANGUAGE[language]} well.</p>
