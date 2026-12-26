@@ -30,7 +30,9 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
         <h1>{title}</h1>
         {children}
       </main>
-      <ModeSetting />
+      <footer className="page login">
+        <ModeSetting />
+      </footer>
     </>
   );
 }
