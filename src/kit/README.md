@@ -7,11 +7,12 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 | `tokens.css` | Colours, type and shape under `[data-age="8-12"]`, `"13-17"`, `"18-40"`, `"41-75"` |
 | `scenes.js`, `scenes.d.ts` | Pictures and subject icons as SVG strings |
 | `scenes.css` | The gentle loops inside the pictures. Import once |
+| `badges.js`, `badges.d.ts`, `badges.css` | The badges as medals |
 | `sounds.js`, `sounds.d.ts` | `play(name, age)` and `vibrate(name)` |
 
 ## Light and dark
 - 13 to 17 was designed dark, the other ages light. `tokens.css` has the other mode of each, used when the page or an element around it has `data-mode="dark"` or `"light"`.
-- The colours of the pictures are in `scenes.css`, also for `growth.js`, so a picture changes without being drawn again.
+- The colours of the pictures are in `scenes.css`, so a picture changes without being drawn again.
 
 ## Pictures
 - `scene({ age, storyId, at })`. The first three stories per age have a picture for every card and ending. The other 36 have a cover plus one picture for the second half. Anything unknown gets its subject's picture.
@@ -21,12 +22,11 @@ No dependencies, no downloads, works offline. All drawn and synthesised in code 
 - Depth while dragging: move `[data-depth]` groups by `progress * -14 * depth` px, where progress runs from -1 to 1.
 - Loops stop with `[data-calm="true"]` on an ancestor and with the phone's reduced motion setting.
 
-## Growth page
-- `growth.js` draws the picture that grows (`growthPicture`), the skill icons and the badges. `growth.css` lays out the page and needs `tokens.css`.
-- Each finished story adds one of 12 things to the picture. The next one is shown faintly. Nothing is taken away, and replays add nothing. A finished story is also 1 point, and points go on after the picture is full.
-- Pass `fresh: 1` only right after a story, so the new thing settles in once. Calmer motion makes it a fade.
-- After 12 stories the picture is complete. A second picture is not drawn yet.
-- The app builds the page in `src/ui/Growth.tsx`. `growthPage.js` builds the same page for the design canvas and stays in the design folder.
+## Badges
+- `badges.js` draws a badge with `medal(habit, rank)` and the two people of the talk with `twoPeople()`. Import `badges.css` once for the colours.
+- The rim shows the rank: plain, scalloped, then a garland of marigolds.
+- Each badge stands for something the player did in the stories, never for coming back. Show it with that act and the player's own choices beside it.
+- `growth.js`, the picture that grew, stays in the design folder. The app no longer uses it.
 
 ## Sounds
 - `play('swipe-left', age)` is the soft slide of a card, and `play('tap', age)` a light tap for buttons. Both are made of filtered noise and dull tones, differ a little per age and vary a little each time.

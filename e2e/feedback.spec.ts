@@ -46,8 +46,8 @@ async function playToTheEnd(page: Page, age: string, google = false) {
     if (n === 5) await button(page, 'Choose again').click();
     await page.locator('.choices button').first().press('Enter');
   }
-  await button(page, 'Give feedback on this story').click();
-  await expect(page.getByRole('heading', { name: 'What did you think of this story?' })).toBeFocused();
+  await button(page, 'Give feedback').click();
+  await expect(page.getByRole('heading', { name: 'How was this story?' })).toBeFocused();
   return title!;
 }
 

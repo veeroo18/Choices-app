@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 
 export const TABS = ['week', 'subjects', 'growth', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
-export type Route = Tab | 'story';
+/** A story, and the talk for two, fill the whole screen. */
+const FULL = ['story', 'talk'] as const;
+export type Route = Tab | (typeof FULL)[number];
 
 const read = (): Route => {
   const name = location.hash.slice(1);
-  return name === 'story' || TABS.includes(name as Tab) ? (name as Route) : 'week';
+  return [...TABS, ...FULL].find((route) => route === name) ?? 'week';
 };
 
 /** The page is kept in the address, so the phone's back button leaves a story and not the app. */

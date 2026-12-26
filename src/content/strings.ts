@@ -1,7 +1,7 @@
-import type { Badge } from '../game/progress';
+import type { Habit } from '../game/badges';
 import type { Kind } from '../sharing/feedback';
 import type { Agreed, Shared } from '../sharing/settings';
-import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
+import { HELPLINES, type AgeSet, type Helpline } from './problems';
 import type { SubjectId } from './subjects';
 
 /** Interface text that changes with the age of the player. */
@@ -22,6 +22,17 @@ export interface AgeStrings {
   swipeHint: string;
   finish: string;
   otherEnding: string;
+  /** The player's own page, and the talk for two. */
+  me: {
+    ask: string;
+    talk: string;
+    firstTurn: string;
+    sawMe: string;
+    yourTurn: string;
+    sawThem: string;
+    chose: string;
+    heard: string;
+  };
   subjects: Record<SubjectId, string>;
 }
 
@@ -69,6 +80,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'All done',
     otherEnding: 'Start again, try another way',
+    me: {
+      ask: 'Have you done this for real?',
+      talk: 'Play with a grown-up',
+      firstTurn: 'Grown-up first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did your grown-up do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: {
       'cyber-security': 'Staying safe online',
       finances: 'Money',
@@ -93,6 +114,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'Done for now',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Play with someone',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
   '18-40': {
@@ -109,6 +140,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'Finish here',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Ask someone close',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
   '41-75': {
@@ -125,24 +166,27 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe the card, or press a button',
     finish: 'Finish for today',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Ask someone close',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
 };
 
-export const skills: Record<Skill, { name: string; question: string }> = {
-  notice: { name: 'Notice', question: 'What am I really deciding, and who is pushing me?' },
-  widen: { name: 'Widen', question: 'Is there a third option?' },
-  weigh: { name: 'Weigh', question: 'What do I gain and lose, now and later?' },
-  check: { name: 'Check', question: 'Is it true, and who could I ask?' },
-};
-
-export const badges: Record<Badge, { name: string; how: string }> = {
-  firstStory: { name: 'First story', how: 'Finish a story' },
-  secondThought: { name: 'Second thought', how: 'Change your answer after a pause' },
-  safer: { name: 'Safe hands', how: 'Make three safer choices' },
-  fullWeek: { name: 'Full week', how: 'Finish all the stories of a week' },
-  everyEnding: { name: 'Every ending', how: 'Find all the endings of one story' },
-  allSkills: { name: 'All four skills', how: 'Reach level 2 in every skill' },
+/** `act` is what the player did, and `why` the reason it is worth a badge. */
+export const badges: Record<Habit, { name: string; act: string; why: string }> = {
+  detective: { name: 'Detective', act: 'Checked before trusting', why: 'Tricks work when we don’t check.' },
+  accountant: { name: 'Accountant', act: 'Looked at the numbers first', why: 'A sum shows what a feeling hides.' },
+  listener: { name: 'Listener', act: 'Asked and listened', why: 'People tell you more when you ask.' },
+  speaker: { name: 'Speaker', act: 'Said it openly', why: 'People can’t guess what you feel.' },
+  teamBuilder: { name: 'Team Builder', act: 'Asked for help, or gave it', why: 'Big problems get smaller with company.' },
 };
 
 export const helplines: Record<Helpline, string> = {
@@ -158,9 +202,9 @@ export const strings = {
   languageNote: '',
   modeTitle: 'Light or dark',
   modes: { system: 'System', light: 'Light', dark: 'Dark' },
-  modeNote: 'System follows your phone or computer.',
+  modeNote: 'System follows your device.',
   onlyEnglish: 'In English for now',
-  storyInEnglish: 'This story is not in your language yet, so it plays in English.',
+  storyInEnglish: 'This story is only in English for now.',
 
   welcome: 'Welcome!',
   welcomeWhy: 'Short stories for tricky moments in real life.',
@@ -168,20 +212,20 @@ export const strings = {
   ageSubtitle: 'The stories, colours and text size change to fit.',
   ageBack: 'Each age keeps its own progress.',
 
-  parentTitle: 'A quick note for a parent or guardian',
+  parentTitle: 'For a parent or guardian',
   parentPoints: [
-    'Each week brings three short stories about real choices, with up to five swipes each. What happened is shown at the end.',
-    'There are no ads, purchases, chat or accounts.',
-    'Progress stays on this device. The app does not send it to anyone.',
-    'Some stories are about scams and strangers online. Playing the first one together is a good start.',
+    'Each week brings three short stories about real choices, up to five swipes each. The end shows what happened.',
+    'No ads, purchases, chat or accounts.',
+    'Progress stays on this device. The app sends it to no one.',
+    'Some stories are about scams and strangers online. Play the first one together.',
   ],
   parentAgree: 'I’m a parent or guardian, let’s start',
   back: 'Go back',
 
   grownUpTitle: 'This step is for a grown-up',
-  grownUpNote: 'The next stories are written for adults. Please ask a parent or guardian to answer.',
+  grownUpNote: 'The next stories are for adults. Ask a parent or guardian to answer.',
   grownUpSum: (a: number, b: number) => `What is ${a} × ${b}?`,
-  grownUpMissed: 'That’s not it. Here is a new one.',
+  grownUpMissed: 'That’s not it. Try this one.',
 
   nameOther: 'Suggest another',
   nameOwn: 'Or type your own pet name',
@@ -223,38 +267,37 @@ export const strings = {
   guideShow: 'Show',
 
   pickTitle: (n: number) => `Pick ${n} subjects`,
-  pickIntro: (included: string) => `${included} is included for everyone. You get one new story from each subject every week.`,
+  pickIntro: (included: string) => `${included} is always included. Each subject brings one new story a week.`,
   picked: (n: number, needed: number) => `${n} of ${needed} picked`,
   pickContinue: 'See my stories',
   subjectsTitle: 'Your subjects',
-  subjectIncluded: 'Included for everyone',
+  subjectIncluded: 'Always included',
   subjectPick: 'Tap to pick',
   subjectPicked: 'Your pick',
   subjectSoon: 'Coming soon',
-  subjectsSwap: 'To swap, take one off and pick another. Stories you finished stay finished.',
-  subjectsOnlyTwo: 'More subjects open here as their stories are written.',
+  subjectsSwap: 'To swap, take one off and pick another. Finished stories stay finished.',
+  subjectsOnlyTwo: 'More subjects are on their way.',
 
-  nav: { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' },
+  nav: { week: 'Week', subjects: 'Subjects', growth: 'Me', settings: 'Settings' },
   main: 'Main',
   doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
-  weekNote: (weeks: number) => `New stories come every Monday. Any you don’t get to are saved for ${weeks} weeks.`,
-  weekDoneNote: 'New stories come on Monday. Until then, you can replay these to find other endings.',
+  weekNote: (weeks: number) => `New stories every Monday. Unplayed ones are saved for ${weeks} weeks.`,
+  weekDoneNote: 'New stories come on Monday. Until then, replay these to find other endings.',
   welcomeBack: 'Welcome back',
-  welcomeBackNote: 'Everything you had is still here.',
+  welcomeBackNote: 'Everything is still here.',
   carryOn: 'Carry on',
-  partWay: 'Part of the way through',
-  carryOnNote: 'You stopped part of the way through. Your choices are still here.',
+  partWay: 'Part way through',
+  carryOnNote: 'You stopped part way through. Your choices are saved.',
   replay: 'Play again',
   endingsFound: (n: number, total: number) => `${n} of ${total} endings found`,
   storyLength: '5 swipes, about 3 minutes',
   saved: (n: number) => `Saved stories (${n})`,
   finishedBefore: (n: number) => `Finished before (${n})`,
   hereUntil: (date: string) => `Here until ${dayAndMonth(date, 'en-IN')}`,
-  nothingNew: 'This week’s stories are still being written. Everything you finished is open for replays.',
+  nothingNew: 'This week’s stories are still being written. You can replay finished ones.',
 
   testVersion: 'Test version',
   testNextWeek: 'Open next week now',
-  testNextWeekNote: 'Only in the test version, so you don’t have to wait for Monday.',
   testNoMore: 'Next week’s stories are still being written.',
   privacy: 'Privacy',
   privacyPage: 'privacy.html',
@@ -271,26 +314,25 @@ export const strings = {
   yourFirstThought: 'Your first thought',
   chooseAgain: 'Choose again',
   ending: 'What happened',
-  feedbackLink: 'Give feedback on this story',
-  feedbackTitle: 'What did you think of this story?',
+  feedbackLink: 'Give feedback',
+  feedbackTitle: 'How was this story?',
   feedbackKinds: { real: 'Felt real', confusing: 'Confusing', wrong: 'Something is wrong' } as Record<Kind, string>,
   feedbackNote: 'Want to say more? (optional)',
-  feedbackNoNames: 'Please don’t write names or phone numbers.',
-  feedbackAdult: 'This goes to the people who check our stories. It doesn’t carry your pet name.',
+  feedbackNoNames: 'No names or phone numbers, please.',
+  feedbackAdult: 'This goes to the people who check our stories, without your pet name.',
   /** Under 18 the app sends nothing itself. */
-  feedbackChild: 'The app doesn’t send this by itself. Share it together with a parent or guardian. It says the name of the story and what you put here.',
+  feedbackChild: 'The app doesn’t send this by itself. Share it together with a parent or guardian. It says the story’s name and what you put here.',
   feedbackSend: 'Send',
   feedbackShare: 'Share',
   feedbackOn: (title: string) => `Feedback on “${title}”`,
-  feedbackSent: 'Thank you! The people who check our stories can now read this.',
-  feedbackFailed: 'This wasn’t sent. Check your internet and try again. What you wrote is still here.',
+  feedbackSent: 'Thank you! The people who check our stories can read it now.',
+  feedbackFailed: 'This wasn’t sent. Check your internet and try again. Your words are still here.',
   seePath: 'See how you got here',
   pathTitle: 'How you got here',
   sameThought: 'You stayed with your first thought.',
   firstThought: (label: string) => `First thought: ${label}`,
   safer: 'The safer choice',
   next: 'Continue',
-  levelUp: (skill: string, level: number) => `${skill} is now level ${level}`,
   storyFinished: 'Story finished',
   newEnding: 'You found a new ending',
   allEndings: 'You’ve found every ending',
@@ -301,115 +343,141 @@ export const strings = {
   helpTitle: 'If this happens for real',
   factSource: 'Where the facts come from',
 
-  growthTitle: 'Your growth',
-  /** The picture that gains one thing with each finished story. */
-  growthPicture: {
-    '8-12': 'Your treehouse',
-    '13-17': 'Your city',
-    '18-40': 'Your corner',
-    '41-75': 'Your garden',
-  } as Record<AgeSet, string>,
-  growthCount: (n: number, total: number) => `${n} of ${total}`,
-  growthAdds: 'Each story you finish adds one thing. The faint one is next.',
-  growthFull: 'Your picture is complete.',
-  newThisWeek: (n: number) => `${n} new this week`,
+  myPage: 'My page',
+  badgesTitle: 'Badges',
+  /** Put before the name of a badge. The first rank has none. */
+  ranks: ['', 'Expert', 'Master'],
+  firstBadge: 'Do the same wise thing in two stories to earn a badge.',
+  latest: 'Your latest choice',
+  inStories: (act: string, n: number) => `${act}, in ${n} stories`,
+  anotherTime: 'Another time',
+  answers: {
+    yes: 'Yes',
+    notYet: 'Not yet',
+    often: 'Often',
+    sometimes: 'Sometimes',
+    depends: 'Depends',
+    rarely: 'Rarely',
+    unsure: 'Not sure',
+  },
+  keep: 'Keep this',
+  kept: 'Kept on this phone',
+  clear: 'Clear',
+  takeawaysTitle: 'What I take with me',
+  learnt: { friend: 'I’d tell a friend', new: 'New to me', knew: 'I knew this', use: 'I use this' },
+  nextTakeaway: 'Next takeaway',
+  countOf: (n: number, total: number) => `${n} of ${total}`,
+  topics: {
+    'cyber-security': 'Online',
+    finances: 'Money',
+    relations: 'People',
+    'mind-wellness': 'Feelings',
+    'brain-development': 'Brain',
+    'physical-health': 'Health',
+    'social-communication': 'Talking',
+  } as Record<SubjectId, string>,
   playNext: 'Play next',
-  newOnMonday: 'New stories come on Monday.',
-  skillsTitle: 'Your four skills',
-  newLevel: 'New',
-  level: (n: number) => `Level ${n}`,
-  towardsLevel: (have: number, need: number, level: number) => `${have} of ${need} decisions to level ${level}`,
-  topLevel: 'Top level',
-  growthNote: 'Every new decision counts, whichever way you swipe.',
-  badgesTitle: 'Your badges',
-  nextBadge: 'Next badge',
+  close: 'Close',
+  iSaw: '“I saw it when…”',
+  tellMoment: 'Tell the moment.',
+  swap: 'Swap',
+  oneMore: 'One more',
+  bothAnswer: 'You both answer',
+  rushed: 'Which message tried to rush you?',
+  tooQuickly: 'What did you buy too quickly?',
+  done: 'Done',
+  forGrownUp: 'For the grown-up',
+  noticeOne: 'Notice one good moment this week.',
+  tellThem: 'Then tell them what you saw.',
+  goodTalk: 'Good talk.',
+  nothingSaved: 'Nothing was saved.',
 
   settingsTitle: 'Settings',
   readTitle: 'Read cards aloud',
-  readNote: 'Each card is spoken when it opens',
+  readNote: 'When each card opens',
   voiceTitle: 'Reading voice',
   voiceBest: 'Best on this device',
   voiceListen: 'Listen',
   voiceStop: 'Stop',
-  voiceNone: 'This device has no English reading voice of its own. You can add one in its settings.',
+  voiceNone: 'No English voice on this device. Add one in its settings.',
   /** Marathi read by a Hindi voice. The other languages never borrow a voice. */
   voiceBorrowed: '',
   voiceOnline: ', online',
-  voiceOnlineNote: 'Online voices send the text to the company that makes them. Without internet, a voice on this device reads instead.',
-  voiceHelpTitle: 'Get a more natural voice on this phone',
+  voiceOnlineNote: 'Online voices send the text to the company behind them. Offline, a voice on this device reads instead.',
+  voiceHelpTitle: 'Get a more natural voice',
   voiceHelp: [
-    'Open your phone’s settings and search for “text-to-speech”.',
-    'Choose Google as the engine, and open its settings with the gear.',
+    'In your phone’s settings, search for “text-to-speech”.',
+    'Choose Google as the engine, then tap the gear.',
     'Tap “Install voice data”, then “English (India)”.',
-    'Download the voices and tap each one to hear it. Keep the one you like.',
-    'Come back here and tap Listen. If nothing changed, close this app and open it again.',
+    'Download the voices, tap each one to hear it, and keep the one you like.',
+    'Come back and tap Listen. If nothing changed, close this app and open it again.',
   ],
   calmTitle: 'Calmer motion',
   calmNote: 'Fades instead of movement',
   soundTitle: 'Sound effects',
   soundNote: 'Short sounds for swipes, taps, endings and badges',
   vibrationTitle: 'Vibration',
-  vibrationNote: 'A light buzz with each swipe',
-  installTitle: 'Keep the app on your home screen',
-  installNote: 'It opens like any other app, and works without internet.',
-  installLater: 'You’ll also find this in Settings.',
+  vibrationNote: 'With each swipe',
+  installTitle: 'Add to your home screen',
+  installNote: 'Opens like any other app, even without internet.',
+  installLater: 'Also in Settings.',
   installYes: 'Install',
   installHow: 'Show me how',
   installNo: 'No, thanks',
   installed: 'The app is installed',
   installedNote: 'Look for this icon among your apps.',
   installIphone: [
-    'Open the Share menu of your browser. If you can’t see it, tap the three dots first.',
+    'Open your browser’s Share menu. If you can’t see it, tap the three dots first.',
     'Scroll down and tap “Add to Home Screen”.',
-    'Leave “Open as Web App” on if you see it, and tap “Add”.',
+    'If you see “Open as Web App”, leave it on. Tap “Add”.',
   ],
-  installIphoneNote:
-    'The app on the home screen starts fresh. To bring your progress along, go to Settings here and tap “Save a backup”. Then open that backup in the Settings of the new app.',
+  installIphoneNote: 'The app on the home screen starts fresh. To keep your progress, tap “Save a backup” in Settings here, then open it in the new app’s Settings.',
   installMenu: [
-    'Open the menu of your browser, usually three dots or three lines.',
+    'Open your browser’s menu, usually three dots or lines.',
     'Tap “Install app” or “Add to Home screen”.',
-    'If you can’t see either, open this page in Chrome. If the app is already installed, there is nothing to do.',
+    'If you can’t see either, open this page in Chrome. If the app is already installed, you’re done.',
   ],
   /** Only for adults. */
   sharingTitle: 'What the app shares',
-  sharingIntro: 'Your progress is saved on this device. The app works the same, whatever you choose here.',
-  sharingLater: 'You can change this at any time in Settings.',
+  sharingIntro: 'Your progress is saved on this device. The app works the same whatever you choose.',
+  sharingLater: 'Change this anytime in Settings.',
   sharingNames: { counts: 'Anonymous totals', path: 'Your pet name and how you play', googlePages: 'Google Analytics', meta: 'Meta Pixel' } as Record<Shared, string>,
   sharingNotes: {
-    counts: 'Helps us see where people stop, and what is broken. These totals carry no name, and nothing that tells you apart from other players.',
-    path: 'It shows us what to make better. We see your pet name, age group and language, the days you open the app, and how far you get in each story. We never see what you choose. If you turn this off later, we delete it.',
-    googlePages: 'It shows us how the app is used. Google learns which pages and stories you open, how far you get in them, and whether you tap buttons like Install. It also gets a random number for this browser, your type of device and your rough location. It never learns your pet name or what you choose.',
-    meta: 'It tells Meta, the company behind Facebook and Instagram, that you use this app. Meta can use this to show you ads.',
+    counts: 'Shows us where people stop and what is broken. No name, and nothing that tells you apart from others.',
+    path: 'To improve the app, we see your pet name, age group, language, the days you open the app, and how far you get in each story. We never see what you choose. Turn this off, and we delete it.',
+    googlePages: 'To see how the app is used. Google gets the pages and stories you open, how far you get, taps on buttons like Install, a random number for this browser, your type of device and your rough location. Never your pet name or what you choose.',
+    meta: 'Meta, the company behind Facebook and Instagram, learns that you use this app and can use that to show you ads.',
   } as Record<Shared, string>,
+  /** In the settings, opens the notes above. */
+  sharingDetails: 'What each one shares',
   sharingAsk: { path: 'Can we see your pet name and how you play?', googlePages: 'May we use Google Analytics?', meta: 'May we use Meta Pixel?' } as Record<Agreed, string>,
   yes: 'Yes',
   no: 'No',
   pathShareTitle: 'Share my path',
-  pathShareNote: 'You can send this to the person who invited you. This is everything it says. It doesn’t say what you chose.',
-  pathShareChild: 'Send this together with a parent or guardian. This is everything it says. It doesn’t say what you chose.',
+  pathShareNote: 'Send this to the person who invited you. It says only this, not what you chose.',
+  pathShareChild: 'Send this together with a parent or guardian. It says only this, not what you chose.',
   pathFinished: (title: string) => `${title}: finished`,
   pathStopped: (title: string, swipes: number) => `${title}: stopped after swipe ${swipes}`,
   pathEmpty: 'No story started yet',
   ageSetting: 'Age',
   change: 'Change',
   progressTitle: 'Your progress',
-  progressNote: 'It is kept on this device only. Nobody else can see it.',
+  progressNote: 'Only on this device. Nobody else can see it.',
   /** For someone who shares their path. */
-  progressShared: 'It is saved on this device. You also share your pet name and how you play with us.',
+  progressShared: 'Saved on this device. You also share your pet name and how you play with us.',
   backup: 'Save a backup',
   restore: 'Open a backup',
   restored: 'Your backup is open.',
-  restoreFailed: 'That file isn’t a backup from this app. Nothing was changed.',
+  restoreFailed: 'That isn’t a backup from this app. Nothing was changed.',
   remove: 'Delete everything',
-  removeAsk: 'This deletes the pet names and progress of every age on this device. It can’t be undone.',
+  removeAsk: 'This deletes every pet name and all progress, for every age on this device. It can’t be undone.',
   removeYes: 'Yes, delete it',
   removeNo: 'Keep it',
-  notSaved: 'This browser is not letting the app save your progress.',
+  notSaved: 'This browser won’t let the app save your progress.',
 };
 
 export interface Strings {
   byAge: Record<AgeSet, AgeStrings>;
-  skills: typeof skills;
   badges: typeof badges;
   helplines: typeof helplines;
   strings: typeof strings;

@@ -63,8 +63,8 @@ describe.each(languages)('%s', (language) => {
       if (typeof original === 'object')
         for (const [key, value] of Object.entries(original!)) check(value, (translated as Record<string, unknown>)[key], `${path}.${key}`);
     };
-    const { byAge, skills, badges, helplines, strings } = en;
-    check({ byAge, skills, badges, helplines, strings }, STRINGS[language], language);
+    const { byAge, badges, helplines, strings } = en;
+    check({ byAge, badges, helplines, strings }, STRINGS[language], language);
   });
 });
 

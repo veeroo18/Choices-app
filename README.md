@@ -28,6 +28,7 @@ npm run build      # files to publish, in dist/
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
+| What earns a badge | `src/game/badges.ts`. Which choices count is in `src/content/habits.json`, by story, card and side. A new or rewritten story needs its choices listed there |
 | Pictures, sounds and colours for each age group | `src/kit/`, see its README |
 | Light and dark mode | `public/shared/mode.js` for both sites, `src/mode.ts`. Its colours are in `src/kit/`, and in `:root` of `review/src/review.css` for the review site |
 | Text size and fonts for each age group | `src/ui/themes.css`, `src/ui/fonts.css` |
