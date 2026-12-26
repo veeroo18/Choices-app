@@ -135,7 +135,7 @@ test('changing to an age under 18 takes Google out of the page', async ({ page, 
   expect(heard.others).toHaveLength(1);
 });
 
-test('totals stop when they are turned off, and a player from before is asked only at the next start', async ({ page, context }) => {
+test('totals stop when they are turned off, and a player from before is asked when they change pages', async ({ page, context }) => {
   const off = { format: 1, google: null, meta: null, counts: false, errors: false };
   const heard = await listen(context, off);
   await open(page, '18 to 40');
@@ -147,12 +147,41 @@ test('totals stop when they are turned off, and a player from before is asked on
   await settled;
   await expect(page.locator('.story button').first()).toBeVisible();
   await expect(asks(page)).toHaveCount(0);
-  await page.reload();
+  await page.getByRole('link', { name: 'Growth' }).click();
   await expect(asks(page)).toBeVisible();
   await page.getByRole('switch', { name: /Anonymous totals/ }).click();
   await button(page, 'Continue').click();
+  await page.getByRole('link', { name: 'Week' }).click();
   await playFirst(page);
   expect(heard.counts).toEqual([]);
+});
+
+test('an app that stayed open finds out about Google an hour later, and never asks during a story', async ({ page, context }) => {
+  await page.clock.install();
+  let settings: object = { ...ALL, google: null, meta: null, path: false, counts: false, errors: false };
+  const heard = await listen(context, {});
+  await context.route('**/release/settings.json', (route) => route.fulfill({ json: settings }));
+  await open(page, '18 to 40');
+  settings = { ...settings, google: ALL.google };
+  const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+  await page.clock.fastForward('30:00');
+  await comeBack();
+  await page.getByRole('link', { name: 'Growth' }).click();
+  await expect(page.getByRole('heading', { name: 'Your growth' })).toBeVisible();
+  await page.getByRole('link', { name: 'Week' }).click();
+
+  await page.locator('.story button').first().click();
+  await page.clock.fastForward('31:00');
+  const settled = page.waitForResponse('**/release/settings.json');
+  await comeBack();
+  await settled;
+  await button(page, 'Begin').click();
+  await expect(asks(page)).toHaveCount(0);
+  await button(page, 'Leave the story').click();
+  await expect(asks(page)).toBeVisible();
+  await button(page, 'Yes').click();
+  await button(page, 'Continue').click();
+  await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
 });
 
 test('a yes shares the pet name and each step, and a no deletes it, also after being offline', async ({ page, context }) => {

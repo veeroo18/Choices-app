@@ -268,7 +268,7 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
           await server.saveSettings(settings);
           setForm(settings);
           setFailed(false);
-          setNote('Saved. A switch that you turned off stops the next time the app opens. A new one may take one more.');
+          setNote('Saved. The app follows this the next time it opens. People who play already are asked about something new when they next change pages.');
         } catch (problem) {
           setFailed(true);
           setNote((problem as Error).message);
