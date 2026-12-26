@@ -1,6 +1,6 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { storyIn } from '../content/subjects';
-import { nextStory, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
+import { nextStory, storyPoints, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { InstallOffer } from './Install';
@@ -47,7 +47,15 @@ export function Week({ age, player, today, dispatch }: Props) {
     <div className="page week" key={week}>
       <header className="week-head">
         <div>
-          <p className="hello">{strings.hello(player.name)}</p>
+          <p className="hello">
+            {strings.hello(player.name)}
+            {storyPoints(player) > 0 && (
+              <span className="point-tag">
+                <Icon name="point" />
+                {strings.points(storyPoints(player))}
+              </span>
+            )}
+          </p>
           <FocusedHeading>{back ? strings.welcomeBack : allDone ? text.weekDone : text.week}</FocusedHeading>
         </div>
         <WeekMarks done={done} total={stories.length} label={strings.doneOf(done, stories.length)} />

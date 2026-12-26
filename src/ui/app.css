@@ -355,6 +355,50 @@ button[aria-disabled='true'] {
   border-radius: 50%;
 }
 
+/* 1 point for each finished story. */
+.point-tag,
+.point {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.7rem 0.12rem 0.5rem;
+  border-radius: 99px;
+  background: var(--mix-soft);
+  color: var(--ink);
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+
+.point {
+  font-size: var(--size-body);
+  animation-delay: 200ms;
+}
+
+.point-tag .icon,
+.point .icon {
+  width: 1.1em;
+  height: 1.1em;
+  fill: currentColor;
+}
+
+.ending-marks {
+  display: flex;
+  flex: none;
+  gap: 0.35rem;
+}
+
+.ending-marks i {
+  width: 1rem;
+  height: 1rem;
+  border: 2.5px solid var(--soft);
+  border-radius: 50%;
+}
+
+.ending-marks [data-found='true'] {
+  border-color: var(--mix);
+  background: var(--mix);
+}
+
 /* ---------- main navigation ---------- */
 
 nav {
@@ -803,6 +847,11 @@ label.field:focus-within {
 /* ---------- the week: the same list, laid out for each age ---------- */
 
 .hello {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-bottom: 0.3rem;
   color: var(--soft);
   font-weight: 700;
 }
