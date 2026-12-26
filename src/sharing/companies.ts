@@ -28,17 +28,20 @@ const load: Record<Company, (id: string) => void> = {
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     });
-    // For the whole tag, before `config`: Google's script ignores the cookie settings when only `config` has them.
-    // Its own cookies, for this address only, so that visits are not joined with other sites of webio.in.
-    page.gtag('set', { cookie_domain: 'none', cookie_prefix: 'choices', cookie_expires: HALF_A_YEAR });
-    page.gtag('js', new Date());
-    page.gtag('config', id, {
+    // For the whole tag, before `config`: Google's script ignores settings that only `config` has.
+    page.gtag('set', {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: location.origin + location.pathname,
+      // Its own cookies, for this address only, so that visits are not joined with other sites of webio.in.
+      cookie_domain: 'none',
+      cookie_prefix: 'choices',
+      cookie_expires: HALF_A_YEAR,
       page_referrer: '',
-      page_title: document.title,
+      // `tellPage` does this, with the name of the page.
+      send_page_view: false,
     });
+    page.gtag('js', new Date());
+    page.gtag('config', id, { send_page_view: false });
     addScript(`https://www.googletagmanager.com/gtag/js?id=${id}`);
   },
   meta(id) {
@@ -57,6 +60,8 @@ const load: Record<Company, (id: string) => void> = {
     addScript('https://connect.facebook.net/en_US/fbevents.js');
   },
 };
+
+const COOKIES: Record<Company, RegExp> = { google: /^choices_ga/, meta: /^_fb[pc]$/ };
 
 function forget(names: RegExp) {
   const parents = location.hostname.split('.').map((_, i, parts) => parts.slice(i).join('.'));
@@ -78,11 +83,11 @@ function forgetOldCookies() {
 const stop: Record<Company, (id: string) => void> = {
   google(id) {
     page[`ga-disable-${id}`] = true;
-    forget(/^choices_ga/);
+    forget(COOKIES.google);
   },
   meta() {
     page.fbq?.('consent', 'revoke');
-    forget(/^_fb[pc]$/);
+    forget(COOKIES.meta);
   },
 };
 
@@ -103,12 +108,30 @@ export function sync(wanted: Record<Company, string | null>): boolean {
       loaded.delete(company);
       stop[company](running);
       left = true;
+    } else if (!id) {
+      // Also after a yes that no longer counts, because the question has changed since.
+      forget(COOKIES[company]);
     }
   }
   return left;
 }
 
-/** Only that a story was started or finished, not which one: that could say something about the player. */
-export function tellGoogle(event: 'story_start' | 'story_end') {
+/**
+ * The page that is open, under an address and an English name of its own, so that all languages are counted
+ * together. Everything that Google notes after this belongs to this page.
+ */
+export function tellPage(open: { path: string; title: string }) {
+  if (!loaded.has('google')) return;
+  page.gtag?.('set', { page_location: `${location.origin}/${open.path}`, page_title: open.title });
+  page.gtag?.('event', 'page_view');
+}
+
+/** A step in the story that is open. Never what was chosen, which ending came, or the pet name. */
+export function tellStep(event: string) {
   if (loaded.has('google')) page.gtag?.('event', event);
+}
+
+/** Only that a main button was pressed, never what was written or sent with it. */
+export function tellButton(button: 'install_app' | 'share_path') {
+  if (loaded.has('google')) page.gtag?.('event', button);
 }

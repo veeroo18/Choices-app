@@ -15,8 +15,14 @@ export interface SharingSettings {
 /** Other companies. Each one is loaded only after a yes. */
 export const COMPANIES = ['google', 'meta'] as const;
 export type Company = (typeof COMPANIES)[number];
-/** What needs a yes: the other companies, and our own look at how one player plays, under a pet name. */
-export type Agreed = Company | 'path';
+/**
+ * What needs a yes: the other companies, and our own look at how one player plays, under a pet name.
+ * `googlePages` was `google` until Google was also told which pages and stories are opened. The new name
+ * makes the app ask again, so never use the old one for anything else.
+ */
+export type Agreed = 'googlePages' | 'meta' | 'path';
+/** The question about each company. When a company is told more than before, give its question a new name. */
+export const QUESTION = { google: 'googlePages', meta: 'meta' } as const satisfies Record<Company, Agreed>;
 /** What a player is told or asked about. `counts` stands for our own totals and fault reports. */
 export type Shared = Agreed | 'counts';
 
@@ -76,7 +82,7 @@ export function sharedWith(settings: SharingSettings, age: AgeSet | null): Share
   return [
     ...(settings.counts || settings.errors ? (['counts'] as const) : []),
     ...(settings.path ? (['path'] as const) : []),
-    ...COMPANIES.filter((company) => settings[company]),
+    ...COMPANIES.filter((company) => settings[company]).map((company) => QUESTION[company]),
   ];
 }
 
