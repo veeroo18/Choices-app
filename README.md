@@ -24,7 +24,7 @@ npm run build      # files to publish, in dist/
 | Languages, and the words of each | `src/content/languages.ts`, `src/content/strings.mr.ts`, `src/content/strings.hi.ts` |
 | Translated stories | `src/content/translations/` |
 | Suggested pet names | `src/content/names.ts` |
-| First start: language, age, name and the guide | order in `src/ui/App.tsx`, `src/ui/LanguagePage.tsx`, `src/ui/Guide.tsx` |
+| First start: language, welcome and age, name, and the guide that says what the app is for | order in `src/ui/App.tsx`, `src/ui/LanguagePage.tsx`, `src/ui/Guide.tsx` |
 | Subjects, and how many a player picks | `src/content/subjects.ts` |
 | New stories a week, and how long unplayed ones are saved | `STORIES_PER_SUBJECT` and `WEEKS_KEPT` in `src/game/progress.ts` |
 | Interface text | `src/content/strings.ts` |
@@ -44,7 +44,7 @@ Players choose English, Marathi or Hindi on the first page or in the settings. T
 
 Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
 
-A new player goes through language, age, a note for a parent (under 18), pet name, guide, subjects and, for adults, what is shared. Nothing is sent before that last page. `guided` and `languageChosen` in the progress keep people who already play out of it. The settings open the guide again.
+A new player goes through language, age, a note for a parent (under 18), pet name, guide, subjects and, for adults, what is shared. Nothing is sent before that last page. `guided` and `languageChosen` in the progress keep people who already play out of it. The settings and the week page open the guide again. It says that every story has four endings, so change `guideEndTitle` if a story ever has more or fewer.
 
 The player's pet name is kept with the progress. It is sent only with `src/sharing/path.ts`, for adults who said yes. Never add it to the totals, fault reports, Google or Meta. It is not checked against other players, so two people can have the same one.
 

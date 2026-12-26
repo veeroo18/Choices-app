@@ -72,6 +72,7 @@ export function App({ store }: { store: ProgressStore }) {
     if (!age && !progress.languageChosen) return <LanguagePage dispatch={dispatch} />;
     if (!age || !player) return (
         <AgePicker
+          first={!Object.values(progress.players).some((p) => p.name)}
           lastAge={progress.lastAge}
           onPick={(picked) => dispatch({ type: 'pickAge', age: picked, today })}
           language={language}

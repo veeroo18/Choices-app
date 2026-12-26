@@ -49,7 +49,7 @@ const GUIDE_CHILD = {
 const GUIDE = {
   guideTry: (name: string) => `${name}, try a swipe`,
   guideBoth: [
-    'Someone else would pick the other one, and that’s fine. In a story, left and right never mean wrong and right, so choose what you’d really do.',
+    'Left and right never mean wrong and right. Choose what you’d really do.',
     'Before the last choice, the story pauses. You can keep your first thought or change it.',
   ],
 };
@@ -159,6 +159,8 @@ export const strings = {
   onlyEnglish: 'In English for now',
   storyInEnglish: 'This story is not in your language yet, so it plays in English.',
 
+  welcome: 'Welcome!',
+  welcomeWhy: 'Practise tricky real-life moments here, so you choose better when they really happen.',
   ageTitle: 'Who is playing?',
   ageSubtitle: 'Pick an age. The stories, colours and text size change to fit.',
   ageBack: 'You can switch at any time. Each age keeps its own progress.',
@@ -188,18 +190,32 @@ export const strings = {
 
   guideStep: (n: number, total: number) => `Step ${n} of ${total}`,
   guideSkip: 'Skip',
+  /** Why the app exists, and what a story is. */
+  guideWhyTitle: 'Practise here, choose better in real life',
+  guideWhy: [
+    'Tricky moments come without warning: a strange message, a question about money, a fight with someone close.',
+    'That’s why we made this app. You can try such moments out as stories first, and nothing goes wrong for real.',
+  ],
+  guidePlan: '3 short stories a week, about 3 minutes each',
+  guideStoryTitle: 'A story is a moment from real life',
+  guideExample: 'For example',
+  guideStory: 'What happens next depends on what you choose. Each story takes 5 swipes.',
   /** The practice card. Neither answer may sound better than the other. */
   guideCard: 'Which do you like more?',
   guideLeft: 'Mornings',
   guideRight: 'Evenings',
   guideBothTitle: 'There’s no wrong side',
   guidePick: 'Your pick',
-  guideEndTitle: 'The end shows what happened',
-  guideEnd: ['You see what each choice led to, and which ones were safer.', 'You can play a story again to find another ending.'],
+  guideEndTitle: 'Every story has 4 endings',
+  guideEnd: [
+    'Your choices lead to one of them. Then you see why it ended that way, and which choices were safer.',
+    'Play again and choose differently to find the others.',
+  ],
   guideLater: 'You can open this again in Settings.',
   guideDone: 'Pick my subjects',
   guideClose: 'Done',
-  guideSetting: 'How the app works',
+  guideSetting: 'What this app is for, and how it works',
+  guideLink: 'What is this app for?',
   guideShow: 'Show',
 
   pickTitle: (n: number) => `Pick ${n} subjects`,

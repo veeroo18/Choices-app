@@ -11,6 +11,8 @@ import { Picture } from './Picture';
 import { useText } from './text';
 
 interface Props {
+  /** Nobody has played on this device yet. */
+  first: boolean;
   /** The age that was played just before, if any. */
   lastAge: AgeSet | null;
   onPick: (age: AgeSet) => void;
@@ -18,7 +20,7 @@ interface Props {
   dispatch: (action: Action) => void;
 }
 
-export function AgePicker({ lastAge, onPick, language, dispatch }: Props) {
+export function AgePicker({ first, lastAge, onPick, language, dispatch }: Props) {
   const { byAge, strings } = useText();
   const [asking, setAsking] = useState<AgeSet | null>(null);
   if (asking) return <GrownUp onPass={() => onPick(asking)} onBack={() => setAsking(null)} />;
@@ -29,8 +31,18 @@ export function AgePicker({ lastAge, onPick, language, dispatch }: Props) {
         <Icon name="left" />
         {strings.languageTitle}: {LANGUAGE_NAMES[language]}
       </button>
-      <FocusedHeading>{strings.ageTitle}</FocusedHeading>
-      <p>{strings.ageSubtitle}</p>
+      {first ? (
+        <>
+          <FocusedHeading>{strings.welcome}</FocusedHeading>
+          <p>{strings.welcomeWhy}</p>
+          <h2>{strings.ageTitle}</h2>
+        </>
+      ) : (
+        <>
+          <FocusedHeading>{strings.ageTitle}</FocusedHeading>
+          <p>{strings.ageSubtitle}</p>
+        </>
+      )}
       {AGE_SETS.map((age) => {
         const story = storiesOf(age, 'relations')[0];
         return (
