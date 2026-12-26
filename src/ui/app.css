@@ -356,7 +356,7 @@ button[aria-disabled='true'] {
 }
 
 /* 1 point for each finished story. */
-.points,
+.point-tag,
 .point {
   display: inline-flex;
   align-items: center;
@@ -374,7 +374,7 @@ button[aria-disabled='true'] {
   animation-delay: 200ms;
 }
 
-.points .icon,
+.point-tag .icon,
 .point .icon {
   width: 1.1em;
   height: 1.1em;
@@ -851,6 +851,7 @@ label.field:focus-within {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.6rem;
+  margin-bottom: 0.3rem;
   color: var(--soft);
   font-weight: 700;
 }

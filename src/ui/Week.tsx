@@ -50,7 +50,7 @@ export function Week({ age, player, today, dispatch }: Props) {
           <p className="hello">
             {strings.hello(player.name)}
             {storyPoints(player) > 0 && (
-              <span className="points">
+              <span className="point-tag">
                 <Icon name="point" />
                 {strings.points(storyPoints(player))}
               </span>
