@@ -1,7 +1,7 @@
-import type { Badge } from '../game/progress';
+import type { Habit } from '../game/badges';
 import type { Kind } from '../sharing/feedback';
 import type { Agreed, Shared } from '../sharing/settings';
-import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
+import { HELPLINES, type AgeSet, type Helpline } from './problems';
 import type { SubjectId } from './subjects';
 
 /** Interface text that changes with the age of the player. */
@@ -22,6 +22,17 @@ export interface AgeStrings {
   swipeHint: string;
   finish: string;
   otherEnding: string;
+  /** The player's own page, and the talk for two. */
+  me: {
+    ask: string;
+    talk: string;
+    firstTurn: string;
+    sawMe: string;
+    yourTurn: string;
+    sawThem: string;
+    chose: string;
+    heard: string;
+  };
   subjects: Record<SubjectId, string>;
 }
 
@@ -69,6 +80,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'All done',
     otherEnding: 'Start again, try another way',
+    me: {
+      ask: 'Have you done this for real?',
+      talk: 'Play with a grown-up',
+      firstTurn: 'Grown-up first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did your grown-up do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: {
       'cyber-security': 'Staying safe online',
       finances: 'Money',
@@ -93,6 +114,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'Done for now',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Play with someone',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
   '18-40': {
@@ -109,6 +140,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe or tap to choose',
     finish: 'Finish here',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Ask someone close',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
   '41-75': {
@@ -125,24 +166,27 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     swipeHint: 'Swipe the card, or press a button',
     finish: 'Finish for today',
     otherEnding: 'Start again for another ending',
+    me: {
+      ask: 'In real life too?',
+      talk: 'Ask someone close',
+      firstTurn: 'They go first',
+      sawMe: 'When did you see me do this?',
+      yourTurn: 'Now you',
+      sawThem: 'When did you see them do this?',
+      chose: 'You chose',
+      heard: 'When did someone really listen to you?',
+    },
     subjects: SUBJECTS,
   },
 };
 
-export const skills: Record<Skill, { name: string; question: string }> = {
-  notice: { name: 'Notice', question: 'What am I really deciding, and who is pushing me?' },
-  widen: { name: 'Widen', question: 'Is there a third option?' },
-  weigh: { name: 'Weigh', question: 'What do I gain and lose, now and later?' },
-  check: { name: 'Check', question: 'Is it true, and who could I ask?' },
-};
-
-export const badges: Record<Badge, { name: string; how: string }> = {
-  firstStory: { name: 'First story', how: 'Finish a story' },
-  secondThought: { name: 'Second thought', how: 'Change your answer after a pause' },
-  safer: { name: 'Safe hands', how: 'Make three safer choices' },
-  fullWeek: { name: 'Full week', how: 'Finish all the stories of a week' },
-  everyEnding: { name: 'Every ending', how: 'Find all the endings of one story' },
-  allSkills: { name: 'All four skills', how: 'Reach level 2 in every skill' },
+/** `act` is what the player did, and `why` the reason it is worth a badge. */
+export const badges: Record<Habit, { name: string; act: string; why: string }> = {
+  detective: { name: 'Detective', act: 'Checked before trusting', why: 'Tricks work when we don’t check.' },
+  accountant: { name: 'Accountant', act: 'Looked at the numbers first', why: 'A sum shows what a feeling hides.' },
+  listener: { name: 'Listener', act: 'Asked and listened', why: 'People tell you more when you ask.' },
+  speaker: { name: 'Speaker', act: 'Said it openly', why: 'People can’t guess what you feel.' },
+  teamBuilder: { name: 'Team Builder', act: 'Asked for help, or gave it', why: 'Big problems get smaller with company.' },
 };
 
 export const helplines: Record<Helpline, string> = {
@@ -234,7 +278,7 @@ export const strings = {
   subjectsSwap: 'To swap, take one off and pick another. Stories you finished stay finished.',
   subjectsOnlyTwo: 'More subjects open here as their stories are written.',
 
-  nav: { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' },
+  nav: { week: 'Week', subjects: 'Subjects', growth: 'Me', settings: 'Settings' },
   main: 'Main',
   doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
   weekNote: (weeks: number) => `New stories come every Monday. Any you don’t get to are saved for ${weeks} weeks.`,
@@ -290,7 +334,6 @@ export const strings = {
   firstThought: (label: string) => `First thought: ${label}`,
   safer: 'The safer choice',
   next: 'Continue',
-  levelUp: (skill: string, level: number) => `${skill} is now level ${level}`,
   storyFinished: 'Story finished',
   newEnding: 'You found a new ending',
   allEndings: 'You’ve found every ending',
@@ -301,28 +344,54 @@ export const strings = {
   helpTitle: 'If this happens for real',
   factSource: 'Where the facts come from',
 
-  growthTitle: 'Your growth',
-  /** The picture that gains one thing with each finished story. */
-  growthPicture: {
-    '8-12': 'Your treehouse',
-    '13-17': 'Your city',
-    '18-40': 'Your corner',
-    '41-75': 'Your garden',
-  } as Record<AgeSet, string>,
-  growthCount: (n: number, total: number) => `${n} of ${total}`,
-  growthAdds: 'Each story you finish adds one thing. The faint one is next.',
-  growthFull: 'Your picture is complete.',
-  newThisWeek: (n: number) => `${n} new this week`,
+  myPage: 'My page',
+  badgesTitle: 'Badges',
+  /** Put before the name of a badge. The first rank has none. */
+  ranks: ['', 'Expert', 'Master'],
+  firstBadge: 'Do the same wise thing in two stories to earn a badge.',
+  latest: 'Your latest choice',
+  inStories: (act: string, n: number) => `${act}, in ${n} stories`,
+  anotherTime: 'Another time',
+  answers: {
+    yes: 'Yes',
+    notYet: 'Not yet',
+    often: 'Often',
+    sometimes: 'Sometimes',
+    depends: 'Depends',
+    rarely: 'Rarely',
+    unsure: 'Not sure',
+  },
+  keep: 'Keep this',
+  kept: 'Kept on this phone',
+  clear: 'Clear',
+  takeawaysTitle: 'What I take with me',
+  learnt: { friend: 'I’d tell a friend', new: 'New to me', knew: 'I knew this', use: 'I use this' },
+  nextTakeaway: 'Next takeaway',
+  countOf: (n: number, total: number) => `${n} of ${total}`,
+  topics: {
+    'cyber-security': 'Online',
+    finances: 'Money',
+    relations: 'People',
+    'mind-wellness': 'Feelings',
+    'brain-development': 'Brain',
+    'physical-health': 'Health',
+    'social-communication': 'Talking',
+  } as Record<SubjectId, string>,
   playNext: 'Play next',
-  newOnMonday: 'New stories come on Monday.',
-  skillsTitle: 'Your four skills',
-  newLevel: 'New',
-  level: (n: number) => `Level ${n}`,
-  towardsLevel: (have: number, need: number, level: number) => `${have} of ${need} decisions to level ${level}`,
-  topLevel: 'Top level',
-  growthNote: 'Every new decision counts, whichever way you swipe.',
-  badgesTitle: 'Your badges',
-  nextBadge: 'Next badge',
+  close: 'Close',
+  iSaw: '“I saw it when…”',
+  tellMoment: 'Tell the moment.',
+  swap: 'Swap',
+  oneMore: 'One more',
+  bothAnswer: 'You both answer',
+  rushed: 'Which message tried to rush you?',
+  tooQuickly: 'What did you buy too quickly?',
+  done: 'Done',
+  forGrownUp: 'For the grown-up',
+  noticeOne: 'Notice one good moment this week.',
+  tellThem: 'Then tell them what you saw.',
+  goodTalk: 'Good talk.',
+  nothingSaved: 'Nothing was saved.',
 
   settingsTitle: 'Settings',
   readTitle: 'Read cards aloud',
@@ -409,7 +478,6 @@ export const strings = {
 
 export interface Strings {
   byAge: Record<AgeSet, AgeStrings>;
-  skills: typeof skills;
   badges: typeof badges;
   helplines: typeof helplines;
   strings: typeof strings;

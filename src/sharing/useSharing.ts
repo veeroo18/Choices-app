@@ -12,7 +12,7 @@ import { countStep, countVisit, eventBetween, sendFault, stepBetween } from './t
 const LOOK_AGAIN_MS = 60 * 60_000;
 
 /** The names in Google Analytics. A story has a page of its own, so that each one can be followed there. */
-const PAGES = { week: 'Week', subjects: 'Subjects', growth: 'Growth', settings: 'Settings' };
+const PAGES = { week: 'Week', subjects: 'Subjects', growth: 'My page', settings: 'Settings' };
 
 /** Shares only what is switched on, for adults, and as each of them chose. */
 export function useSharing(progress: Progress | null, today: string, route: Route, store: ProgressStore): Shared[] {
@@ -66,7 +66,7 @@ export function useSharing(progress: Progress | null, today: string, route: Rout
   useEffect(() => {
     if (!google) return;
     if (story) tellPage({ path: `story/${story}`, title: `Story: ${storyById(story)?.title ?? story}` });
-    else if (route !== 'story') tellPage({ path: route, title: PAGES[route] });
+    else if (route !== 'story' && route !== 'talk') tellPage({ path: route, title: PAGES[route] });
   }, [google, route, story]);
 
   const counting = Boolean(player && shared.includes('counts') && mayCount(player));

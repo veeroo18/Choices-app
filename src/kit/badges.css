@@ -1,0 +1,18 @@
+/* The colours of the badges. They stay the same in light and dark, except for the rim. */
+.medal { --m-light: #FFFFFF; --m-dark: #10303B; --m-rim: var(--ink); --m-gold: #FFC629; --m-gold2: #F08A1D; display: block; width: 100%; height: 100%; }
+[data-age="13-17"] .medal { --m-dark: #15122E; }
+[data-age="18-40"] .medal { --m-dark: #1D1B26; --m-gold: #F2B632; --m-gold2: #D9711C; }
+[data-age="41-75"] .medal { --m-light: #FFFBF2; --m-dark: #2B2A22; --m-rim: var(--mix); --m-gold: #EDB23C; --m-gold2: #C96A2B; }
+
+.medal { --m-1: #FFC629; --m-2: #7CC25B; --m-3: #FF8FB1; --m-4: #FF8A5C; --m-5: #B79CF2; }
+[data-age="13-17"] .medal { --m-2: #8BE07A; --m-3: #FF6FA8; }
+[data-age="18-40"] .medal { --m-1: #F2BE45; --m-2: #7FA88F; --m-3: #E9A3A0; --m-4: #FF7F5A; --m-5: #A79BC9; }
+[data-age="41-75"] .medal { --m-1: #E2B95B; --m-2: #8DB5A0; --m-3: #DDA3A0; --m-4: #D98F6C; --m-5: #B2A3C4; }
+
+.medal[data-habit="detective"] { --m-face: var(--m-1); }
+.medal[data-habit="accountant"] { --m-face: var(--m-2); }
+.medal[data-habit="listener"] { --m-face: var(--m-3); }
+.medal[data-habit="speaker"] { --m-face: var(--m-4); }
+.medal[data-habit="teamBuilder"] { --m-face: var(--m-5); }
+
+.two { display: block; width: 100%; height: 100%; }

@@ -217,26 +217,71 @@ test('under 18s start with a parent, and nobody is offered an upgrade', async ({
     await button(page, 'Go back').click();
   }
   await newPlayer(page, '13 to 17');
-  for (const tab of ['Week', 'Subjects', 'Growth', 'Settings']) {
+  for (const tab of ['Week', 'Subjects', 'Me', 'Settings']) {
     await page.getByRole('link', { name: tab, exact: true }).click();
     await expect(page.getByRole('main')).not.toContainText(/\bpro\b|upgrade|₹/i);
   }
 });
 
-test('the growth page starts with a faint first thing, and a finished story adds it', async ({ page }) => {
-  await setUp(page, '8 to 12');
-  const growth = page.getByRole('link', { name: 'Growth', exact: true });
-  await growth.click();
-  await expect(page.getByRole('main')).toContainText('0 of 12');
+/** Plays an open story with one letter for each swipe, L or R, to the page after it. */
+async function playSides(page: Page, sides: string) {
+  for (const [i, side] of [...sides].entries()) {
+    await expect(swipesMade(page)).toHaveAccessibleName(`Swipe ${i + 1} of ${sides.length}`);
+    if (i === sides.length - 1) await button(page, 'Choose again').click();
+    await page.locator('.choices button').nth(side === 'L' ? 0 : 1).press('Enter');
+  }
+  await button(page, 'See how you got here').click();
+  await button(page, 'Continue').click();
+}
+
+test('doing the same thing in two stories earns a badge, with the player’s own choices and answer', async ({ page }) => {
+  await setUp(page, '18 to 40');
+  const me = page.getByRole('link', { name: 'Me', exact: true });
+  const main = page.getByRole('main');
+  await me.click();
+  await expect(main).toContainText('Do the same wise thing in two stories to earn a badge.');
+  await expect(page.locator('.medals')).toHaveCount(0);
   await button(page, 'Play next').click();
   await button(page, 'Begin').click();
-  await playToTheEnd(page);
-  await expect(page.getByRole('main')).toContainText('1 of 12');
-  await expect(page.locator('.g-new')).toHaveCount(1);
-  await button(page, 'All done').click();
-  await growth.click();
-  await expect(page.getByRole('main')).toContainText('1 new this week');
-  await expect(page.locator('.g-new')).toHaveCount(0);
+  await playSides(page, 'LLRLR');
+  await expect(main).not.toContainText('New badge');
+  await page.locator('.bottom .main').click();
+  await me.click();
+  await expect(main).toContainText('“Help Neha warn everyone”');
+
+  await page.getByRole('link', { name: 'Week' }).click();
+  await button(page, 'Open next week now').click();
+  await openStory(page, 'Five stars an hour');
+  await playSides(page, 'LLRRR');
+  await expect(main).toContainText('New badge');
+  await expect(main).toContainText('Detective');
+  await page.locator('.bottom .main').click();
+
+  await me.click();
+  await expect(page.locator('.medals button')).toHaveText(['Detective']);
+  await expect(main).toContainText('Checked before trusting, in 2 stories');
+  await expect(main).toContainText('Five stars an hour');
+  await button(page, 'Sometimes').click();
+  await button(page, 'I knew this').click();
+  await page.reload();
+  await expect(button(page, 'Sometimes')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'I knew this')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the talk for two shows nothing of the player, and ends where it began', async ({ page }) => {
+  await setUp(page, '8 to 12');
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await button(page, 'Play with a grown-up').click();
+  await expect(page.getByRole('heading', { name: 'When did you see me do this?' })).toBeFocused();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await button(page, 'Asked and listened').click();
+  await button(page, 'Swap').click();
+  await button(page, 'Said it openly').click();
+  await button(page, 'One more').click();
+  await button(page, 'Done').click();
+  await expect(page.getByRole('heading', { name: 'Notice one good moment this week.' })).toBeFocused();
+  await page.getByRole('main').getByRole('button', { name: 'Close' }).last().click();
+  await expect(page.getByRole('heading', { name: 'My page' })).toBeFocused();
 });
 
 test('a small drag puts the card back', async ({ page }) => {

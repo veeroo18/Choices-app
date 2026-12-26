@@ -1,18 +1,18 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import type { Language } from '../content/languages';
-import { FIRST_CARD, HELPLINES, type AgeSet, type Problem } from '../content/problems';
+import { HELPLINES, type AgeSet, type Problem } from '../content/problems';
 import { isWithdrawn, storyById, storyIn } from '../content/subjects';
-import { skillLevels, storyPoints, weekView, type Action, type Player, type Session } from '../game/progress';
+import { storyPoints, weekView, type Action, type Player, type Session } from '../game/progress';
 import { follow, totalSwipes, type Position, type Side } from '../game/story';
 import { FocusedHeading } from './FocusedHeading';
-import { BadgePicture, GrowthPicture, SkillBar } from './Growth';
 import { Icon } from './icons';
 import { Lens } from './Lens';
+import { Medal } from './Medal';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { canSpeak, hush, say, useReadAloud, useSpeaking, type Listener } from './speech';
 import { StoryFeedback } from './StoryFeedback';
-import { textIn, useText } from './text';
+import { badgeName, textIn, useText } from './text';
 import { go } from './useRoute';
 import { useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
@@ -270,11 +270,9 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
   const sounds = useSounds(age, player);
   const onNext = () => {
     const { done, stories } = weekView(player, age, today);
-    const { levels = [], badges: earned = [] } = session.gained ?? {};
     const firstTime = player.stories[problem.id]?.endings.length === 1;
     if (firstTime && done === stories.length && stories.some((s) => s.id === problem.id)) sounds('week');
-    else if (levels.length) sounds('level');
-    else if (earned.length) sounds('badge');
+    else if (session.gained?.ranks?.length) sounds('badge');
     dispatch({ type: 'show', stage: 'done' });
   };
   const text = sentences([
@@ -317,36 +315,28 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
 }
 
 function Done({ age, player, problem, session, today, dispatch }: StageProps) {
-  const { badges, byAge, helplines, skills, strings } = useText();
+  const text = useText();
+  const { badges, byAge, helplines, strings } = text;
   const found = player.stories[problem.id]?.endings ?? [];
   const endings = Object.keys(problem.endings);
   const canFindMore = endings.some((id) => !found.includes(id));
-  const { firstFinish, newEnding } = session.gained ?? {};
+  const { firstFinish, newEnding, ranks = [] } = session.gained ?? {};
   const foundAnother = newEnding && !firstFinish;
   const point = firstFinish ? strings.pointEarned(storyPoints(player)) : '';
   const { done, stories } = weekView(player, age, today);
-  const levels = session.gained?.levels ?? [];
-  const newBadges = session.gained?.badges ?? [];
-  const lastCard = follow(problem, session.swipes).steps.at(-1)?.cardId;
-  const skill = levels[0]?.skill ?? problem.cards[lastCard ?? FIRST_CARD].skill;
-  const levelLines = levels.map(({ skill, level }) => strings.levelUp(skills[skill].name, level));
   const endingLine = canFindMore ? strings.newEnding : strings.allEndings;
   // A replay is for its new ending, so that comes first there.
-  const [title, ...more] = [
-    ...(foundAnother ? [endingLine] : []),
-    ...levelLines,
-    ...(levelLines.length || foundAnother ? [] : [canFindMore ? strings.storyFinished : strings.allEndings]),
-  ];
-  const text = sentences([
+  const title = foundAnother ? endingLine : canFindMore ? strings.storyFinished : strings.allEndings;
+  const ending = follow(problem, session.swipes).ending;
+  const spoken = sentences([
     title,
     point,
-    ...more,
-    ...newBadges.map((badge) => `${strings.newBadge}: ${badges[badge].name}`),
+    ...ranks.flatMap(({ habit, rank }) => [`${strings.newBadge}: ${badgeName(text, habit, rank)}`, badges[habit].act]),
     ...(problem.help ? [strings.helpTitle, ...problem.help.map((l) => `${HELPLINES[l].phone}: ${helplines[l]}`)] : []),
     strings.endingsFound(found.length, endings.length),
     strings.doneOf(done, stories.length),
   ]);
-  useReadAloud(text, age, player);
+  useReadAloud(spoken, age, player);
   // The story is over, so the back button of the phone must not open it again.
   const finish = () => {
     dispatch({ type: 'closeStory' });
@@ -355,7 +345,7 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
   return (
     <div className="play">
       <header className="bar end">
-        <Speaker text={text} age={age} voice={player.voice} />
+        <Speaker text={spoken} age={age} voice={player.voice} />
       </header>
       <div className="level">
         <FocusedHeading>{title}</FocusedHeading>
@@ -365,30 +355,23 @@ function Done({ age, player, problem, session, today, dispatch }: StageProps) {
             {point}
           </p>
         )}
-        {more.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-        <div className="g-page level-picture">
-          <GrowthPicture age={age} player={player} fresh={session.gained?.firstFinish}>
-            <div className="g-line">
-              <h3>{skills[skill].name}</h3>
-              <strong>{strings.level(skillLevels(player.stories)[skill].level)}</strong>
-            </div>
-            <SkillBar skill={skill} player={player} />
-          </GrowthPicture>
-        </div>
-        {newBadges.length > 0 && (
+        {ranks.length ? (
           <ul className="new-badges">
-            {newBadges.map((badge) => (
-              <li key={badge} data-in>
-                <BadgePicture badge={badge} size={48} />
-                <span>
-                  <span className="small">{strings.newBadge}</span>
-                  <strong>{badges[badge].name}</strong>
-                </span>
+            {ranks.map(({ habit, rank }) => (
+              <li key={habit} data-in>
+                <Medal habit={habit} rank={rank} />
+                <span className="small">{strings.newBadge}</span>
+                <h2>{badgeName(text, habit, rank)}</h2>
+                <p>{badges[habit].act}</p>
               </li>
             ))}
           </ul>
+        ) : (
+          ending && (
+            <div className="done-picture" data-in>
+              <Picture age={age} storyId={problem.id} subject={problem.subject} at={ending} />
+            </div>
+          )
         )}
       </div>
       {problem.help && (
