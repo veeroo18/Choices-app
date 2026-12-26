@@ -414,3 +414,29 @@ blockquote { margin: 0.75rem 0; padding: 1rem 1.125rem; border-radius: 14px; bac
 .measure textarea[aria-invalid='true'] { border-color: #b3260b; }
 .measure .wrong { color: #b3260b; font-weight: 700; }
 .measure .save { display: grid; justify-items: start; gap: 0.5rem; }
+
+/* ---------- status dots, and feedback from players ---------- */
+:root { --dot-approved: #1c8a4b; --dot-waiting: #e58a00; --badge-new: #c9281d; --on-badge-new: #fff; }
+.chip[data-status] { display: inline-flex; align-items: center; gap: 0.4375rem; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--soft); }
+.chip[data-status]::before { content: ''; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--dot-waiting); }
+.chip:is([data-status='record'], [data-status='listen'], [data-status='ready'])::before { background: var(--dot-approved); }
+.new-badge { display: inline-block; padding: 0.125rem 0.5625rem; border-radius: 99px; background: var(--badge-new); color: var(--on-badge-new); font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.tiles .chip { white-space: normal; border-radius: 14px; line-height: 1.25; }
+.with-new { margin-top: 0.75rem; text-align: left; text-decoration: none; }
+.with-new > :last-child { text-decoration: underline; text-underline-offset: 0.2em; }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.player-notes { margin-bottom: 1rem; padding: 0.5rem 1.125rem; border-radius: 14px; background: var(--paper); }
+.player-notes[open] { padding-bottom: 1.125rem; }
+.player-notes summary { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; }
+.player-notes summary::after { content: ''; width: 0.625rem; height: 0.625rem; margin: -0.25rem 0.25rem 0 auto; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.player-notes[open] summary::after { margin-top: 0.25rem; transform: rotate(225deg); }
+.player-notes h2 { font-size: 1.25rem; }
+.player-notes dl { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.25rem 0 0.75rem; }
+.player-notes dl div { display: flex; gap: 0.375rem; }
+.player-notes dd { margin: 0; font-weight: 700; }
+.player-notes ul { display: grid; gap: 0.875rem; margin-bottom: 1rem; }
+.player-notes li { display: grid; justify-items: start; gap: 0.125rem; max-width: 44rem; overflow-wrap: anywhere; }
+.player-notes li > p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.player-notes li > p:empty { display: none; }
+.player-notes > .note { margin-top: 0.75rem; }

@@ -487,3 +487,51 @@ test('slows down someone who guesses passwords', async () => {
   assert.deepEqual(answers, [...Array(10).fill(403), 429, 429]);
   assert.equal((await nobody.call('/api/login', { login: 'psych', password: PASSWORD })).status, 429);
 });
+
+test('takes in feedback on a story from adults, and shows it to everyone who is logged in', async () => {
+  const { Money, Cyber } = experts;
+  const send = (body, Origin = 'http://app.test') =>
+    nobody.call('/release/feedback', body, { headers: { Origin, 'Content-Type': 'text/plain' } });
+  const good = { age: '18-40', story: grown, version: 1, language: 'mr', kinds: ['real', 'wrong'], note: ' शेवट\n<b>नीट</b> कळला नाही ' };
+  const first = await send({ ...good, name: 'CalmBanyan' });
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('access-control-allow-origin'), 'http://app.test');
+  assert.equal((await send({ ...good, kinds: [], note: 'x'.repeat(300) })).status, 200);
+  assert.equal((await send(good, 'https://elsewhere.test')).status, 404);
+  const wrong = [
+    { story: kid }, { story: kid, age: '8-12' }, { age: '13-17' }, { story: 'no-such-story' }, { language: 'xx' }, { version: '1' }, { version: 0 },
+    { kinds: ['good'] }, { kinds: ['real', 'real'] }, { kinds: 'real' }, { kinds: [['real']] }, { kinds: { a: 'real' } },
+    { kinds: [], note: '  ' }, { note: 'x'.repeat(301) },
+  ];
+  for (const change of wrong) assert.equal((await send({ ...good, ...change })).status, 400, JSON.stringify(change));
+
+  assert.equal((await nobody.get('/api/player-feedback')).status, 401);
+  const list = async (browser) => (await browser.get('/api/player-feedback')).body;
+  const [newer, older] = await list(Money);
+  assert.deepEqual(Object.keys(older).sort(), ['age', 'day', 'id', 'kinds', 'language', 'note', 'story', 'unread', 'version']);
+  assert.deepEqual([older.kinds, older.note, older.unread], [['real', 'wrong'], 'शेवट <b>नीट</b> कळला नाही', true]);
+  assert.match(older.day, /^\d{4}-\d\d-\d\d$/);
+
+  // Read up to what was on the screen, and only for this person.
+  const read = (browser, last) => browser.call('/api/player-feedback/read', { story: grown, last });
+  const unread = async (browser) => (await list(browser)).map((n) => n.unread);
+  assert.equal((await read(nobody, newer.id)).status, 401);
+  assert.equal((await read(Money, older.id)).status, 200);
+  assert.deepEqual([await unread(Money), await unread(Cyber)], [[true, false], [true, true]]);
+  await read(Money, 1e9);
+  await read(Money, older.id);
+  assert.deepEqual(await unread(Money), [false, false]);
+  await send({ ...good, note: 'one more' });
+  assert.deepEqual(await unread(Money), [true, false, false]);
+
+  const remove = (browser) => browser.call('/api/player-feedback/delete', { id: older.id });
+  assert.equal((await remove(nobody)).status, 401);
+  assert.equal((await remove(Money)).status, 403);
+  assert.equal((await remove(admin)).status, 200);
+  assert.ok(!(await list(admin)).some((n) => n.id === older.id));
+
+  // Nobody can fill the database.
+  const answers = [];
+  for (let i = 0; i < 62; i++) answers.push((await send({ ...good, note: `${i}` })).status);
+  assert.deepEqual([answers[0], answers.at(-1), (await list(admin)).length], [200, 429, 60]);
+});

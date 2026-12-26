@@ -91,6 +91,11 @@ final class Analytics
         $this->openToApp($app);
         $sent = json_decode((string) file_get_contents('php://input', length: 2_001), true, 4);
         $text = fn (string $key) => is_string($sent[$key] ?? null) ? $sent[$key] : '';
+        if ($path === '/release/feedback') {
+            $this->feedback($text, $sent);
+            echo '{}';
+            return;
+        }
         $settings = $this->settings();
         match ($path) {
             '/release/count' => $settings['counts'] && $this->count($text),
@@ -215,6 +220,17 @@ final class Analytics
         $this->store->run('INSERT IGNORE INTO path_steps (id, day, step, detail) VALUES (?, ?, ?, ?)', [$id, $today, $step, $detail]);
     }
 
+    /** Someone pressed Send, so this doesn't depend on the settings above. */
+    private function feedback(callable $text, mixed $sent): void
+    {
+        $age = $text('age');
+        $language = $text('language');
+        if (!in_array($age, self::AGES, true) || !in_array($language, self::LANGUAGES, true) || !$this->isStory($text('story'), $age)) {
+            throw new Refused('This could not be read.', 400);
+        }
+        (new PlayerFeedback($this->store))->add($text('story'), $sent['version'] ?? null, $age, $language, $sent['kinds'] ?? null, $text('note'));
+    }
+
     /** One of the stories that the app came with, or one of the newest release. */
     private function isStory(string $id, string $age): bool
     {
@@ -254,7 +270,7 @@ final class Analytics
     }
 
     /** Days begin at midnight in India, where the players are. */
-    private static function today(): DateTimeImmutable
+    public static function today(): DateTimeImmutable
     {
         return new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata'));
     }

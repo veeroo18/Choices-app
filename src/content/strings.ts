@@ -1,4 +1,5 @@
 import type { Badge } from '../game/progress';
+import type { Kind } from '../sharing/feedback';
 import type { Agreed, Shared } from '../sharing/settings';
 import { HELPLINES, type AgeSet, type Helpline, type Skill } from './problems';
 import type { SubjectId } from './subjects';
@@ -250,6 +251,19 @@ export const strings = {
   yourFirstThought: 'Your first thought',
   chooseAgain: 'Choose again',
   ending: 'What happened',
+  feedbackLink: 'Give feedback on this story',
+  feedbackTitle: 'What did you think of this story?',
+  feedbackKinds: { real: 'Felt real', confusing: 'Confusing', wrong: 'Something is wrong' } as Record<Kind, string>,
+  feedbackNote: 'Want to say more? (optional)',
+  feedbackNoNames: 'Please don’t write names or phone numbers.',
+  feedbackAdult: 'This goes to the people who check our stories. It doesn’t carry your pet name.',
+  /** Under 18 the app sends nothing itself. */
+  feedbackChild: 'The app doesn’t send this by itself. Share it together with a parent or guardian. It says the name of the story and what you put here.',
+  feedbackSend: 'Send',
+  feedbackShare: 'Share',
+  feedbackOn: (title: string) => `Feedback on “${title}”`,
+  feedbackSent: 'Thank you! The people who check our stories can now read this.',
+  feedbackFailed: 'This wasn’t sent. Check your internet and try again. What you wrote is still here.',
   seePath: 'See how you got here',
   pathTitle: 'How you got here',
   sameThought: 'You stayed with your first thought.',

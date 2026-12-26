@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Pages } from './Pages';
+import { PlayerNotes } from './PlayerNotes';
 import { RecognitionProvider } from './RecognitionProvider';
 import { reduce, statusOf, type State } from './rules';
-import { exampleTexts, finishReviews, hearAll, sampleSeen, sampleState } from './sample';
-import type { Dispatch } from './server';
+import { exampleNotes, exampleTexts, finishReviews, hearAll, sampleSeen, sampleState } from './sample';
+import type { Dispatch, PlayerNote } from './server';
 import { ROLE } from './words';
 
 /** The click-through version keeps everything in the browser. The real site keeps it on the server. */
@@ -37,6 +38,9 @@ if (import.meta.env.MODE !== 'site' && !location.hash) location.replace('#review
 export function Demo() {
   const [saved, setSaved] = useState(load);
   const [visit, setVisit] = useState(0);
+  const [notes, setNotes] = useState(exampleNotes);
+  /** Which notes were read, by the person and the number of the note. */
+  const [read, setRead] = useState<string[]>([]);
   const { state } = saved;
   const me = state.people.find((p) => p.id === saved.me) ?? state.people[0];
 
@@ -47,6 +51,14 @@ export function Demo() {
       // See load().
     }
   }, [saved]);
+
+  const mark = (n: PlayerNote) => `${me.id} ${n.id}`;
+  const playerNotes = {
+    notes: notes.map((n) => ({ ...n, unread: n.unread && !read.includes(mark(n)) })),
+    problem: '',
+    markRead: (story: string) => setRead([...read, ...notes.filter((n) => n.story === story).map(mark)]),
+    remove: (id: number) => setNotes(notes.filter((n) => n.id !== id)),
+  };
 
   const dispatch: Dispatch = async (action) => {
     const next = reduce(state, action, me, new Date().toISOString());
@@ -71,6 +83,8 @@ export function Demo() {
         <button
           onClick={() => {
             setSaved(fresh());
+            setNotes(exampleNotes);
+            setRead([]);
             try {
               localStorage.removeItem(DRAFTS);
             } catch {
@@ -82,6 +96,7 @@ export function Demo() {
           Start over
         </button>
       </div>
+      <PlayerNotes value={playerNotes}>
       <Pages
         key={`${me.id} ${visit}`}
         {...{ state, me, dispatch }}
@@ -106,6 +121,7 @@ export function Demo() {
           </section>
         }
       />
+      </PlayerNotes>
     </RecognitionProvider>
   );
 }

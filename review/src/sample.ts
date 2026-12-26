@@ -1,6 +1,7 @@
 import { PROBLEMS } from '../../src/content/problems';
 import type { Problem } from '../../src/content/problems';
 import { TRANSLATIONS } from '../../src/content/translations';
+import type { PlayerNote } from './server';
 import { withText, fieldsOf, partsOf, approvals, EMPTY, reduce, statusOf, versionOf, waitsFor, type Action, type Person, type State } from './rules';
 
 const ADMIN: Person = { id: 'admin', name: 'veer', role: 'admin' };
@@ -185,3 +186,12 @@ export function exampleTexts(story: Problem): Problem {
     for (const side of ['left', 'right'] as const) if (from.cards[id][side].safer) filled.cards[id][side].safer = true;
   return from.source ? { ...filled, source: from.source } : filled;
 }
+
+/** Example feedback from players. None of it is real. */
+export const exampleNotes: PlayerNote[] = [
+  { story: '18-40-finances-just-in-case', kinds: ['real'], note: 'I had three subscriptions like this. Cancelled one after playing.', unread: true },
+  { story: '18-40-finances-just-in-case', kinds: ['confusing'], note: 'I did not understand what happens to the money in the second ending.', unread: true },
+  { story: '41-75-cyber-security-ringing-phone', kinds: ['wrong'], note: 'My bank never asks me to press 1. The caller here should say something else.', unread: true },
+  { story: '18-40-finances-just-in-case', kinds: ['real'], note: '', unread: false },
+  { story: '18-40-finances-just-in-case', kinds: [], note: 'गोष्ट छान आहे. शेवट अजून थोडा मोठा हवा होता.', language: 'mr' as const, unread: false },
+].map((n, i) => ({ language: 'en', ...n, id: 100 - i, day: `2026-12-${26 - i}`, version: 1, age: n.story.startsWith('41') ? '41-75' : '18-40' }) as PlayerNote);

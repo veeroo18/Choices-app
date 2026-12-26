@@ -5,12 +5,13 @@ import { Icon } from '../../src/ui/icons';
 import { Picture } from '../../src/ui/Picture';
 import { LanguageLinks } from './Languages';
 import { approvals, isExpert, statusOf, textOf, waitsFor, type Person, type State, type Status } from './rules';
+import { NewBadge, useUnread } from './PlayerNotes';
 import { Recognition } from './recognition';
 import { Server, type Dispatch } from './server';
 import { StatusChip } from './StatusChip';
 import { AGE, STATUS, SUBJECT } from './words';
 
-export type Filter = 'all' | 'mine' | Status;
+export type Filter = 'all' | 'mine' | 'feedback' | Status;
 
 interface Props {
   state: State;
@@ -35,11 +36,13 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
   const expert = isExpert(me);
   const admin = me.role === 'admin';
   const mine = state.stories.filter((s) => waitsFor(state, s, me));
+  const unread = useUnread();
+  const withNew = state.stories.filter((s) => unread[s.id]);
   const ready = STORIES.filter((s) => statusOf(state, s) === 'ready').length;
-  const shown = (filter === 'mine' ? mine : STORIES).filter(
+  const shown = (filter === 'mine' ? mine : filter === 'feedback' ? withNew : STORIES).filter(
     (s) =>
       (age === 'all' || s.ageSet === age) &&
-      (filter === 'all' || filter === 'mine' || statusOf(state, s) === filter),
+      (filter === 'all' || filter === 'mine' || filter === 'feedback' || statusOf(state, s) === filter),
   );
   const weekOf = (id: string) => {
     const story = state.stories.find((s) => s.id === id)!;
@@ -49,7 +52,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
     <main>
       <div className="page top">
         <LanguageLinks now="en" />
-        <h1>{filter === 'mine' ? 'Stories for you' : groups.length > 1 ? groupName(month) : 'First month'}</h1>
+        <h1>{filter === 'mine' ? 'Stories for you' : filter === 'feedback' ? 'New player feedback' : groups.length > 1 ? groupName(month) : 'First month'}</h1>
         <p className="lead">
           {expert
             ? mine.length
@@ -91,8 +94,14 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
             </ol>
           </section>
         )}
+        {withNew.length > 0 && filter !== 'feedback' && (
+          <button className="quiet with-new" onClick={() => setFilter('feedback')}>
+            <span className="new-badge">{withNew.reduce((n, s) => n + unread[s.id], 0)} new</span>
+            <span>Player feedback on {withNew.length === 1 ? '1 story' : `${withNew.length} stories`}</span>
+          </button>
+        )}
         <div className="filters">
-          {groups.length > 1 && filter !== 'mine' && (
+          {groups.length > 1 && filter !== 'mine' && filter !== 'feedback' && (
             <>
               <label htmlFor="month">Month</label>
               <select id="month" value={month} onChange={(e) => setPicked(Number(e.target.value))}>
@@ -108,6 +117,7 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
           <select id="filter" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
             <option value="all">All stories</option>
             {expert && <option value="mine">Waiting for me ({mine.length})</option>}
+            <option value="feedback">New player feedback ({withNew.length})</option>
             {(Object.keys(STATUS) as Status[]).map((s) => (
               <option key={s} value={s}>
                 {STATUS[s]} ({STORIES.filter((x) => statusOf(state, x) === s).length})
@@ -146,7 +156,10 @@ export function Stories({ state, me, filter, age, setFilter, setAge, dispatch }:
                             {SUBJECT[s.subject]}
                             {!(s.id in state.authors) && `, week ${weekOf(s.id)}`}
                           </small>
-                          <StatusChip status={status} />
+                          <span className="marks">
+                            <StatusChip status={status} />
+                            {unread[s.id] && <NewBadge n={unread[s.id]} />}
+                          </span>
                           {status === 'review' && (
                             <small>
                               {given} of {needed} approved

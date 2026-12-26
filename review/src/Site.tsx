@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Join, LogIn } from './Login';
+import { PlayerNotesFromServer } from './PlayerNotes';
 import { Pages, useRoute } from './Pages';
 import { EMPTY, replay, type Event } from './rules';
 import { RecognitionProvider } from './RecognitionProvider';
@@ -120,6 +121,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
   return (
     <Server.Provider value={tools}>
       <RecognitionProvider {...{ state, dispatch }} storageKey="story-review-drafts">
+      <PlayerNotesFromServer>
       <Pages
         {...{ state, me, dispatch, seen }}
         setSeen={(next) => {
@@ -134,6 +136,7 @@ function LoggedIn({ meId, onOut }: { meId: string; onOut: () => void }) {
           <button className="account" onClick={() => server.logOut().then(onOut, setProblem)}>Log out</button>
         }
       />
+      </PlayerNotesFromServer>
       </RecognitionProvider>
       {alert}
     </Server.Provider>
