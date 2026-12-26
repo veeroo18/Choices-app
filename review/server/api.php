@@ -6,7 +6,7 @@ declare(strict_types=1);
 /** The same as `PAGE` in `review/src/server.ts`. */
 const PAGE = '3';
 
-foreach (['Rules', 'Input', 'Store', 'Login', 'Release', 'Analytics'] as $class) {
+foreach (['Rules', 'Input', 'Store', 'Login', 'Release', 'Analytics', 'PlayerFeedback'] as $class) {
     require __DIR__ . "/server/lib/$class.php";
 }
 
@@ -72,6 +72,8 @@ function handle(array $config, string $path, string $method): void
     if ($path === '/api/analytics') {
         onlyAdmin($me);
         echo Store::json($analytics->report((int) ($_GET['days'] ?? 30)));
+    } elseif ($path === '/api/player-feedback') {
+        echo Store::json((new PlayerFeedback($store))->all($me));
     } elseif ($path === '/api/events') {
         sendEvents($store, (int) ($_GET['after'] ?? 0), $me);
     } elseif ($path === '/api/uploads') {
@@ -141,6 +143,16 @@ function post(Store $store, Login $login, Analytics $analytics, string $path): v
         case '/api/analytics':
             onlyAdmin(me($login, $store->state()));
             $analytics->save($sent['settings'] ?? null);
+            echo '{}';
+            return;
+        case '/api/player-feedback/read':
+            (new PlayerFeedback($store))->markRead(me($login, $store->state()), $text('story'), (int) ($sent['last'] ?? 0));
+            echo '{}';
+            return;
+        case '/api/player-feedback/delete':
+            // Someone may have written a name after all.
+            onlyAdmin(me($login, $store->state()));
+            (new PlayerFeedback($store))->delete((int) ($sent['id'] ?? 0));
             echo '{}';
             return;
         case '/api/act':

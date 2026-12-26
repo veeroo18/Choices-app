@@ -86,6 +86,8 @@ The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analy
 - Only ids are stored, never code, so that nobody can add a script to the app from the review site.
 - A new service needs its own question, its text in all three languages, and a line in the three privacy pages.
 
+Players can send feedback on a story from its conclusion (`src/ui/StoryFeedback.tsx`, `review/server/lib/PlayerFeedback.php`, `review/src/PlayerNotes.tsx`). Only adults send it, and only with the Send button. Under 18 the app opens the phone's share menu instead and sends nothing. The server keeps the day, story, version, age group, language, taps and note for a year, and nothing about the player. It is in a table of its own, because the admin can delete a note and the record never loses a step. Each reviewer has their own mark of what they have read.
+
 To publish it, deploy a zip of `dist-review-site/` to review.webio.in. The settings are in `domains/review.webio.in/review-config.php` on the server, outside the site, so a deploy leaves them alone. `review/server/config.example.php` shows their form, and how to give the admin a new login. Never upload it to another site: the upload replaces what is there.
 
 The app looks at `/release/latest.json` each time it starts, which names the newest file and its SHA-256. It checks and stores a new release (`src/storage/releases.ts`) and shows it at the next start. Offline, or if a check fails, it keeps the stories it has. The app does not play released recordings yet.
