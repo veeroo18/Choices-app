@@ -1,6 +1,6 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { storyIn } from '../content/subjects';
-import { nextStory, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
+import { nextStory, storyPoints, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { InstallOffer } from './Install';
@@ -43,16 +43,33 @@ export function Week({ age, player, today, dispatch }: Props) {
     />
   );
 
+  // Until the first story is finished, the way to what the app is for stays at the top.
+  const fresh = Object.keys(player.stories).length === 0;
+  const about = (
+    <button className="outline" onClick={() => dispatch({ type: 'guide', open: true })}>
+      {strings.guideLink}
+    </button>
+  );
+
   return (
     <div className="page week" key={week}>
       <header className="week-head">
         <div>
-          <p className="hello">{strings.hello(player.name)}</p>
+          <p className="hello">
+            {strings.hello(player.name)}
+            {storyPoints(player) > 0 && (
+              <span className="point-tag">
+                <Icon name="point" />
+                {strings.points(storyPoints(player))}
+              </span>
+            )}
+          </p>
           <FocusedHeading>{back ? strings.welcomeBack : allDone ? text.weekDone : text.week}</FocusedHeading>
         </div>
         <WeekMarks done={done} total={stories.length} label={strings.doneOf(done, stories.length)} />
       </header>
       {started.length > 0 ? <p>{strings.carryOnNote}</p> : back && <p>{strings.welcomeBackNote}</p>}
+      {fresh && about}
       <ol className="stories">{stories.map((s) => item(s))}</ol>
       <p className="small">
         {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
@@ -82,6 +99,7 @@ export function Week({ age, player, today, dispatch }: Props) {
           </button>
         )}
       </section>
+      {!fresh && about}
       <Footer />
     </div>
   );

@@ -81,9 +81,19 @@ test('a story plays by swiping, and shows what happened only at the end', async 
   await expect(page.getByRole('link', { name: '1930' })).toHaveAttribute('href', 'tel:1930');
   await expect(page.getByText('1 of 3 done this week')).toBeVisible();
 
-  // The other ending is one decision back.
-  await button(page, 'See another ending').click();
-  await expect(page.getByText('What is your first thought?')).toBeVisible();
+  await expect(page.getByText('+1 point')).toBeVisible();
+  await expect(page.getByText('1 of 4 endings found')).toBeVisible();
+
+  // Another ending means another path, from the very beginning.
+  await button(page, 'Start again for another ending').click();
+  await expect(page.getByRole('heading', { name: 'A message from Neha' })).toBeFocused();
+  await button(page, 'Begin').click();
+  await playToTheEnd(page);
+  await expect(page.getByRole('heading', { name: 'You found a new ending' })).toBeFocused();
+  await expect(page.getByText('2 of 4 endings found')).toBeVisible();
+  await expect(page.getByText('+1 point')).toHaveCount(0);
+  await button(page, 'Finish here').click();
+  await expect(page.getByText('1 point', { exact: true })).toBeVisible();
 });
 
 test('a reading voice is chosen by ear in the settings, and then used in the stories', async ({ page }) => {
@@ -506,10 +516,14 @@ test('a new player learns to swipe on a practice card, and can open the guide ag
   await button(page, 'Call me CalmBanyan').click();
 
   const step = page.getByRole('img', { name: /^Step / });
+  await expect(page.getByRole('heading', { name: 'Practise here, choose better in real life' })).toBeFocused();
+  await button(page, 'Continue').click();
+  await expect(page.getByRole('heading', { name: 'A story is a moment from real life' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'A message from Neha' })).toBeVisible();
+  await button(page, 'Continue').click();
   await expect(page.getByRole('heading', { name: 'CalmBanyan, try a swipe' })).toBeFocused();
-  await expect(step).toHaveAccessibleName('Step 1 of 3');
   await swipe(page, 40);
-  await expect(step).toHaveAccessibleName('Step 1 of 3');
+  await expect(step).toHaveAccessibleName('Step 3 of 5');
   await swipe(page, 250);
   await expect(page.getByRole('heading', { name: 'There’s no wrong side' })).toBeFocused();
   await expect(page.getByText('Evenings')).toBeVisible();
@@ -517,16 +531,22 @@ test('a new player learns to swipe on a practice card, and can open the guide ag
   await button(page, 'Mornings').click();
   await expect(page.getByText('Mornings')).toBeVisible();
   await button(page, 'Continue').click();
-  await expect(step).toHaveAccessibleName('Step 3 of 3');
+  await expect(page.getByRole('heading', { name: 'Every story has 4 endings' })).toBeFocused();
+  await expect(step).toHaveAccessibleName('Step 5 of 5');
   await button(page, 'Pick my subjects').click();
   for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
   await button(page, 'See my stories').click();
   await page.reload();
   await expect(page.getByText('Hi, CalmBanyan')).toBeVisible();
 
+  // From the week, and from the settings.
+  await button(page, 'What is this app for?').click();
+  await expect(step).toHaveAccessibleName('Step 1 of 5');
+  await button(page, 'Skip').click();
+  await expect(page.getByRole('heading', { name: 'This week' })).toBeFocused();
   await page.getByRole('link', { name: 'Settings' }).click();
   await button(page, 'Show').click();
-  await expect(step).toHaveAccessibleName('Step 1 of 3');
+  for (let i = 0; i < 2; i++) await button(page, 'Continue').click();
   await button(page, 'Evenings').press('Enter');
   await button(page, 'Continue').click();
   await button(page, 'Done').click();

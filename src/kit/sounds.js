@@ -2,9 +2,9 @@
  * The sounds of the app, made on the device while it runs. There are no audio files, so they
  * work offline and nothing needs a licence.
  *
- * The five swipes of a story play the first five notes of a short tune and the ending finishes it.
- * The tune is the same whichever side is chosen and whichever ending is reached: no sound ever
- * says that a choice was wrong.
+ * A swipe is the soft slide of a card and a button is a light tap. Endings, levels and a finished
+ * week have a few notes. Both sides of a card and every ending sound the same: no sound ever says
+ * that a choice was wrong.
  */
 const step = (root, scale) => (n) => root * 2 ** ((scale[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
 const BRIGHT = [0, 2, 4, 7, 9], COOL = [0, 3, 5, 7, 10];
@@ -19,16 +19,77 @@ const AGES = {
   // Struck strings, like a santoor: warm, slower, kept in the range that stays easy to hear with age
   '41-75': { note: step(293.66, BRIGHT), tune: [2, 3, 4, 3, 5], end: [3, 4, 5], level: 0.5, decay: 1.05, partials: [[1, 1], [2.003, 0.42, 0.6], [3.01, 0.16, 0.4]], attack: 0.005, wave: 'sine', cut: 2400 },
 };
-export const SOUNDS = ['tap', 'pick', 'unpick', 'swipe', 'pause', 'ending', 'skill', 'week'];
+export const SOUNDS = ['tap', 'swipe', 'pause', 'ending', 'skill', 'week'];
+
+/**
+ * How a card and a button feel for each age. `slide`: the pitch the paper starts and ends at, its
+ * length and loudness. `tap`: the pitch of the surface, how long it rings and its loudness.
+ */
+const TOUCH = {
+  // Thick picture-book card on a wooden table
+  '8-12': { slide: [1100, 2500, 0.26, 1.05], tap: [820, 0.036, 0.4] },
+  // Short and dry
+  '13-17': { slide: [1400, 3100, 0.21, 0.95], tap: [640, 0.022, 0.42] },
+  // Quiet paper
+  '18-40': { slide: [1000, 2200, 0.25, 0.95], tap: [560, 0.026, 0.38] },
+  // Slower and lower, where hearing stays good with age
+  '41-75': { slide: [800, 1700, 0.32, 1.3], tap: [520, 0.04, 0.48] },
+};
+
+const noises = new WeakMap();
+/** One second of paper: hiss with a fine grain, as a card is never quite smooth. */
+function paper(ctx) {
+  if (noises.has(ctx)) return noises.get(ctx);
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = buffer.getChannelData(0);
+  const grain = Math.round(ctx.sampleRate / 320);
+  let from = 1, to = 1;
+  for (let i = 0; i < data.length; i++) {
+    if (i % grain === 0) { from = to; to = 0.45 + Math.random() * 0.55; }
+    data[i] = (Math.random() * 2 - 1) * (from + (to - from) * ((i % grain) / grain));
+  }
+  noises.set(ctx, buffer);
+  return buffer;
+}
+
+/** The rub of paper. Every one is a little different, like the real thing. */
+function rub(ctx, out, { at, from, to, length, peak, attack, q }) {
+  const source = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain();
+  source.buffer = paper(ctx);
+  band.type = 'bandpass'; band.Q.value = q;
+  band.frequency.setValueAtTime(from, at); band.frequency.exponentialRampToValueAtTime(to, at + length);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(band); band.connect(gain); gain.connect(out);
+  source.start(at, Math.random() * 0.6); source.stop(at + length + 0.02);
+}
+
+function touch(ctx, out, age, name, at) {
+  const vary = 0.94 + Math.random() * 0.12;
+  if (name === 'swipe') {
+    const [from, to, length, peak] = TOUCH[age].slide;
+    rub(ctx, out, { at, from: from * vary, to: to * vary, length, peak, attack: length * 0.3, q: 0.8 });
+    return length + 0.03;
+  }
+  const [pitch, ring, peak] = TOUCH[age].tap;
+  // The fingertip, then the surface below it: two dull tones that stop almost at once.
+  rub(ctx, out, { at, from: pitch * 3.5, to: pitch * 2, length: 0.012, peak: peak * 0.5, attack: 0.001, q: 0.7 });
+  for (const [times, loud, long] of [[1, 1, 1], [2.42, 0.35, 0.55]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), end = at + 0.0015 + ring * long * 2;
+    o.frequency.setValueAtTime(pitch * times * vary * 1.12, at);
+    o.frequency.exponentialRampToValueAtTime(pitch * times * vary, at + 0.012);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak * loud, at + 0.0015);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(out); o.start(at); o.stop(end + 0.01);
+  }
+  return ring * 2 + 0.02;
+}
 
 /** Notes as [step, start in seconds, loudness, length]. */
-function score(a, name, n) {
+function score(a, name) {
   const gap = a.decay * 0.26;
   switch (name) {
-    case 'tap': return [[0, 0, 0.35, 0.35]];
-    case 'pick': return [[2, 0, 0.6, 0.6], [4, gap * 0.7, 0.6, 0.7]];
-    case 'unpick': return [[2, 0, 0.45, 0.5]];
-    case 'swipe': return [[a.tune[n % 5], 0, 0.85, 1]];
     case 'ending': return a.end.map((s, i) => [s, i * gap * 1.5, 0.8, 1.5]);
     case 'skill': return [[a.end[0], 0, 0.6, 1], [a.end[2], gap, 0.7, 1.6]];
     case 'week': return [...a.tune, a.end[2]].map((s, i) => [s, i * gap * 1.4, 0.7, i === 5 ? 2 : 1.1]);
@@ -37,11 +98,12 @@ function score(a, name, n) {
 }
 
 /** Put a sound into an audio graph. Returns its length in seconds. Exported so that tests can render it offline. */
-export function schedule(ctx, out, age, name, { n = 0, side = 0, at = ctx.currentTime } = {}) {
-  const a = AGES[age], bus = ctx.createBiquadFilter();
-  bus.type = 'lowpass'; bus.frequency.value = a.cut;
+export function schedule(ctx, out, age, name, { side = 0, at = ctx.currentTime } = {}) {
+  const a = AGES[age], bus = ctx.createBiquadFilter(), touched = name === 'swipe' || name === 'tap';
+  bus.type = 'lowpass'; bus.frequency.value = touched ? 9000 : a.cut;
   const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
   if (pan) { pan.pan.value = side * 0.35; bus.connect(pan); pan.connect(out); } else bus.connect(out);
+  if (touched) return touch(ctx, bus, age, name, at);
   const tone = (freq, start, peak, decay, wave = a.wave) => {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = wave; o.frequency.value = freq;
@@ -63,7 +125,7 @@ export function schedule(ctx, out, age, name, { n = 0, side = 0, at = ctx.curren
     return 3.2;
   }
   let length = 0;
-  for (const [s, t, loud, long] of score(a, name, n)) {
+  for (const [s, t, loud, long] of score(a, name)) {
     const f = a.note(s), hit = (start, k) => a.partials.forEach(([m, g, d = 1]) => tone(f * m, start, a.level * loud * g * k, a.decay * long * d));
     hit(at + t, 1);
     if (a.echo) hit(at + t + a.echo, 0.28);
@@ -72,7 +134,7 @@ export function schedule(ctx, out, age, name, { n = 0, side = 0, at = ctx.curren
   return length;
 }
 
-const BUZZ = { swipe: 12, pick: 8, ending: [14, 60, 14], week: [14, 60, 14, 60, 14] };
+const BUZZ = { swipe: 12, ending: [14, 60, 14], week: [14, 60, 14, 60, 14] };
 
 /**
  * One player for the whole app. `play` must first be called from a tap or a swipe, because
@@ -93,11 +155,11 @@ export function createSounds({ age, sound = true, vibration = true } = {}) {
   };
   return {
     set(next) { if ('age' in next) age = next.age; if ('sound' in next) { sound = next.sound; if (!sound && out) out.gain.value = 0; } if ('vibration' in next) vibration = next.vibration; },
-    play(name, { n = 0, side = 0, quiet = false } = {}) {
+    play(name, { side = 0, quiet = false } = {}) {
       if (vibration && BUZZ[name] && globalThis.navigator?.vibrate) navigator.vibrate(BUZZ[name]);
       if (!sound || !AGES[age] || !start()) return;
       out.gain.value = quiet ? 0.4 : 0.8;
-      schedule(ctx, out, age, name, { n, side });
+      schedule(ctx, out, age, name, { side });
     },
   };
 }
@@ -105,8 +167,7 @@ export function createSounds({ age, sound = true, vibration = true } = {}) {
 const ALIAS = { 'swipe-left': ['swipe', -1], 'swipe-right': ['swipe', 1], level: ['skill', 0], badge: ['skill', 0] };
 let shared = null;
 /**
- * One call for the app: play('swipe-left', '13-17', { n: 2 }). `n` is the number of the swipe
- * (0 to 4), so that five swipes play the tune. Vibration is separate: see `vibrate`.
+ * One call for the app: play('swipe-left', '13-17'). Vibration is separate: see `vibrate`.
  */
 export function play(name, age, options = {}) {
   shared ??= createSounds({ vibration: false });

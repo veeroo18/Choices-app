@@ -84,7 +84,7 @@ test.describe('on a phone set to Hindi', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'भाषा चुनें' })).toBeVisible();
     await button(page, 'हिन्दी').click();
-    await expect(page.getByRole('heading', { name: 'कौन खेल रहा है?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'स्वागत है!' })).toBeVisible();
     await setUp(page, '41-75');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);

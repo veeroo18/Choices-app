@@ -12,7 +12,7 @@ import {
   type SubjectId,
 } from '../content/subjects';
 import type { Agreed, Shared } from '../sharing/settings';
-import { follow, swipesToNewEnding, type Side } from './story';
+import { follow, type Side } from './story';
 
 /** The part of a story that is on screen. */
 export type Stage = 'opening' | 'card' | 'pause' | 'ending' | 'path' | 'done';
@@ -22,7 +22,7 @@ export interface Session {
   swipes: Side[];
   stage: Stage;
   /** What this play-through earned, for the page after the story. Replays earn nothing twice. */
-  gained?: { levels: { skill: Skill; level: number }[]; badges: Badge[]; firstFinish?: boolean };
+  gained?: { levels: { skill: Skill; level: number }[]; badges: Badge[]; firstFinish?: boolean; newEnding?: boolean };
 }
 
 /** What is remembered about a story that was finished at least once. */
@@ -107,7 +107,7 @@ export type Action =
   | { type: 'begin' }
   | { type: 'swipe'; side: Side }
   | { type: 'show'; stage: 'card' | 'path' | 'done' }
-  | { type: 'replay'; from: 'start' | 'newEnding' }
+  | { type: 'replay' }
   | { type: 'closeStory' }
   | { type: 'set'; setting: 'readAloud' | 'calm' | 'sound' | 'vibration' | 'counts'; on: boolean }
   | { type: 'answerSharing'; shared: Shared[]; agreed: Agreed[] }
@@ -201,14 +201,9 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
       return session?.stage === 'card' ? swipe(player, age, session, action.side) : player;
     case 'show':
       return session ? { ...player, session: { ...session, stage: action.stage } } : player;
-    case 'replay': {
-      const problem = session && storyById(session.storyId);
-      if (!problem) return player;
-      const found = player.stories[problem.id]?.endings ?? [];
-      const last = session.swipes.length ? session.swipes : (player.stories[problem.id]?.lastSwipes ?? []);
-      const swipes = action.from === 'start' ? [] : (swipesToNewEnding(problem, last, found) ?? []);
-      return { ...player, session: { storyId: problem.id, swipes, stage: 'card' } };
-    }
+    // From the very beginning, so that every choice is open again.
+    case 'replay':
+      return session ? { ...player, session: { storyId: session.storyId, swipes: [], stage: 'opening' } } : player;
     case 'closeStory':
       return { ...player, session: null };
     case 'set':
@@ -283,6 +278,7 @@ function swipe(player: Player, age: AgeSet, session: Session, side: Side): Playe
     })),
     badges: earnedBadges(after, age).filter((b) => !oldBadges.includes(b)),
     firstFinish: !(problem.id in player.stories),
+    newEnding: !before.endings.includes(ending),
   };
   return { ...after, session: { ...next.session, gained } };
 }
@@ -378,6 +374,9 @@ export function nextStory(player: Player, age: AgeSet, today: string): Problem |
 }
 
 /* ---------- growth ---------- */
+
+/** 1 for each finished story, however often it is played. Counted from the stories, so none is ever lost. */
+export const storyPoints = ({ stories }: Pick<Player, 'stories'>) => Object.keys(stories).length;
 
 /** Decisions needed for each level. Level 1 is where everyone starts. */
 const LEVELS = [0, 2, 5, 9, 14, 20, 27, 35];
