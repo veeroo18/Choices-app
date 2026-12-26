@@ -6,9 +6,11 @@ const bar = (page: Page) => page.locator('meta[name="theme-color"]').getAttribut
 
 async function openSettings(page: Page) {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Continue in English' }).click();
   await page.locator('button.age[data-age="18-40"]').click();
   await page.locator('.name-ask').waitFor();
   await page.locator('.bottom .main').click();
+  await page.locator('.guide .skip').click();
   await page.locator('.subjects').waitFor();
   for (let i = 0; i < 2; i++) await page.locator('.subject[aria-pressed="false"][aria-disabled="false"]').first().click();
   await page.locator('.bottom .main').click();

@@ -585,6 +585,11 @@ label.field:focus-within {
   stroke-linecap: round;
 }
 
+/* The sun and the moon stay light. */
+[data-mode='dark'] .day {
+  --paper: var(--ink);
+}
+
 .day .hill {
   position: absolute;
   bottom: 0;
