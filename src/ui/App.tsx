@@ -24,7 +24,7 @@ export function App({ store }: { store: ProgressStore }) {
   const today = useToday();
   const age = progress?.age ?? null;
   const player = age ? progress?.players[age] : undefined;
-  const shared = useSharing(progress, today, store);
+  const shared = useSharing(progress, today, route, store);
   const unasked = player ? shared.filter((s) => !player.asked.includes(s)) : [];
 
   // A story without a translation plays in English, with English buttons and an English voice.

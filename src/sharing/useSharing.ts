@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Progress } from '../game/progress';
 import type { ProgressStore } from '../storage/ProgressStore';
+import type { Route } from '../ui/useRoute';
 import { sync, tellGoogle } from './companies';
 import { forgetPaths, sendPath } from './path';
 import { fetchSettings, inBoth, mayCount, savedSettings, sharedWith, type Shared, type SharingSettings } from './settings';
 import { countStep, countVisit, sendFault, stepBetween } from './totals';
 
+/** An installed app can stay open for days, so it looks again when it is opened after this long. */
+const LOOK_AGAIN_MS = 60 * 60_000;
+
 /** Shares only what is switched on, for adults, and as each of them chose. */
-export function useSharing(progress: Progress | null, today: string, store: ProgressStore): Shared[] {
+export function useSharing(progress: Progress | null, today: string, route: Route, store: ProgressStore): Shared[] {
   const [settings, setSettings] = useState(savedSettings);
   const [fresh, setFresh] = useState<SharingSettings>();
   const age = progress?.age ?? null;
@@ -15,15 +19,32 @@ export function useSharing(progress: Progress | null, today: string, store: Prog
   const shared = sharedWith(settings, age);
 
   useEffect(() => {
-    void fetchSettings().then(setFresh);
+    let looked = 0;
+    const look = () => {
+      if (document.visibilityState === 'hidden' || Date.now() - looked < LOOK_AGAIN_MS) return;
+      looked = Date.now();
+      void fetchSettings().then((found) => found && setFresh(found));
+    };
+    look();
+    addEventListener('visibilitychange', look);
+    return () => removeEventListener('visibilitychange', look);
   }, []);
 
-  // No question may appear under someone's finger. New ones wait for the next start, except before an age is picked.
+  // What was switched off stops at once. No question may appear under someone's finger, so what is new waits
+  // until they go to another page, except before an age is picked.
+  const playing = Boolean(progress?.age);
+  const loaded = Boolean(progress);
+  const waiting = useRef<SharingSettings>(undefined);
   useEffect(() => {
-    if (!fresh || !progress) return;
-    setSettings((old) => (progress.age ? inBoth(old, fresh) : fresh));
+    if (!fresh || !loaded) return;
+    waiting.current = playing ? fresh : undefined;
+    setSettings((old) => (playing ? inBoth(old, fresh) : fresh));
     setFresh(undefined);
-  }, [fresh, progress]);
+  }, [fresh, loaded, playing]);
+  useEffect(() => {
+    if (waiting.current) setSettings(waiting.current);
+    waiting.current = undefined;
+  }, [route]);
 
   const agreed = (company: 'google' | 'meta') =>
     player?.agreed.includes(company) && shared.includes(company) ? settings[company] : null;

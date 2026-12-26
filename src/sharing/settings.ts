@@ -61,7 +61,7 @@ export async function fetchSettings(): Promise<SharingSettings | undefined> {
   }
 }
 
-/** What is on in both. A switch that was turned off works at once, and a new one waits for the next start. */
+/** What is on in both. A switch that was turned off works at once, and a new one waits a little. */
 export const inBoth = (a: SharingSettings, b: SharingSettings): SharingSettings => ({
   google: b.google && a.google,
   meta: b.meta && a.meta,
