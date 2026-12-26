@@ -74,13 +74,21 @@ export function SharingSettings({ player, shared, dispatch }: Props) {
           <Toggle
             key={item}
             title={strings.sharingNames[item]}
-            note={strings.sharingNotes[item]}
             on={item === 'counts' ? player.counts : player.agreed.includes(item)}
             onChange={(on) =>
               dispatch(item === 'counts' ? { type: 'set', setting: 'counts', on } : { type: 'share', item, on })
             }
           />
         ))}
+        <details className="setting-details small">
+          <summary>{strings.sharingDetails}</summary>
+          {shared.map((item) => (
+            <p key={item}>
+              <strong>{strings.sharingNames[item]}</strong>
+              {`\n${strings.sharingNotes[item]}`}
+            </p>
+          ))}
+        </details>
       </div>
     </section>
   );
