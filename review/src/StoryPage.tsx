@@ -7,6 +7,7 @@ import { Notes } from './Notes';
 import { PathMap } from './PathMap';
 import { Recognition } from './recognition';
 import { Counted, Votes } from './Votes';
+import { backToList } from './list';
 import { Player } from './Player';
 import { PlayerNotesPanel } from './PlayerNotes';
 import {
@@ -63,7 +64,7 @@ export function StoryPage({ original, state, me, seen, onSeen, dispatch, next }:
 
   return (
     <main className="page">
-      <a className="back" href="#stories">
+      <a className="back" href={backToList('en')}>
         <Icon name="left" />
         All stories
       </a>

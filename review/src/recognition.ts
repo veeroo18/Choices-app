@@ -103,8 +103,9 @@ export function recognise(state: State, now = Date.now()) {
     return BADGES.filter((b) => got[b]);
   };
   /** Three stories at a time: enough for a tea break. Reviewed ones stay in their set until it is done. */
-  const set = (p: Person): { story: Problem; done: boolean }[] => {
+  const set = (p: Person, age: AgeSet | 'all' = 'all'): { story: Problem; done: boolean }[] => {
     const all = state.stories
+      .filter((story) => age === 'all' || story.ageSet === age)
       .map((story) => ({ story, done: hasReviewed(p, story.id) }))
       .filter(({ story, done }) => done || waitsFor(state, story, p));
     for (let i = 0; i < all.length; i += 3) if (all.slice(i, i + 3).some((s) => !s.done)) return all.slice(i, i + 3);

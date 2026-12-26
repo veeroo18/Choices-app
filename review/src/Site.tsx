@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Join, LogIn } from './Login';
 import { PlayerNotesFromServer } from './PlayerNotes';
-import { Pages, useRoute } from './Pages';
+import { Pages } from './Pages';
+import { useRoute } from './route';
 import { EMPTY, replay, type Event } from './rules';
 import { RecognitionProvider } from './RecognitionProvider';
 import { Refused, server, Server, type Dispatch } from './server';

@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
 import {
@@ -185,7 +185,42 @@ export function Release({ state, dispatch, children }: Props) {
         </label>
       </section>
 
+      {server && <AddMonth dispatch={dispatch} month={state.months.length + 1} />}
+
       {children}
     </main>
+  );
+}
+
+/** New stories come as one file, in the same form as the files in `src/content/problems`. */
+function AddMonth({ dispatch, month }: { dispatch: Dispatch; month: number }) {
+  const [problem, setProblem] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const add = async (file: File) => {
+    setProblem('');
+    try {
+      await dispatch({ type: 'addStories', stories: JSON.parse(await file.text()) });
+    } catch {
+      setProblem('That file is not a list of stories.');
+    }
+    input.current!.value = '';
+  };
+  return (
+    <section className="settings">
+      <h2>Add the stories of month {month}</h2>
+      <label htmlFor="stories-file">Story file (.json)</label>
+      <input
+        id="stories-file"
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        onChange={(e) => e.target.files?.[0] && add(e.target.files[0])}
+      />
+      <p className="note">
+        The site checks the ids, the lengths and every path. The new stories then wait for review, and nothing reaches
+        the app before your sign-off.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+    </section>
   );
 }
