@@ -69,7 +69,7 @@ test('a story without a translation says so, and plays in English with an Englis
   const english = page.locator('.story').filter({ hasText: 'सध्या फक्त इंग्रजीत' });
   await expect(english).toHaveCount(3);
   await english.first().getByRole('button').click();
-  await expect(page.getByText('ही गोष्ट अजून मराठीत नाही')).toBeVisible();
+  await expect(page.getByText('ही गोष्ट सध्या फक्त इंग्रजीत आहे.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect.poll(last).toMatchObject({ lang: 'en-IN' });
   await button(page, 'Begin').click();

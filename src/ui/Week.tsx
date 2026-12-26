@@ -75,7 +75,7 @@ export function Week({ age, player, today, dispatch }: Props) {
 
       <section className="test-box">
         <strong>{strings.testVersion}</strong>
-        <p className="small">{moreWritten ? strings.testNextWeekNote : strings.testNoMore}</p>
+        {!moreWritten && <p className="small">{strings.testNoMore}</p>}
         {moreWritten && (
           <button className="outline" onClick={() => dispatch({ type: 'openNextWeek' })}>
             {strings.testNextWeek}
@@ -104,6 +104,14 @@ function StoryItem({ age, story, endings, now, started, until, onOpen }: ItemPro
   const text = byAge[age];
   const done = endings > 0;
   const total = Object.keys(story.endings).length;
+  // The length is the same for every story, so only the next one says it.
+  const note = started
+    ? strings.partWay
+    : done
+      ? strings.endingsFound(endings, total)
+      : until
+        ? strings.hereUntil(until)
+        : now && strings.storyLength;
   return (
     <li className="story" data-state={now ? 'now' : done ? 'done' : 'ready'} data-in>
       <button onClick={onOpen}>
@@ -118,7 +126,7 @@ function StoryItem({ age, story, endings, now, started, until, onOpen }: ItemPro
         <span className="story-text">
           <span className="small">{text.subjects[story.subject]}</span>
           <strong lang={shown ? undefined : 'en'}>{(shown ?? story).title}</strong>
-          <span className="small">{started ? strings.partWay : done ? strings.endingsFound(endings, total) : until ? strings.hereUntil(until) : strings.storyLength}</span>
+          {note && <span className="small">{note}</span>}
           {!shown && <span className="small">{strings.onlyEnglish}</span>}
         </span>
         {now && (

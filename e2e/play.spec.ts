@@ -110,7 +110,7 @@ test('a reading voice is chosen by ear in the settings, and then used in the sto
   await button(page, 'Stop').click();
   await voice.selectOption('English United Kingdom');
   expect(await last()).toMatchObject({ lang: 'en-GB' });
-  await page.getByText('Get a more natural voice on this phone').click();
+  await page.getByText('Get a more natural voice').click();
   await expect(page.getByText('Install voice data')).toBeVisible();
 
   await page.reload();
@@ -172,7 +172,7 @@ test('the first read waits for the list of voices, and children never get an onl
     (window as any).list('Online', 'en-GB', false);
   });
   expect(await page.evaluate(() => (window as any).before)).toEqual([]);
-  await expect(page.getByText('This device has no English reading voice')).toBeVisible();
+  await expect(page.getByText('No English voice on this device')).toBeVisible();
   await expect(button(page, 'Listen')).toBeDisabled();
   expect(await spoken()).toEqual([]);
   await list('Own voice', true);
@@ -203,7 +203,7 @@ test('under 18s start with a parent, and nobody is offered an upgrade', async ({
   await button(page, 'Continue in English').click();
   for (const age of ['8 to 12', '13 to 17']) {
     await button(page, age).click();
-    await expect(page.getByRole('heading', { name: 'A quick note for a parent or guardian' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'For a parent or guardian' })).toBeVisible();
     await button(page, 'Go back').click();
   }
   await newPlayer(page, '13 to 17');
@@ -254,7 +254,7 @@ test('the back button leaves a story, which waits where it stopped', async ({ pa
   await page.locator('.choices button').first().click();
   await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
   await page.goBack();
-  await expect(page.getByText('You stopped part of the way through.')).toBeVisible();
+  await expect(page.getByText('You stopped part way through.')).toBeVisible();
   await button(page, 'Carry on').click();
   await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
 });

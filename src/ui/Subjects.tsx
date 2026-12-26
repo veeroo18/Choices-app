@@ -76,7 +76,8 @@ export function Subjects({ age, player, dispatch, first = false }: Props) {
                 )}
                 <span className="subject-text">
                   <strong>{names[subject]}</strong>
-                  <span>{note}</span>
+                  {/* The plus and the tick say the same to the eye. */}
+                  <span className={open && !included ? 'unseen' : undefined}>{note}</span>
                 </span>
                 {open && (
                   <span className="check">

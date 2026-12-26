@@ -1514,6 +1514,20 @@ div.play-text {
   color: var(--soft);
 }
 
+/* Each sentence on a new line, where the text has a line break. */
+.lines {
+  white-space: pre-line;
+}
+
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .settings {
   padding-block: 0.25rem;
 }
@@ -1535,6 +1549,18 @@ div.play-text {
 .setting > span:first-child {
   display: grid;
   gap: 0.125rem;
+}
+
+.setting-details {
+  border-top: 1px solid var(--line);
+}
+
+.setting-details summary {
+  border: 0;
+}
+
+.setting-details p {
+  padding-bottom: 0.875rem;
 }
 
 .voice {
