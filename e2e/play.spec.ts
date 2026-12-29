@@ -174,7 +174,8 @@ test('the first read waits for the list of voices, and children never get an onl
   // The guide was read aloud already. A fresh start has nothing read yet.
   await page.reload();
   await page.getByRole('link', { name: 'Settings' }).click();
-  await button(page, 'Listen').waitFor();
+  // Exact, because the stories page has the subject "Talking and listening".
+  await page.getByRole('button', { name: 'Listen', exact: true }).waitFor();
   await page.evaluate(() => {
     // Within the same moment, so that the wait can't run out first.
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Listen')!.click();
