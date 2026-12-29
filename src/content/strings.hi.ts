@@ -426,6 +426,7 @@ export const hi: Strings = {
     voiceTry: 'पढ़ने वाली आवाज़ सुनकर देखें',
     voiceSample: 'हाय! कहानियाँ यही आवाज़ पढ़ेगी। क्या सुनाई दे रहा है?',
     voiceStop: 'रोकें',
+    voiceNoBrowser: 'इस ब्राउज़र में पढ़ने वाली आवाज़ नहीं है। कहानियाँ सुनने के लिए ऐप को Chrome या Safari में खोलें।',
     voiceNone: 'इस फ़ोन में हिन्दी आवाज़ नहीं है। उसे फ़ोन की सेटिंग में जोड़ें।',
     voiceBorrowed: '',
     voiceOnline: ', ऑनलाइन',

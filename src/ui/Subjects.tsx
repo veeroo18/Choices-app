@@ -16,7 +16,9 @@ export function Subjects({ age, player: { picks }, dispatch }: Props) {
   const { byAge, strings } = useText();
   const names = byAge[age].subjects;
   // Subjects with stories come first. The rest shows what is on its way.
-  const order = [...ALL_SUBJECTS].sort((a, b) => Number(isOpen(age, b)) - Number(isOpen(age, a)));
+  // Young children take every picture for a button, so they only see what they can use.
+  const shown = ALL_SUBJECTS.filter((s) => age !== '8-12' || isOpen(age, s));
+  const order = shown.sort((a, b) => Number(isOpen(age, b)) - Number(isOpen(age, a)));
   const toggle = (subject: SubjectId) =>
     dispatch({ type: 'pickSubjects', picks: picks.includes(subject) ? picks.filter((s) => s !== subject) : [...picks, subject] });
 

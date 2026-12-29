@@ -27,7 +27,7 @@ export const SOUNDS = ['tap', 'press', 'appear', 'card', 'swipe', 'pause', 'hell
  */
 const TOUCH = {
   // Thick picture-book card on a wooden table
-  '8-12': { slide: [1100, 2500, 0.26, 1.05], tap: [820, 0.036, 0.4] },
+  '8-12': { slide: [1100, 2500, 0.26, 1.05], tap: [820, 0.045, 0.6] },
   // Short and dry
   '13-17': { slide: [1400, 3100, 0.21, 0.95], tap: [640, 0.022, 0.42] },
   // Quiet paper
@@ -178,7 +178,7 @@ export function createSounds({ age, sound = true, vibration = true } = {}) {
     play(name, { side = 0, quiet = false } = {}) {
       if (vibration && BUZZ[name] && globalThis.navigator?.vibrate) navigator.vibrate(BUZZ[name]);
       if (!sound || !AGES[age] || !start()) return;
-      out.gain.value = quiet ? 0.4 : 0.8;
+      out.gain.value = quiet ? 0.6 : 1.2;
       schedule(ctx, out, age, name, { side });
     },
   };

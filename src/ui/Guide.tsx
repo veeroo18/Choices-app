@@ -17,9 +17,8 @@ import { go } from './useRoute';
 import { useAppear, useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
 
-/** Someone who opens it again gets every page. A new player learns the rest in the first story. */
-const ALL_STEPS = [Why, WhatIsAStory, Try, Both, Endings];
-const FIRST_STEPS = [Why, Try];
+/** For someone who opens the help again. A new player is only greeted, and learns in the first story. */
+const STEPS = [Why, WhatIsAStory, Try, Both, Endings];
 
 interface Props {
   age: AgeSet;
@@ -46,18 +45,17 @@ export function Guide({ today, ...props }: Props & { today: string }) {
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<Side>('left');
   const ref = useFreshScreen(String(step));
-  const again = isAgain(player);
-  const pages = again ? ALL_STEPS : FIRST_STEPS;
   const turn = (to: number) => change(() => setStep(to));
-  const onNext = () => (again && step === pages.length ? dispatch({ type: 'guide', open: false }) : turn(step + 1));
-  const Step = pages[step - 1];
+  const close = () => dispatch({ type: 'guide', open: false });
+  const onNext = () => (step === STEPS.length ? close() : turn(step + 1));
+  const Step = isAgain(player) && STEPS[step - 1];
   return (
     <section className="guide" ref={ref}>
       {Step ? (
         <Step
           {...props}
           step={step}
-          steps={pages.length}
+          steps={STEPS.length}
           picked={picked}
           onBack={() => turn(step - 1)}
           onNext={onNext}
@@ -65,7 +63,7 @@ export function Guide({ today, ...props }: Props & { today: string }) {
             setPicked(side);
             onNext();
           }}
-          onSkip={() => (again ? dispatch({ type: 'guide', open: false }) : turn(pages.length + 1))}
+          onSkip={close}
         />
       ) : (
         <Hello {...props} today={today} />
@@ -79,8 +77,10 @@ function Hello({ age, player, today, dispatch }: Props & { today: string }) {
   const { byAge, strings } = useText();
   const { hello, helloNote, helloStart } = byAge[age];
   const title = hello(player.name);
+  // What the app is for, in one line. Children find out by playing.
+  const why = age === '8-12' ? '' : strings.guideWhy.join(' ');
   useAppear('hello', age, player);
-  useReadAloud([title, helloNote], age, player);
+  useReadAloud([title, why, helloNote].filter(Boolean), age, player);
   const start = () => {
     const first = nextStory(player, age, today);
     dispatch({ type: 'guide', open: false });
@@ -94,6 +94,7 @@ function Hello({ age, player, today, dispatch }: Props & { today: string }) {
       <div className="middle">
         <Buddy />
         <FocusedHeading className="center">{title}</FocusedHeading>
+        {why && <p className="center hello-note">{why}</p>}
         <p className="center hello-note">{helloNote}</p>
       </div>
       <div className="bottom">
@@ -101,7 +102,7 @@ function Hello({ age, player, today, dispatch }: Props & { today: string }) {
           {helloStart}
           <Icon name="right" />
         </button>
-        <p className="small center">{strings.guideLater}</p>
+        {age !== '8-12' && <p className="small center">{strings.guideLater}</p>}
       </div>
     </div>
   );
@@ -134,7 +135,7 @@ function Bar({ age, player, step, steps, text, onBack, onSkip }: StepProps & { t
         ))}
       </div>
       <Speaker text={text} age={age} voice={player.voice} />
-      {(step < steps || !isAgain(player)) && (
+      {step < steps && (
         <button className="quiet skip" onClick={onSkip}>
           {strings.guideSkip}
         </button>

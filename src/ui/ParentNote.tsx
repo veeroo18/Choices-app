@@ -20,7 +20,7 @@ export function ParentNote({ age, player, dispatch }: { age: AgeSet; player: Pla
             </li>
           ))}
         </ul>
-        {canSpeak && player.readAloud && <VoiceCheck age={age} />}
+        {player.readAloud && (canSpeak ? <VoiceCheck age={age} /> : <p className="panel small">{strings.voiceNoBrowser}</p>)}
         <p className="small">
           <a href={strings.privacyPage}>{strings.privacy}</a>
         </p>

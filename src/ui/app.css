@@ -615,6 +615,77 @@ nav a[aria-current] .icon {
   word-spacing: 0.06em;
 }
 
+/* 8 to 12: one large button to go on, that small fingers can't miss. See useEasyTaps. */
+[data-age='8-12'] .main {
+  position: relative;
+  justify-content: center;
+  min-height: 5.25rem;
+  font-size: 1.625rem;
+}
+
+/* The way on stays in sight on a small phone, also when the page is longer. */
+[data-age='8-12'] .play > .main {
+  position: sticky;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 3;
+  box-shadow:
+    0 0 0 0.75rem var(--ground),
+    0 2.5rem 0 0.75rem var(--ground);
+}
+
+[data-age='8-12'] :is(.start, .play) > .bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: auto -1rem -1rem;
+  padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--ground);
+}
+
+[data-age='8-12'] :is(.main, .choices button) {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+[data-age='8-12'] .main .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+[data-age='8-12'] .choices {
+  gap: 0.875rem;
+}
+
+[data-age='8-12'] .choices button {
+  min-height: 6.75rem;
+}
+
+[data-age='8-12'] .pair {
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+[data-age='8-12'] .pair .outline {
+  min-height: 4rem;
+}
+
+/* It breathes when nothing happened for a while. */
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--mix) 28%, transparent);
+  }
+}
+
+[data-age='8-12']:not([data-calm='true']) .main:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: breathe 1.6s var(--ease-in-out) 3s 6;
+}
+
 .hand {
   position: absolute;
   top: 24%;
@@ -971,9 +1042,9 @@ label.field:focus-within {
 .moments {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
 }
 
+/* One picture in three parts, and not three buttons. */
 .moments li {
   display: grid;
   align-content: start;
@@ -982,9 +1053,17 @@ label.field:focus-within {
   text-align: center;
 }
 
+.moments li:first-child .picture {
+  border-radius: calc(var(--r-card) * 0.6) 0 0 calc(var(--r-card) * 0.6);
+}
+
+.moments li:last-child .picture {
+  border-radius: 0 calc(var(--r-card) * 0.6) calc(var(--r-card) * 0.6) 0;
+}
+
 .moments .picture {
   height: min(24vw, 7.5rem);
-  border-radius: calc(var(--r-card) * 0.6);
+  border-radius: 0;
 }
 
 .guide-story {
@@ -2357,6 +2436,10 @@ li:nth-child(n + 5)[data-in] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .main::after {
+    animation: none !important;
+  }
+
   [data-in],
   .deck .card:not(.behind),
   .pause {

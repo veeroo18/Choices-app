@@ -10,7 +10,6 @@ async function openSettings(page: Page) {
   await page.locator('button.age[data-age="18-40"]').click();
   await page.locator('.name-ask').waitFor();
   await page.locator('.bottom .main').click();
-  await page.locator('.guide .skip').click();
   await page.locator('.hello-page .main').click();
   await page.locator('.bar .icon-button').first().click();
   await page.locator('.stories').waitFor();

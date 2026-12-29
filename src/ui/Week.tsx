@@ -46,7 +46,8 @@ export function Week({ age, player, today, dispatch }: Props) {
 
   // Until the first story is finished, the way to what the app is for stays at the top.
   const fresh = Object.keys(player.stories).length === 0;
-  const about = (
+  // Young children get no page to read. Their parents find it in the settings.
+  const about = age !== '8-12' && (
     <button className="outline" onClick={() => dispatch({ type: 'guide', open: true })}>
       {strings.guideLink}
     </button>

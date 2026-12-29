@@ -507,6 +507,7 @@ export const strings = {
   voiceTry: 'Try the reading voice',
   voiceSample: 'Hello! I will read the stories to you. Can you hear me?',
   voiceStop: 'Stop',
+  voiceNoBrowser: 'This browser can’t read aloud. Open the app in Chrome or Safari to hear the stories.',
   voiceNone: 'No English voice on this device. Add one in its settings.',
   /** Marathi read by a Hindi voice. The other languages never borrow a voice. */
   voiceBorrowed: '',

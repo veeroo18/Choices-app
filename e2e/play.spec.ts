@@ -31,7 +31,6 @@ async function newPlayer(page: Page, age: string) {
   await parent.or(callMe).waitFor();
   if (await parent.isVisible()) await parent.click();
   await callMe.click();
-  await button(page, 'Skip').click();
   await button(page, /^(Let’s go!|Start my first story)$/).click();
   await button(page, 'Leave the story').click();
   await page.locator('.stories').waitFor();
@@ -128,7 +127,8 @@ test('a reading voice is chosen by ear in the settings, and then used in the sto
   await page.getByRole('link', { name: 'Stories' }).click();
   await page.locator('.story-start').click();
   await button(page, 'Read aloud').click();
-  expect(await last()).toMatchObject({ lang: 'en-GB', text: expect.stringContaining('the ringing phone') });
+  // A moment later, because a voice that was just stopped can swallow new words.
+  await expect.poll(last).toMatchObject({ lang: 'en-GB', text: expect.stringContaining('the ringing phone') });
 });
 
 test('a voice on the device takes over when an online voice does not answer', async ({ page }) => {
@@ -321,7 +321,6 @@ test('each age keeps its own progress, and everything can be deleted', async ({ 
   await page.getByRole('button', { name: 'Change', exact: true }).click();
   await button(page, '41 to 75').click();
   await button(page, 'Yes, sure!').click();
-  await button(page, 'Skip').click();
   await button(page, /^(Let’s go!|Start my first story)$/).click();
   await button(page, 'Leave the story').click();
   await page.getByRole('link', { name: 'Settings' }).click();
@@ -330,7 +329,6 @@ test('each age keeps its own progress, and everything can be deleted', async ({ 
   await button(page, 'Continue in English').click();
   await button(page, '18 to 40').click();
   await button(page, 'Yes, sure!').click();
-  await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: /^Welcome, / })).toBeFocused();
 });
 
@@ -443,7 +441,6 @@ test('a grown-up answers before a child moves to the adult stories', async ({ pa
   await page.getByRole('textbox').fill(String(a * b));
   await button(page, 'Next').click();
   await button(page, 'Yes, sure!').click();
-  await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: /^Welcome, / })).toBeFocused();
 });
 
@@ -506,7 +503,6 @@ test('a pet name is suggested, replaced by an own one, and changed in the settin
   await expect(button(page, /^Call me/)).toBeDisabled();
   await page.getByRole('textbox').fill('cutepuppy94');
   await button(page, 'Call me cutepuppy94').click();
-  await button(page, 'Skip').click();
   await button(page, /^(Let’s go!|Start my first story)$/).click();
   await button(page, 'Leave the story').click();
   await expect(page.getByText('Hi, cutepuppy94')).toBeVisible();
@@ -563,12 +559,6 @@ test('a new player is greeted, goes straight into the first story with help, and
   await button(page, 'Call me CalmBanyan').click();
 
   const step = page.getByRole('img', { name: /^Step / });
-  await expect(page.getByRole('heading', { name: 'Play here. Choose well out there.' })).toBeFocused();
-  await button(page, 'Next').click();
-  await expect(page.getByRole('heading', { name: 'CalmBanyan, try a swipe' })).toBeFocused();
-  await swipe(page, 40);
-  await expect(step).toHaveAccessibleName('Step 2 of 2');
-  await swipe(page, 250);
   await expect(page.getByRole('heading', { name: 'Welcome, CalmBanyan!' })).toBeFocused();
   await button(page, 'Start my first story').click();
 
@@ -599,7 +589,10 @@ test('a new player is greeted, goes straight into the first story with help, and
   await button(page, 'Next').click();
   await expect(page.getByRole('heading', { name: 'A story is like real life' })).toBeFocused();
   await button(page, 'Next').click();
-  await button(page, 'Evenings').press('Enter');
+  await expect(page.getByRole('heading', { name: 'CalmBanyan, try a swipe' })).toBeFocused();
+  await swipe(page, 40);
+  await expect(step).toHaveAccessibleName('Step 3 of 5');
+  await swipe(page, 250);
   await expect(page.getByRole('heading', { name: 'There’s no wrong side' })).toBeFocused();
   await button(page, 'Next').click();
   await button(page, 'Done').click();
@@ -658,4 +651,53 @@ test('a card is read as a talk, and someone who takes their time gets a friendly
   await spoken();
   await page.clock.runFor(120_000);
   expect(await spoken()).toEqual([]);
+});
+
+test('8 to 12: small fingers may miss a button, slide on it or hold it', async ({ page }) => {
+  await button(page, 'Continue in English').click();
+  await button(page, '8 to 12').click();
+  await button(page, 'I’m a parent or guardian').click();
+  await button(page, 'Yes, sure!').click();
+  // No page to read in between.
+  await expect(page.getByRole('heading', { name: /^Yay! Hello, / })).toBeFocused();
+  const fresh = () => expect(page.locator('[data-fresh]')).toHaveCount(0);
+  const box = async (name: string) => {
+    await fresh();
+    await page.waitForTimeout(400);
+    return (await button(page, name).boundingBox())!;
+  };
+
+  // On the face: nothing opens, and the button hops.
+  await fresh();
+  const face = (await page.locator('.hello-page .buddy').boundingBox())!;
+  await page.touchscreen.tap(face.x + face.width / 2, face.y + face.height / 2);
+  expect(await button(page, 'Let’s go!').evaluate((b) => b.getAnimations().length)).toBeGreaterThan(0);
+  await expect(button(page, 'Let’s go!')).toBeVisible();
+
+  // Just above the button.
+  let { x, y, width, height } = await box('Let’s go!');
+  await page.touchscreen.tap(x + width / 2, y - 15);
+  await expect(page.getByRole('heading', { name: 'The secret level' })).toBeFocused();
+
+  // A finger that slides sideways over the button, and one that rests on it.
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  ({ x, y, width, height } = await box('Start'));
+  await touch('touchStart', [{ x: x + 60, y: y + height / 2 }]);
+  for (let i = 1; i <= 5; i++) await touch('touchMove', [{ x: x + 60 + i * 12, y: y + height / 2 }]);
+  await touch('touchEnd', []);
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 1 of 5');
+  await expect(page.locator('.choices')).toBeVisible();
+
+  const answer = page.locator('.choices button').first();
+  await fresh();
+  await page.waitForTimeout(400);
+  ({ x, y, width, height } = (await answer.boundingBox())!);
+  await touch('touchStart', [{ x: x + 50, y: y + height / 2 }]);
+  await page.waitForTimeout(1200);
+  await touch('touchEnd', []);
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
+  await page.waitForTimeout(600);
+  await expect(swipesMade(page)).toHaveAccessibleName('Swipe 2 of 5');
 });

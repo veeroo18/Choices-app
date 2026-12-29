@@ -37,7 +37,6 @@ async function open(page: Page, age: string) {
   await own.click();
   await page.getByRole('textbox').fill(PET_NAME);
   await button(page, `Call me ${PET_NAME}`).click();
-  await button(page, 'Skip').click();
   await button(page, /^(Let’s go!|Start my first story)$/).click();
   await button(page, 'Leave the story').click();
   await page.locator('.stories').or(asks(page)).first().waitFor();

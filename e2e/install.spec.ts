@@ -8,7 +8,6 @@ async function setUp(page: Page) {
   await button(page, 'Continue in English').click();
   await button(page, '18 to 40').click();
   await button(page, 'Yes, sure!').click();
-  await button(page, 'Skip').click();
   await button(page, /^(Let’s go!|Start my first story)$/).click();
   await button(page, 'Leave the story').click();
   await page.locator('.stories').waitFor();

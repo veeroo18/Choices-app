@@ -12,7 +12,6 @@ async function setUp(page: Page, age: string) {
   if (await parent.isVisible()) await page.locator('.bottom .main').click();
   await name.waitFor();
   await page.locator('.bottom .main').click();
-  await page.locator('.guide .skip').click();
   await page.locator('.hello-page .main').click();
   await page.locator('.bar .icon-button').first().click();
   await page.locator('.stories').waitFor();

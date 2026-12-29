@@ -48,11 +48,17 @@ function setCurrent(reading: typeof current) {
   listeners.forEach((listener) => listener());
 }
 
+let stoppedAt = -Infinity;
+
 export function hush() {
   if (!canSpeak) return;
   setCurrent(null);
+  if (speechSynthesis.speaking || speechSynthesis.pending) stoppedAt = performance.now();
   speechSynthesis.cancel();
 }
+
+/** True while something is read aloud, so that other sounds can stay below it. */
+export const isReading = () => current !== null;
 
 /**
  * The only way anything is read aloud, so recorded stories can be added here. Each part is said
@@ -60,7 +66,6 @@ export function hush() {
  */
 export function say(text: string | string[], listener: Listener) {
   if (!canSpeak) return;
-  const busy = speechSynthesis.speaking || speechSynthesis.pending;
   hush();
   const reading: NonNullable<typeof current> = {};
   setCurrent(reading);
@@ -68,7 +73,8 @@ export function say(text: string | string[], listener: Listener) {
     whenListed(() => {
       if (current === reading) read([text].flat(), listener, reading);
     });
-  if (busy) setTimeout(start, AFTER_STOP_MS);
+  // The page before may have been stopped by itself just now.
+  if (performance.now() - stoppedAt < AFTER_STOP_MS) setTimeout(start, AFTER_STOP_MS);
   else start();
 }
 

@@ -20,6 +20,7 @@ import { Story } from './Story';
 import { Talk } from './Talk';
 import { TextContext, textIn } from './text';
 import { useDevanagari } from './devanagari';
+import { useEasyTaps } from './useEasyTaps';
 import { useFreshScreen } from './useFreshScreen';
 import { go, useRoute } from './useRoute';
 import { useTaps } from './useSounds';
@@ -42,6 +43,7 @@ export function App({ store }: { store: ProgressStore }) {
   useReleases(age, progress?.language, route === 'story');
   const listening = age ?? progress?.lastAge ?? null;
   useTaps(listening ?? '18-40', listening ? progress?.players[listening] : undefined);
+  useEasyTaps(age);
   const shared = useSharing(progress, today, route, store);
   const unasked = player ? shared.filter((s) => !player.asked.includes(s)) : [];
 

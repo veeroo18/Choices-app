@@ -27,7 +27,6 @@ async function start(page: Page) {
   await page.getByRole('button', { name: 'Continue in English' }).click();
   await page.getByRole('button', { name: '18 to 40' }).click();
   await page.getByRole('button', { name: 'Yes, sure!' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Start my first story' }).click();
   await page.getByRole('button', { name: 'Leave the story' }).click();
 }
