@@ -53,6 +53,8 @@ test('a story without a translation says so, and plays in English with an Englis
       ['mr_IN', 'en_IN'].map((lang) => ({ name: lang, lang, voiceURI: lang, localService: true, default: false }));
     Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set() {} });
     speechSynthesis.speak = ({ text, lang }) => void spoken.push({ text, lang });
+    // This voice never ends its first sentence. The first opening line names the story in it, and others greet first.
+    Math.random = () => 0;
   });
   const last = () => page.evaluate(() => (window as unknown as { spoken: object[] }).spoken.at(-1));
   await page.goto('/');
