@@ -59,7 +59,8 @@ test('a story without a translation says so, and plays in English with an Englis
   await button(page, 'मराठी').click();
   await setUp(page, '8-12');
   await page.locator('.story-start').click();
-  await expect.poll(last).toMatchObject({ lang: 'mr-IN', text: expect.stringContaining('गुप्त लेव्हल') });
+  // The first sentence, which this voice never ends. Two of the openings greet the player before they name the story.
+  await expect.poll(last).toMatchObject({ lang: 'mr-IN', text: expect.stringMatching(/गुप्त लेव्हल|^तयार, .+\?$|^हाय .+!$/) });
   await button(page, 'गोष्टीतून बाहेर पडा').click();
 
   await button(page, 'पुढचा आठवडा आत्ता उघडा').click();
