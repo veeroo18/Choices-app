@@ -21,6 +21,21 @@
           "next": "2b"
         }
       },
+      "3": {
+        "skill": "notice",
+        "text": "CometCat writes, \"Let's chat in a new app. Don't tell your parents. It's our secret.\"",
+        "left": {
+          "label": "Go to the new app",
+          "result": "In the new app, no one else could see what CometCat wrote.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Stop and tell a grown-up",
+          "result": "You told a grown-up. That was the best move in the game!",
+          "next": "4b",
+          "safer": true
+        }
+      },
       "2a": {
         "skill": "check",
         "text": "CometCat says, \"Type your password here. Then the secret level opens!\" The page looks real.",
@@ -49,21 +64,6 @@
           "label": "Send a photo",
           "result": "You sent a photo. You can't take it back. A grown-up helped you report it.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "notice",
-        "text": "CometCat writes, \"Let's chat in a new app. Don't tell your parents. It's our secret.\"",
-        "left": {
-          "label": "Go to the new app",
-          "result": "In the new app, no one else could see what CometCat wrote.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Stop and tell a grown-up",
-          "result": "You told a grown-up. That was the best move in the game!",
-          "next": "4b",
-          "safer": true
         }
       },
       "4a": {
@@ -130,26 +130,41 @@
     "ageSet": "8-12",
     "subject": "cyber-security",
     "title": "The free coins",
-    "opening": "You and Anaya love Block Harbor. You want a dragon for your island, but it costs 5,000 coins. You have 300. Papa's old phone is your game phone.",
+    "opening": "You and Anaya play a building game. You want a dragon in the game. It costs 5,000 coins. You have 300. You play on Papa's old phone.",
     "cards": {
       "1": {
         "skill": "check",
-        "text": "A video says, \"Get free coins! Just install my app.\" It has lots of hearts under it.",
+        "text": "A video says, \"Get free coins! Just get my app.\" The video has many, many hearts.",
         "left": {
-          "label": "Install the app",
-          "result": "You installed an app from a stranger's video. Papa found it that evening, and you deleted it together.",
+          "label": "Get the app",
+          "result": "You got an app from a stranger. Papa saw it that evening. You deleted it together.",
           "next": "2a"
         },
         "right": {
           "label": "Show Anaya first",
-          "result": "You showed Anaya before you tapped. Two people notice more than one.",
+          "result": "You asked Anaya first. Two people see more than one.",
           "next": "2b",
+          "safer": true
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "A player writes, \"Want 5,000 coins? Send me the OTP from your papa's phone.\" An OTP is a number that comes in a message.",
+        "left": {
+          "label": "Send the number",
+          "result": "You sent the OTP. With it, someone can take money. Papa had to call the bank.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask Papa about it",
+          "result": "You asked Papa. He said, \"An OTP is like a key. We never give it away.\"",
+          "next": "4b",
           "safer": true
         }
       },
       "2a": {
         "skill": "notice",
-        "text": "The app wants to see your photos, your contacts and your messages. \"Tap yes for coins!\" it says.",
+        "text": "The app wants to see your photos and read your messages. \"Tap yes to get coins!\" it says.",
         "left": {
           "label": "Tap no and close it",
           "result": "You said no. A coin app does not need to read your messages.",
@@ -158,90 +173,75 @@
         },
         "right": {
           "label": "Tap yes",
-          "result": "You tapped yes. No coins came, but lots of adverts did.",
+          "result": "You tapped yes. You got no coins. You got lots of ads.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "check",
-        "text": "Anaya says, \"My friend tried that. The coins never came.\" You look at the hearts again.",
+        "text": "Anaya says, \"My friend tried it. She got no coins.\" You look at all the hearts again.",
         "left": {
-          "label": "Hearts can be faked",
-          "result": "You worked out that a lot of hearts does not make something true.",
+          "label": "\"Hearts can be fake\"",
+          "result": "You got it! Many hearts do not make a thing true.",
           "next": "3"
         },
         "right": {
-          "label": "Maybe she did it wrong",
-          "result": "You kept hoping. It is hard to stop wanting a dragon.",
+          "label": "\"Maybe she did it wrong\"",
+          "result": "You still hoped for free coins. You really want that dragon!",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "widen",
-        "text": "Now a player writes, \"I'll give you 5,000 coins. I just need the OTP that comes to your papa's phone.\"",
-        "left": {
-          "label": "Send the number",
-          "result": "You sent the OTP. That number can open an account or move money, so Papa had to call the bank.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Ask Papa about it",
-          "result": "You asked Papa. He said that an OTP is like a key, and keys stay at home.",
-          "next": "4b",
-          "safer": true
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "The player is gone, and there are no coins. Your heart beats fast. Papa is in the kitchen.",
+        "text": "The player is gone. You got no coins. Your heart beats fast. Papa is in the kitchen.",
         "left": {
-          "label": "Tell Papa right now",
-          "result": "You told Papa straight away. That was the hardest part, and it helped the most.",
+          "label": "Tell Papa now",
+          "result": "You told Papa right away. That was hard. It helped the most!",
           "next": "ending-1",
           "safer": true
         },
         "right": {
           "label": "Wait until dinner",
-          "result": "You waited. The game was no fun, because you kept thinking about it.",
+          "result": "You waited. The game was no fun. You kept thinking about it.",
           "next": "ending-2"
         },
-        "pause": "What will feel better in one hour: telling, or waiting?"
+        "pause": "What will make you feel better: telling, or waiting?"
       },
       "4b": {
         "skill": "weigh",
-        "text": "Papa says thank you for asking. You still want the dragon. You could collect coins, or draw your own dragon.",
+        "text": "Papa says, \"Thank you for asking me!\" You still want a dragon. You can collect coins, or draw a dragon.",
         "left": {
-          "label": "Collect coins every day",
-          "result": "You played a little each day. The dragon got closer, coin by coin.",
+          "label": "Collect coins",
+          "result": "You played a little each day. You got more and more coins.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Draw your own dragon",
-          "result": "You drew a dragon with six legs. No shop has one like it.",
+          "label": "Draw a dragon",
+          "result": "You drew a dragon with six legs. No shop has one like it!",
           "next": "ending-4"
         },
-        "pause": "Do you want to have the dragon, or do you want to do something with dragons?"
+        "pause": "Do you want to have a dragon, or make one?"
       }
     },
     "endings": {
       "ending-1": {
         "title": "Papa's quick call",
-        "text": "Papa calls the bank, and they lock the account in time. \"You told me fast,\" he says. \"That was brave.\" Then you check the whole phone together."
+        "text": "Papa calls the bank. The money is safe. \"You told me fast,\" he says. \"That was brave!\" Then you check the phone together."
       },
       "ending-2": {
         "title": "A long dinner",
-        "text": "You tell Papa over the dal. He calls the bank at once. Some money has gone, and he reports it. He isn't angry with you. He says, \"Next time, run to me. Even if I'm cooking.\""
+        "text": "You tell Papa at dinner. He calls the bank and reports it. Some money is gone. Papa is not angry with you. He says, \"Next time, run to me. Even when I am cooking!\""
       },
       "ending-3": {
         "title": "Dragon day",
-        "text": "It takes three weeks. When the dragon lands on your island, Anaya is there to see it. You know how you got it, and nobody tricked you."
+        "text": "It takes three weeks. Then you get the dragon! Anaya is there to see it. You did it yourself, and no one tricked you."
       },
       "ending-4": {
         "title": "The six-legged dragon",
-        "text": "You hang the drawing over your bed. Anaya wants one too, with wings like a parrot. By Sunday, there is a whole family of dragons on the wall."
+        "text": "You hang the dragon over your bed. Anaya wants one too, with parrot wings. By Sunday, there are many dragons on the wall!"
       }
     },
-    "takeaway": "Free things that ask for a secret number are not free.",
+    "takeaway": "Never give a secret number to get a free gift.",
     "source": {
       "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
       "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"
@@ -255,115 +255,115 @@
     "ageSet": "8-12",
     "subject": "cyber-security",
     "title": "The scary message",
-    "opening": "Your class has a group on Mummy's phone. On Monday evening, it goes ping, ping, ping. Everyone is sending the same message.",
+    "opening": "Your class has a chat group on Mummy's phone. On Monday evening, it goes ping, ping, ping! Everyone sends the same message.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "\"A giant snake is loose near our school! Send this to 10 people or something bad will happen!!!\"",
+        "text": "\"A giant snake is near our school! Send this to 10 people, or something bad will happen!!!\"",
         "left": {
           "label": "Send it to 10 people",
-          "result": "You sent it on. Ten more families had a scary evening.",
+          "result": "You sent it. Ten more families got scared.",
           "next": "2a"
         },
         "right": {
           "label": "Read it again",
-          "result": "You read it again, slowly. It had lots of !!! but no name and no place.",
+          "result": "You read it slowly. It did not say who saw the snake, or where.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Your friend Meher calls. She is crying. She does not want to go to school tomorrow.",
+        "left": {
+          "label": "Ask a grown-up together",
+          "result": "You and Meher asked Mummy. Grown-ups can call the school.",
+          "next": "4a",
+          "safer": true
+        },
+        "right": {
+          "label": "Say, \"Don't be a baby\"",
+          "result": "Meher was still scared. Now she was sad too.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "check",
-        "text": "Your cousin writes back, \"Is it true? I'm scared to go to school.\" You don't know if it is true.",
+        "text": "Your cousin writes, \"Is it true? I'm scared to go to school.\" You don't know if it is true.",
         "left": {
-          "label": "\"I don't know. I'll check\"",
-          "result": "You told the truth. \"I don't know\" helped your cousin to calm down.",
+          "label": "\"I don't know. I'll ask.\"",
+          "result": "You told the truth. Your cousin felt a little better.",
           "next": "3"
         },
         "right": {
           "label": "\"Yes, everyone says so\"",
-          "result": "You said yes without knowing. Your cousin did not sleep well.",
+          "result": "You said yes, but you did not know. Your cousin did not sleep well.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "check",
-        "text": "There is a photo of a very big snake. Behind it, you see palm trees and the sea. Your town has no sea.",
+        "text": "There is a photo of a very big snake. You see the sea behind it. Your town has no sea.",
         "left": {
-          "label": "The photo is not from here",
-          "result": "You were a detective. The photo came from a different place.",
+          "label": "\"This is not our town\"",
+          "result": "You looked well, like a detective. The photo is from another place.",
           "next": "3"
         },
         "right": {
-          "label": "But it looks so real!",
-          "result": "The snake was real. It just wasn't anywhere near your school.",
+          "label": "\"But it looks so real!\"",
+          "result": "The snake was real. But it was not near your school.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "widen",
-        "text": "Meher calls you. She is crying. She doesn't want to come to school tomorrow.",
-        "left": {
-          "label": "Ask a grown-up with her",
-          "result": "You and Meher asked Mummy to find out. Grown-ups can call the school.",
-          "next": "4a",
-          "safer": true
-        },
-        "right": {
-          "label": "Tell her not to be a baby",
-          "result": "You told her not to be a baby. She was still scared, and now she was sad too.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "weigh",
-        "text": "The school says, \"There is no snake.\" The group is still full of the message. Mummy asks if you want to write something.",
+        "text": "The school says, \"There is no snake.\" But people still send the message. Mummy asks, \"Do you want to write to the group?\"",
         "left": {
-          "label": "Write what you found out",
+          "label": "Write the truth",
           "result": "You wrote, \"We asked the school. There is no snake.\" People stopped sending the message.",
           "next": "ending-1"
         },
         "right": {
-          "label": "Leave the group alone",
-          "result": "You left it. The message went around for one more day.",
+          "label": "Write nothing",
+          "result": "You wrote nothing. People sent the message for one more day.",
           "next": "ending-2"
         },
-        "pause": "Who is still scared because they don't know what you know?"
+        "pause": "Who is still scared?"
       },
       "4b": {
         "skill": "notice",
-        "text": "Meher puts the phone down. You feel bad. The message says that something bad will happen if you don't send it.",
+        "text": "Meher puts the phone down. You feel bad. And the message still scares you a little.",
         "left": {
           "label": "Call Meher back",
-          "result": "You called her back and said sorry. Then you were scared together, and that was easier.",
+          "result": "You called and said sorry. You were both scared. Together, it was easier.",
           "next": "ending-3"
         },
         "right": {
           "label": "Tell Mummy you're scared",
-          "result": "You told Mummy. It turned out that you were a little scared yourself.",
+          "result": "You told Mummy. It is okay to be scared. It helps to say it.",
           "next": "ending-4"
         },
-        "pause": "What are you feeling right now? What might Meher be feeling?"
+        "pause": "How do you feel? How does Meher feel?"
       }
     },
     "endings": {
       "ending-1": {
-        "title": "No snake today",
-        "text": "On Tuesday, the class laughs about the snake with the !!!. Your teacher asks how you found out. You say, \"We asked someone who knows.\""
+        "title": "No snake!",
+        "text": "On Tuesday, the class laughs about the snake. Your teacher asks, \"How did you find out?\" You say, \"We asked someone who knows.\""
       },
       "ending-2": {
         "title": "One more day",
-        "text": "On Tuesday, two children stay at home because of the snake. On Wednesday, the teacher tells the class that it was a made-up story. Next time, you might write a small message."
+        "text": "On Tuesday, two children stay at home. They are scared of the snake. On Wednesday, the teacher says, \"There was no snake.\" Next time, you can write a small message."
       },
       "ending-3": {
         "title": "Two on the phone",
-        "text": "You and Meher stay on the phone until Mummy has called the school. There is no snake. Meher draws one for you anyway. It is wearing your school tie."
+        "text": "You and Meher stay on the phone. Mummy asks the school. There is no snake! Meher draws a funny snake for you. It wears your school tie."
       },
       "ending-4": {
-        "title": "Mummy and the map",
-        "text": "Mummy shows you on a map where the photo was taken. It is very far away. She calls Meher's mother too. Nothing bad happens when you don't send the message on."
+        "title": "Mummy's map",
+        "text": "Mummy shows you a map. The snake photo is from a place far away. She calls Meher's mother too. No one sends the message now, and nothing bad happens."
       }
     },
-    "takeaway": "If a message wants you to be scared and quick, slow down and ask.",
+    "takeaway": "Does a message scare you? Stop, and ask a grown-up.",
     "source": {
       "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
       "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"
@@ -377,117 +377,117 @@
     "ageSet": "8-12",
     "subject": "cyber-security",
     "title": "The dance video",
-    "opening": "You and Anaya have made up a dance. You filmed it in front of your house, in your school uniforms. It is really good.",
+    "opening": "You and Anaya made a dance. You filmed it in front of your house. You both wore your school uniforms. It is really good!",
     "cards": {
       "1": {
         "skill": "weigh",
-        "text": "Anaya says, \"Let's put it online! Everybody can see it!\" Your thumb is over the button.",
+        "text": "Anaya says, \"Let's put it online! Everyone can see it!\" Your finger is near the button.",
         "left": {
           "label": "Post it now",
-          "result": "You posted it. In a few minutes, people you didn't know could watch it.",
+          "result": "You posted it. Soon, people you don't know could watch it.",
           "next": "2a"
         },
         "right": {
-          "label": "Watch it once more",
+          "label": "Watch it again first",
           "result": "You watched it again. This time, you looked at what was behind you.",
           "next": "2b"
         }
       },
-      "2a": {
-        "skill": "notice",
-        "text": "A person you don't know writes, \"Nice dance! Is that your house?\" You feel proud and a bit strange.",
-        "left": {
-          "label": "Don't answer",
-          "result": "You did not answer. A stranger does not need to know which house is yours.",
-          "next": "3",
-          "safer": true
-        },
-        "right": {
-          "label": "Write \"Yes!\"",
-          "result": "You said yes. Now a stranger knew something about where you live.",
-          "next": "3"
-        }
-      },
-      "2b": {
-        "skill": "check",
-        "text": "You press stop. You can read your school's name on the uniform. You can see the number of your house.",
-        "left": {
-          "label": "Those are clues",
-          "result": "You found two clues. Together, they tell people where to find you.",
-          "next": "3"
-        },
-        "right": {
-          "label": "Nobody looks at that",
-          "result": "Most people only watch the dance. But anyone can press stop, like you did.",
-          "next": "3"
-        }
-      },
       "3": {
         "skill": "widen",
-        "text": "You want people to see the dance. You don't want strangers to know where you live. Anaya is waiting.",
+        "text": "You want people to see the dance. But you don't want strangers to know your house. Anaya is waiting.",
         "left": {
           "label": "Make a new, safe video",
-          "result": "You swapped it for a new one: other clothes, a plain wall, and a grown-up who knows.",
+          "result": "You used a new video: other clothes, a plain wall, and a grown-up to help.",
           "next": "4a",
           "safer": true
         },
         "right": {
           "label": "Use the first video",
-          "result": "You went with the first video. The clues were online with it.",
+          "result": "You used the first video. Everyone could see the clues.",
           "next": "4b"
+        }
+      },
+      "2a": {
+        "skill": "notice",
+        "text": "Someone you don't know writes, \"Nice dance! Is that your house?\" You feel happy, and a bit strange.",
+        "left": {
+          "label": "Don't answer",
+          "result": "You did not answer. A stranger does not need to know where you live.",
+          "next": "3",
+          "safer": true
+        },
+        "right": {
+          "label": "Write \"Yes!\"",
+          "result": "You said yes. Now a stranger knows which house is yours.",
+          "next": "3"
+        }
+      },
+      "2b": {
+        "skill": "check",
+        "text": "You stop the video. You can read your school's name on your clothes. You can see your house number.",
+        "left": {
+          "label": "\"These are clues!\"",
+          "result": "You found two clues. They tell people where to find you.",
+          "next": "3"
+        },
+        "right": {
+          "label": "\"No one looks at that\"",
+          "result": "Most people just watch the dance. But anyone can stop the video and look.",
+          "next": "3"
         }
       },
       "4a": {
         "skill": "weigh",
-        "text": "Mummy likes the plan. \"Who should see it?\" she asks. \"Everybody, or our family group?\"",
+        "text": "Mummy likes the new video. \"Who should see it?\" she asks. \"Everyone, or just our family?\"",
         "left": {
-          "label": "Our family group",
-          "result": "You sent it to the family. Every single person who saw it knew your name.",
+          "label": "Just our family",
+          "result": "You sent it to your family. They all know you and love you.",
           "next": "ending-1"
         },
         "right": {
-          "label": "Everybody, with no names",
-          "result": "Mummy posted it on her account, with no names in it. She read the comments first.",
+          "label": "Everyone, with no names",
+          "result": "Mummy posted it from her account. She wrote no names. She read the comments first.",
           "next": "ending-2"
         },
-        "pause": "Whose claps would make you the happiest?"
+        "pause": "Whose claps will make you the happiest?"
       },
       "4b": {
         "skill": "notice",
         "text": "The next day, there are 40 new comments. One says, \"I know your school. See you there!\"",
         "left": {
-          "label": "Show Mummy the comment",
-          "result": "You showed Mummy. She was glad that you did, and she knew what to do.",
+          "label": "Show Mummy",
+          "result": "You showed Mummy. She was glad. She knew what to do.",
           "next": "ending-3",
           "safer": true
         },
         "right": {
           "label": "Turn off the phone",
-          "result": "You turned off the phone. The comment was still there when you turned it on again.",
+          "result": "You turned off the phone. But the comment was still there.",
           "next": "ending-4"
         },
-        "pause": "Is this something for you to solve, or for a grown-up?"
+        "pause": "Can you fix this alone, or do you need a grown-up?"
       }
     },
     "endings": {
       "ending-1": {
-        "title": "Nani's big clap",
-        "text": "Nani calls from her village. She wants to see the dance again and again. At the next family wedding, 30 people know the steps."
+        "title": "Nani claps",
+        "text": "Nani calls from her village. She watches the dance again and again. At the next family wedding, 30 people dance it with you!"
       },
       "ending-2": {
         "title": "The plain wall",
-        "text": "Strangers write, \"Great moves!\" Nobody can write, \"Nice house!\" Anaya already has an idea for the next dance. It needs two umbrellas."
+        "text": "People write, \"Great dance!\" No one can see your house or your school. Anaya has an idea for the next dance. It needs two umbrellas!"
       },
       "ending-3": {
-        "title": "Gone from the net",
-        "text": "Mummy takes the video down and reports the comment. She tells your teacher too. Then she films you both at a plain wall, in funny hats. That one goes to the family."
+        "title": "The video is gone",
+        "text": "Mummy takes the video down. She reports the comment and tells your teacher. Then she films you both again, in funny hats. This video is only for the family."
       },
       "ending-4": {
         "title": "Two days later",
-        "text": "The comment worries you for two days. Then Anaya tells Mummy, and Mummy takes the video down. \"You can show me anything,\" she says. \"I won't be angry.\""
+        "text": "You worry for two days. Then Anaya tells Mummy. Mummy takes the video down. \"You can always show me,\" she says. \"I won't be angry.\""
       }
     },
-    "takeaway": "Before you post, press stop and look for clues.",
+    "takeaway": "Before you post a video, stop and look for clues.",
     "source": {
       "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
       "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"
@@ -501,25 +501,39 @@
     "ageSet": "8-12",
     "subject": "finances",
     "title": "The dragon kite",
-    "opening": "It is almost Makar Sankranti, and on Saturday everyone will fly kites. You want the big red dragon kite. It costs ₹400, and you have ₹200 in a jar. Tara is your big sister.",
+    "opening": "Soon it is Makar Sankranti! On Saturday, everyone will fly kites. You want the big red dragon kite. It costs ₹400. You have ₹200 in a jar. Tara is your big sister.",
     "cards": {
       "1": {
         "skill": "weigh",
-        "text": "On the way home, you pass the sweet shop. They have fresh til laddoos, your favourite. A small box costs ₹60.",
+        "text": "You walk past the sweet shop. It has fresh til laddoos. You love them! A small box costs ₹60.",
         "left": {
           "label": "Buy the laddoos",
-          "result": "The laddoos were gone by dinner. Your jar went down to ₹140.",
+          "result": "By dinner, all the laddoos were gone. Now you had ₹140 in the jar.",
           "next": "2a"
         },
         "right": {
           "label": "Walk past",
-          "result": "You walked past the laddoos. It was hard for one minute, and your jar stayed at ₹200.",
+          "result": "You walked past. It was hard for one minute. You still had ₹200.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "It is Thursday. You do not have enough money for the red kite.",
+        "left": {
+          "label": "Borrow money from Tara",
+          "result": "Tara gave you money. She gets your pocket money for four weeks.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Find another way",
+          "result": "You found two other ways: earn some money, or make a kite.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "notice",
-        "text": "The laddoos were great. Now everyone in class has a light-up spinning top, and you want one too. It costs ₹50.",
+        "text": "The laddoos were yummy! Now everyone in class has a top with lights. You want one too. It costs ₹50.",
         "left": {
           "label": "Buy the top",
           "result": "You bought the top. You played with it for two days.",
@@ -527,213 +541,199 @@
         },
         "right": {
           "label": "Wait a few days",
-          "result": "You waited. By Friday, you had stopped thinking about the top.",
+          "result": "You waited. By Friday, you did not think about the top any more.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "check",
-        "text": "An advert says, \"Best kite in India! Only today!\" It costs ₹700.",
+        "text": "An ad says, \"The best kite in India! Only today!\" It costs ₹700.",
         "left": {
           "label": "Ask Tara about it",
-          "result": "You and Tara saw the same \"only today\" advert the next day too.",
+          "result": "The next day, you and Tara saw the same ad. It still said, \"Only today!\"",
           "next": "3"
         },
         "right": {
           "label": "Ask to buy it now",
-          "result": "You asked for it right away. Papa said, \"Let's look tomorrow.\" The offer was still there.",
+          "result": "You asked for it. Papa said, \"Let's look tomorrow.\" The next day, the kite was still there.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "widen",
-        "text": "It is Thursday. There is not enough in the jar for the kite.",
-        "left": {
-          "label": "Borrow from Tara",
-          "result": "You borrowed from Tara. You promised her your pocket money for four weeks.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Look for another way",
-          "result": "You looked for a third way. You found two: earn some money, or make a kite.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "weigh",
-        "text": "It is Friday. You have the money from Tara in your hand. Dev asks if you want to share one kite and pay half each.",
-        "pause": "What will be nice on Saturday? What will be nice in three weeks?",
+        "text": "It is Friday. You have Tara's money in your hand. Your friend Dev says, \"Let's buy one kite together. We each pay half.\"",
+        "pause": "What will make you happy on Saturday? And in three weeks?",
         "left": {
           "label": "Share with Dev",
-          "result": "You shared the kite. You gave half the money back to Tara the same day.",
+          "result": "You shared one kite. You gave half of the money back to Tara the same day.",
           "next": "ending-1"
         },
         "right": {
-          "label": "Buy your own",
-          "result": "You bought your own kite. For four weeks, your pocket money went to Tara.",
+          "label": "Buy your own kite",
+          "result": "You bought your own kite. For four weeks, Tara got your pocket money.",
           "next": "ending-2"
         }
       },
       "4b": {
         "skill": "widen",
-        "text": "It is Friday. You can clean Dada's scooter for ₹50, or build a kite with Tara from bamboo sticks and paper.",
-        "pause": "Do you want to own the red kite, or do you want to fly a kite on Saturday?",
+        "text": "It is Friday. You can clean Dada's scooter for ₹50. Or you can make a paper kite with Tara.",
+        "pause": "Do you want to own the red kite, or fly a kite on Saturday?",
         "left": {
           "label": "Clean the scooter",
-          "result": "You cleaned the scooter until it shone. The ₹50 went into the jar for the next kite.",
+          "result": "You made the scooter shine. You put ₹50 in the jar for the next kite.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Build a kite",
-          "result": "You built a kite. You used two bamboo sticks, thin paper and a lot of glue.",
+          "label": "Make a kite",
+          "result": "You made a kite! You used two sticks, thin paper and lots of glue.",
           "next": "ending-4"
         }
       }
     },
     "endings": {
       "ending-1": {
-        "title": "Two on one string",
-        "text": "You and Dev take turns with the dragon kite all day. When you hold the string, Dev runs. You owe Tara a little, and you have a friend to fly with."
+        "title": "Two friends, one kite",
+        "text": "You and Dev fly the dragon kite all day. You hold the string, and Dev runs. Then it is Dev's turn. You still have to give Tara a little money."
       },
       "ending-2": {
         "title": "The red dragon flies",
-        "text": "The dragon kite is yours, and it flies higher than the water tanks. In week three, Tara gets your pocket money again. You think about whether it was worth it. Maybe it was!"
+        "text": "The dragon kite is yours! It flies very high. Three weeks later, Tara still gets your pocket money. Was it a good idea to buy the kite? Maybe yes!"
       },
       "ending-3": {
         "title": "Not this Saturday",
-        "text": "You go up to the terrace and hold the string of Dev's kite for a while. You keep saving, and a few weeks later, your jar is full. You buy the red dragon with your own money."
+        "text": "On Saturday, you help Dev fly his kite. You keep saving. After a few weeks, your jar is full. You buy the red dragon with your own money!"
       },
       "ending-4": {
         "title": "The paper bird",
-        "text": "Your kite is a bit wobbly. It falls down four times. The fifth time, it flies, and three kids ask you how you made it. The money in your jar is still there."
+        "text": "Your kite is a bit wobbly. It falls down four times. Then it flies! Three kids ask, \"How did you make it?\" And your money is still in the jar."
       }
     },
-    "takeaway": "Between \"buy it now\" and \"give up\" there is often a third way."
+    "takeaway": "Not enough money? Don't give up. Look for another way."
   },
   {
     "id": "8-12-finances-mela-money",
     "ageSet": "8-12",
     "subject": "finances",
     "title": "Money for the mela",
-    "opening": "The mela is here, with rides, games and jalebi. Papa gives you ₹200 and says, \"This is for the whole evening.\" Tara and Dev are with you.",
+    "opening": "The mela is here! There are rides, games and jalebi. Papa gives you ₹200. \"This is for the whole evening,\" he says. Tara and Dev come with you.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "Right at the gate, a man sells flashing glasses for ₹80. They look amazing. You have been here for one minute.",
+        "text": "At the gate, a man sells glasses with lights. They look so cool! They cost ₹80. You just got here.",
         "left": {
           "label": "Buy them now",
-          "result": "You bought the first thing you saw. The glasses flashed until Wednesday.",
+          "result": "You bought the first thing you saw. The lights worked until Wednesday.",
           "next": "2a"
         },
         "right": {
           "label": "Look around first",
-          "result": "You looked first. You found out what else there was, and what it cost.",
+          "result": "You looked first. Now you knew what was there, and what it cost.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "A man calls, \"Three rings for ₹30! Win this big teddy!\" A boy walks past with a very big teddy.",
+        "left": {
+          "label": "Try to win",
+          "result": "You tried. The rings were a bit too small for the bottles.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Watch five people play",
+          "result": "You watched five people. No one won a teddy.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "weigh",
-        "text": "You have ₹120 left. The big wheel costs ₹60. Jalebi costs ₹40. Dev wants to do both.",
+        "text": "You have ₹120 left. The big wheel costs ₹60. Jalebi costs ₹40. Dev wants both. What do you pick?",
         "left": {
           "label": "The big wheel",
-          "result": "You went on the big wheel. You could see your own roof from the top.",
+          "result": "You went up, up, up! You could see your own roof.",
           "next": "3"
         },
         "right": {
           "label": "The jalebi",
-          "result": "You had the jalebi. It was hot and sticky, and you shared it with Dev.",
+          "result": "You got hot, sticky jalebi. You shared it with Dev.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "widen",
-        "text": "You have seen everything. You want the big wheel, the jalebi, a bangle for Mummy and the glasses. That is ₹230.",
+        "text": "You want the big wheel, jalebi, a bangle for Mummy and the glasses. That costs ₹230. You have ₹200.",
         "left": {
-          "label": "Drop one thing",
-          "result": "You chose what to leave out. It is easier to do that before you start than at the end.",
+          "label": "Leave one thing out",
+          "result": "You picked what to leave out. That is easier at the start than at the end.",
           "next": "3"
         },
         "right": {
-          "label": "Start and see",
-          "result": "You started without a plan. The money went faster than you thought.",
+          "label": "Just start",
+          "result": "You had no plan. The money went very fast.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "check",
-        "text": "\"Three rings for ₹30! Win this giant teddy!\" says a man. A boy walks past with a very big teddy.",
-        "left": {
-          "label": "Try to win it",
-          "result": "You tried. The rings were just a bit too small for the bottles.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Watch five people play",
-          "result": "You watched five people. Not one of them won a teddy.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "You didn't win. \"So close!\" says the man. \"One more try?\" You still have a little money.",
+        "text": "You did not win. \"So close!\" says the man. \"Try again?\" You still have a little money.",
         "left": {
-          "label": "One more try",
-          "result": "You tried again. It was close again. It is made to feel close.",
+          "label": "Try again",
+          "result": "You tried again. It was close again. The game is made to feel that way.",
           "next": "ending-1"
         },
         "right": {
-          "label": "Stop here",
-          "result": "You stopped, even though it felt so close. That is hard to do.",
+          "label": "Stop now",
+          "result": "You stopped. That is hard when it feels so close!",
           "next": "ending-2"
         },
-        "pause": "What did the last try teach you about the next one?"
+        "pause": "You lost this time. What may happen next time?"
       },
       "4b": {
         "skill": "weigh",
-        "text": "You have about ₹50 left, and it is almost time to go. There is kulfi for you, or a bangle for Mummy.",
+        "text": "You have about ₹50 left. It is almost time to go home. You can buy a kulfi for you, or a bangle for Mummy.",
         "left": {
           "label": "Eat a kulfi",
-          "result": "You had a kulfi. It was cold and sweet, and it was yours.",
+          "result": "You ate a kulfi. It was cold and sweet. Yum!",
           "next": "ending-3"
         },
         "right": {
-          "label": "Get the bangle",
+          "label": "Buy the bangle",
           "result": "You bought the bangle. You were a bit hungry on the way home.",
           "next": "ending-4"
         },
-        "pause": "How will each one feel tonight? And tomorrow?"
+        "pause": "How will you feel tonight? And tomorrow?"
       }
     },
     "endings": {
       "ending-1": {
-        "title": "Empty pockets",
-        "text": "Your money is gone before the evening is. Tara lets you hold her candy floss. On the way home, you count what each thing cost. Next year, you want to look around first."
+        "title": "No money left",
+        "text": "Your money is gone, but the evening is not over. Tara shares her candy floss with you. Next year, you want to keep some money for the end."
       },
       "ending-2": {
-        "title": "Change in your pocket",
-        "text": "You walk past the man, and he is already calling someone else. You have a little money left. You put it in the jar at home. It makes a nice sound."
+        "title": "Money in your pocket",
+        "text": "You walk away. The man calls someone else. You still have a little money. At home, you put it in your jar. Clink!"
       },
       "ending-3": {
         "title": "Kulfi on your nose",
-        "text": "You eat the kulfi on the way home, and it drips on Dev's shoe. Everyone laughs. You had one of everything that you really wanted, and that was the plan."
+        "text": "You eat the kulfi on the way home. It drips on Dev's shoe! Everyone laughs. It was a good evening, with a sweet end."
       },
       "ending-4": {
-        "title": "Blue glass",
-        "text": "Mummy puts on the blue bangle at once. She wears it on Monday, and on Tuesday too. Tara gives you half of her last jalebi, because you didn't have any kulfi."
+        "title": "The blue bangle",
+        "text": "Mummy puts on the blue bangle. She wears it on Monday. She wears it on Tuesday too! Tara gives you half of her last jalebi."
       }
     },
-    "takeaway": "Look at everything first. Then choose what you want most."
+    "takeaway": "Look at everything first. Then pick what you want most."
   },
   {
     "id": "8-12-finances-extra-change",
     "ageSet": "8-12",
     "subject": "finances",
-    "title": "Too much change",
-    "opening": "Mummy sends you to Mr Khan's shop for milk and bread. Mr Khan is very busy. He gives you the bag and your change.",
+    "title": "Too much money",
+    "opening": "Mummy sends you to Mr Khan's shop for milk and bread. Mr Khan is very busy. He gives you the bag and some money back.",
     "cards": {
       "1": {
         "skill": "check",
-        "text": "Outside, you look at the money in your hand. It feels like a lot. You could count it, or just go home.",
+        "text": "Outside, you look at the money in your hand. It looks like a lot.",
         "left": {
           "label": "Count it",
           "result": "You counted it. Now you knew for sure.",
@@ -745,12 +745,26 @@
           "next": "2b"
         }
       },
+      "3": {
+        "skill": "weigh",
+        "text": "The ₹50 is Mr Khan's money. It is very hot today. There is a long line at his shop.",
+        "left": {
+          "label": "Take it back today",
+          "result": "You went back and waited in the line. It was hot, but you felt good.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Go another day",
+          "result": "You did not go that day. The ₹50 stayed in your pocket.",
+          "next": "4b"
+        }
+      },
       "2a": {
         "skill": "notice",
-        "text": "He gave you ₹50 too much. Nobody saw it. There is a comic in the window for ₹50.",
+        "text": "Mr Khan gave you ₹50 too much! No one saw it. You see a comic in the window. It costs ₹50.",
         "left": {
           "label": "Think about the comic",
-          "result": "You thought about the comic for a while. Thinking about it is not the same as doing it.",
+          "result": "You thought about the comic. It is okay to think about it. You did not buy it.",
           "next": "3"
         },
         "right": {
@@ -761,392 +775,378 @@
       },
       "2b": {
         "skill": "notice",
-        "text": "Mummy says, \"This is ₹50 too much.\" She looks at you. \"What do you think we should do?\"",
+        "text": "Mummy says, \"This is ₹50 too much.\" She looks at you. \"What should we do?\"",
         "left": {
-          "label": "\"He won't notice\"",
-          "result": "You said that he wouldn't notice. Mummy asked, \"And if he does?\"",
+          "label": "\"He won't know\"",
+          "result": "You said, \"He won't know.\" Mummy asked, \"And if he does?\"",
           "next": "3"
         },
         "right": {
           "label": "\"It's his money\"",
-          "result": "You said that it was his. Mummy smiled a very small smile.",
+          "result": "You said, \"It's his money.\" Mummy smiled a little.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "weigh",
-        "text": "It is Mr Khan's ₹50. It is a hot day, and there is a long queue in his shop.",
-        "left": {
-          "label": "Take it back today",
-          "result": "You went back and waited in the queue. Your shirt was wet, and your head was clear.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Go another day",
-          "result": "You put it off until another day. The ₹50 sat in your pocket and waited.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "widen",
-        "text": "Mr Khan is surprised. \"Take a toffee!\" he says. A lady behind you says, \"You should have kept the money!\"",
+        "text": "Mr Khan is surprised. \"Take a toffee!\" he says. A lady tells you, \"You should keep the money!\"",
         "left": {
           "label": "Tell her why you didn't",
-          "result": "You told her that it was his. She thought about it on her way out.",
+          "result": "You said, \"It is his money.\" She thought about it.",
           "next": "ending-1"
         },
         "right": {
           "label": "Just say thank you",
-          "result": "You took the toffee and said thank you. You didn't have to explain.",
+          "result": "You took the toffee and said thank you. You did not have to tell her why.",
           "next": "ending-2"
         },
-        "pause": "Do you need her to agree with you?"
+        "pause": "Does she have to agree with you?"
       },
       "4b": {
         "skill": "notice",
-        "text": "Three days later, you are in the shop again. Mr Khan tells Mummy that his money was wrong on Monday. He had to pay it himself.",
+        "text": "Three days later, you are at the shop with Mummy. Mr Khan says, \"On Monday, some money was missing. I had to pay it myself.\"",
         "left": {
           "label": "Give it to him now",
-          "result": "You gave him the ₹50 and said sorry for the wait. Your ears went red.",
+          "result": "You gave him the ₹50. You said, \"Sorry I am late.\" Your ears went red.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Put it on the shelf quietly",
-          "result": "You left the ₹50 next to the biscuits. He found it, but he never knew how it got there.",
+          "label": "Leave it on the shelf",
+          "result": "You put the ₹50 by the biscuits. He found it. He did not know it was you.",
           "next": "ending-4"
         },
-        "pause": "What do you want him to know?"
+        "pause": "What do you want Mr Khan to know?"
       }
     },
     "endings": {
       "ending-1": {
-        "title": "The reason",
-        "text": "The lady comes back a week later. She tells Mr Khan that he gave her too much change. He gives her a toffee as well. You see it, and you grin."
+        "title": "The lady comes back",
+        "text": "A week later, the lady comes back. She tells Mr Khan, \"You gave me too much money!\" He gives her a toffee too. You see it and smile."
       },
       "ending-2": {
         "title": "Orange toffee",
-        "text": "The toffee is orange, and it lasts until you get home. From now on, Mr Khan knows your name. Sometimes he asks you how school was."
+        "text": "The toffee is orange and sweet. Now Mr Khan knows your name. Sometimes he asks, \"How was school?\""
       },
       "ending-3": {
         "title": "Red ears",
-        "text": "\"I was wondering about that!\" says Mr Khan. He isn't angry. \"It takes courage to come late,\" he says. Your pocket feels lighter all the way home."
+        "text": "\"So that is where it was!\" says Mr Khan. He is not angry. \"You were brave to tell me,\" he says. You feel good all the way home."
       },
       "ending-4": {
-        "title": "The biscuit mystery",
-        "text": "Mr Khan tells everyone about the money by the biscuits. \"Magic!\" he says. You are glad that he has it back. You also wish that you could tell him."
+        "title": "Biscuit magic",
+        "text": "Mr Khan tells everyone about the money by the biscuits. \"Magic!\" he says. You are glad he has it back. But you wish you could tell him."
       }
     },
-    "takeaway": "Ask yourself whose money it is. Then you know what to do."
+    "takeaway": "Ask, \"Whose money is it?\" Then you know what to do."
   },
   {
     "id": "8-12-finances-dadis-gift",
     "ageSet": "8-12",
     "subject": "finances",
     "title": "A gift for Dadi",
-    "opening": "Dadi turns 70 on Sunday. You and Tara want to give her something special. Together, you have ₹300.",
+    "opening": "Dadi turns 70 on Sunday! You and your sister Tara want to give her a gift. Together, you have ₹300.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "Tara wants to buy a big vase. You want to buy a card that plays music. You both talk at the same time.",
+        "text": "Tara wants to buy a big flower vase. You want to buy a card that plays music. You both talk at the same time!",
         "left": {
-          "label": "Say why yours is better",
-          "result": "You told Tara why your idea was better. She did the same, only louder.",
+          "label": "Say yours is better",
+          "result": "You said, \"Mine is better!\" Tara said it too, only louder.",
           "next": "2a"
         },
         "right": {
           "label": "Ask what Dadi likes",
-          "result": "You stopped and asked what Dadi likes. That was a different question.",
+          "result": "You asked, \"What does Dadi like?\" That was a new question.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "You see a gold photo frame in a shop. It costs ₹300. That is all your money. Tara says, \"Or we can make something.\"",
+        "left": {
+          "label": "Buy the gold frame",
+          "result": "You bought the frame. It was shiny. Now your money was gone.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Make something",
+          "result": "You made something. It took all Saturday. It did not cost much.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "widen",
-        "text": "Tara folds her arms. You fold your arms. The vase costs ₹280, and the card costs ₹150.",
+        "text": "Tara is angry. You are angry too. The vase costs ₹280. The card costs ₹150.",
         "left": {
-          "label": "Buy one each",
-          "result": "You worked it out. Both together cost ₹430, and you only had ₹300.",
+          "label": "Buy both",
+          "result": "You added it up. Both cost ₹430. You only had ₹300.",
           "next": "3"
         },
         "right": {
-          "label": "Think of Dadi again",
-          "result": "You both put your arms down. Neither of you had asked what Dadi wanted.",
+          "label": "Think about Dadi",
+          "result": "You both calmed down. No one had asked what Dadi likes.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "check",
-        "text": "You think Dadi likes flowers. Tara thinks she likes sweets. Papa grew up with her. He is reading the paper.",
+        "text": "You think Dadi likes flowers. Tara thinks she likes sweets. Papa sits near you. Dadi is his mummy!",
         "left": {
           "label": "Ask Papa",
-          "result": "You asked Papa. He said, \"She likes old songs, and she loves to have you near.\"",
+          "result": "You asked Papa. He said, \"She likes old songs. And she loves to have you near.\"",
           "next": "3"
         },
         "right": {
           "label": "Guess",
-          "result": "You guessed. It might be right, but Papa was sitting right there.",
+          "result": "You made a guess. Maybe it was right. But Papa was there to ask.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "weigh",
-        "text": "You see a gold photo frame in a shop. It costs ₹300, and that is all your money. Tara says, \"We could also make something.\"",
-        "left": {
-          "label": "Buy the gold frame",
-          "result": "You bought the frame. It was shiny, and your money was gone.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Make something",
-          "result": "You made something. It took all of Saturday, and it cost very little.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "widen",
-        "text": "The frame is lovely, but there is a picture of a stranger in it. What will you put inside?",
+        "text": "The frame is pretty. But there is a photo of a stranger in it! What will you put in it?",
         "left": {
           "label": "A photo of all of you",
-          "result": "You found an old photo with everyone in it. Papa had a moustache.",
+          "result": "You found an old family photo. Papa had a moustache in it!",
           "next": "ending-1"
         },
         "right": {
           "label": "A drawing by you both",
-          "result": "You drew Dadi in her blue sari. Tara did the hands, because hands are hard.",
+          "result": "You drew Dadi in her blue sari. Tara drew the hands. Hands are hard!",
           "next": "ending-2"
         },
-        "pause": "What would make Dadi stop and look?"
+        "pause": "What will make Dadi stop and look?"
       },
       "4b": {
         "skill": "weigh",
-        "text": "You have cut, glued and written. You still have ₹200. You could buy some sweets too, or save the money.",
+        "text": "You made a little book for Dadi. You still have ₹200. You can buy sweets too, or save the money.",
         "left": {
           "label": "Buy her favourite sweets",
-          "result": "You bought soan papdi. There were crumbs everywhere, and nobody minded.",
+          "result": "You bought soan papdi. There were crumbs everywhere! No one minded.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Save it for next time",
-          "result": "You saved the ₹200. Papa's birthday is in March.",
+          "label": "Save the money",
+          "result": "You saved ₹200. Papa's birthday is in March.",
           "next": "ending-4"
         },
-        "pause": "Is the gift finished? What would the sweets add?"
+        "pause": "Is the gift ready? Does it need sweets?"
       }
     },
     "endings": {
       "ending-1": {
         "title": "Papa's moustache",
-        "text": "Dadi laughs until she cries. She tells you the story of every person in the photo. The frame stands next to her bed. She has forgotten that it is gold."
+        "text": "Dadi laughs until she cries. She tells you a story about each person in the photo. She puts the frame next to her bed."
       },
       "ending-2": {
         "title": "The blue sari",
-        "text": "Dadi looks at the drawing for a long time. \"Is my nose that big?\" she asks. Then she shows it to every guest. She shows them the nose too."
+        "text": "Dadi looks at the drawing for a long time. \"Is my nose that big?\" she asks. Then she shows it to all her guests. She loves it!"
       },
       "ending-3": {
         "title": "Crumbs",
-        "text": "Dadi reads your book of 70 things you love about her. She eats soan papdi while she reads. Number 12 is \"You always have sweets.\" She holds up the box and laughs."
+        "text": "Your book has 70 things you love about Dadi. She reads it and eats soan papdi. Number 12 says, \"You always have sweets.\" She holds up the box and laughs!"
       },
       "ending-4": {
         "title": "Seventy things",
-        "text": "Dadi reads your book out loud, all 70 things. It takes an hour. Nobody asks what it cost. In March, you have ₹200 and a good idea for Papa."
+        "text": "Your book has 70 things you love about Dadi. She reads them all out loud. It takes one hour! No one asks what it cost. And you have ₹200 for Papa's gift."
       }
     },
-    "takeaway": "Before you ask \"What can I buy?\", ask \"What do they like?\""
+    "takeaway": "First ask, \"What do they like?\" Then think of a gift."
   },
   {
     "id": "8-12-relations-new-kid",
     "ageSet": "8-12",
     "subject": "relations",
     "title": "The new kid",
-    "opening": "Ishaan is new in your class. Kabir is funny and loud. Meher is your best friend, and she always sits next to you.",
+    "opening": "Ishaan is new in your class. Kabir is funny and loud. Meher is your best friend. She always sits next to you.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "Kabir gives Ishaan a silly nickname. Everyone laughs. Ishaan smiles, but he looks at the floor.",
+        "text": "Kabir gives Ishaan a silly name. Everyone laughs. Ishaan smiles, but he looks down.",
         "left": {
           "label": "Laugh too",
-          "result": "You laughed. Ishaan thought you liked the nickname.",
+          "result": "You laughed. Ishaan thought you liked the silly name.",
           "next": "2a"
         },
         "right": {
           "label": "Use his real name",
-          "result": "You used Ishaan's real name. He knew one friendly person in class.",
+          "result": "You said, \"Hi, Ishaan!\" Now he knew one friendly person in class.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "check",
+        "text": "Kabir says, \"Ishaan's old school threw him out.\" Two kids are telling everyone.",
+        "left": {
+          "label": "Tell others too",
+          "result": "You told others too. The story got bigger and bigger.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Ask, \"How do you know?\"",
+          "result": "You asked Kabir. \"Someone told me,\" he said. He did not really know.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "notice",
-        "text": "At lunch, Ishaan sits alone by the door with his tiffin. Meher says, \"I think he's sad.\"",
+        "text": "At lunch, Ishaan sits alone by the door. Meher says, \"I think he is sad.\"",
         "left": {
           "label": "Go and sit with him",
-          "result": "You sat down with Ishaan. It felt strange at first, and then he told you about his comics.",
+          "result": "You sat with Ishaan. He was quiet at first. Then he told you about his comics.",
           "next": "3"
         },
         "right": {
-          "label": "Wave from your table",
-          "result": "You waved. Ishaan waved back, and he ate alone.",
+          "label": "Wave to him",
+          "result": "You waved. Ishaan waved back. But he ate alone.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "widen",
-        "text": "At lunch, Ishaan looks for a place. There is one seat left at your table, and it is Meher's.",
+        "text": "At lunch, Ishaan looks for a seat. There is one seat at your table. Meher always sits there.",
         "left": {
-          "label": "Save it for Meher",
-          "result": "You saved the seat for Meher. She was happy, and Ishaan found a place by the door.",
+          "label": "Keep it for Meher",
+          "result": "You kept the seat for Meher. She was happy. Ishaan sat by the door.",
           "next": "3"
         },
         "right": {
-          "label": "Squeeze in a chair",
-          "result": "You made room for one more. It was tight, and nobody had to be left out.",
+          "label": "Get one more chair",
+          "result": "You got one more chair. Now there was room for everyone.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "check",
-        "text": "Kabir says, \"Ishaan got thrown out of his old school.\" Two kids have already passed it on.",
-        "left": {
-          "label": "Pass it on",
-          "result": "You passed the story on. It got bigger each time someone told it.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Ask how he knows",
-          "result": "You asked Kabir how he knew. \"Someone told me,\" he said, and the story got smaller.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "weigh",
-        "text": "Ishaan has heard the story. He says, \"We moved because Papa got a new job here.\" He looks at you.",
-        "pause": "What does Ishaan already know? What do you want him to think of you tomorrow?",
+        "text": "Ishaan heard the story. He says, \"We came here for Papa's new job.\" He looks at you.",
+        "pause": "How does Ishaan feel right now?",
         "left": {
           "label": "Say sorry",
-          "result": "You said sorry. That took more courage than telling the story did.",
+          "result": "You said sorry. That was brave.",
           "next": "ending-1"
         },
         "right": {
-          "label": "Say it was Kabir",
-          "result": "You said it was Kabir. That was partly true, and Ishaan knew the other part.",
+          "label": "Say, \"It was Kabir\"",
+          "result": "You said, \"It was Kabir.\" But you told the story too, and Ishaan knew that.",
           "next": "ending-2"
         }
       },
       "4b": {
         "skill": "widen",
-        "text": "Cricket at break. Your team needs one more. Ishaan says he is not very good. Kabir wants to win.",
-        "pause": "What does Ishaan want? What does Kabir want? What do you want?",
+        "text": "Everyone plays cricket at break. Your team needs one more. Ishaan says, \"I am not very good.\" Kabir wants to win.",
+        "pause": "What does Ishaan want? And what do you want?",
         "left": {
           "label": "Pick Ishaan",
-          "result": "You picked Ishaan. You lost by four runs, and he asked to play again.",
+          "result": "You picked Ishaan. Your team lost by four runs. Ishaan asked, \"Can we play again?\"",
           "next": "ending-3"
         },
         "right": {
-          "label": "Make him the scorekeeper",
-          "result": "You gave Ishaan the score to keep. He was part of the game, but he did not get to bat.",
+          "label": "Let him keep the score",
+          "result": "Ishaan kept the score. He was part of the game. But he did not get to bat.",
           "next": "ending-4"
         }
       }
     },
     "endings": {
       "ending-1": {
-        "title": "A second start",
-        "text": "Ishaan says, \"It's okay.\" It isn't quite okay yet. The next day, you tell the others what is true. On Friday, Ishaan sits down next to you."
+        "title": "A new start",
+        "text": "Ishaan says, \"It's okay.\" But he is still a little sad. The next day, you tell everyone the truth. On Friday, Ishaan sits next to you."
       },
       "ending-2": {
         "title": "A quiet week",
-        "text": "Ishaan and Kabir don't talk to each other, and Ishaan doesn't talk much to you. You still know what is true. You can still tell the others, and you can start today."
+        "text": "Ishaan does not talk to Kabir. He does not talk much to you. But you know the truth. It is not too late. You can still tell everyone today!"
       },
       "ending-3": {
         "title": "The ball in the tree",
-        "text": "Ishaan hits the ball into the neem tree. Everyone laughs, and this time he laughs too. Kabir shakes a branch to get it back. The nickname is gone."
+        "text": "Ishaan hits the ball into a tree! Everyone laughs. Now Ishaan laughs too. Kabir shakes the tree to get the ball. No one says the silly name any more."
       },
       "ending-4": {
-        "title": "The commentator",
-        "text": "Ishaan keeps the score and does a funny TV voice for each ball. Kabir loves it. Next week, he asks Ishaan if he wants to play too."
+        "title": "The funny voice",
+        "text": "Ishaan keeps the score. He talks in a funny TV voice. Kabir loves it! Next week, Kabir asks him, \"Do you want to play too?\""
       }
     },
-    "takeaway": "A smile does not always mean someone is happy. Look again."
+    "takeaway": "A smile does not always mean \"I am happy\". Look again."
   },
   {
     "id": "8-12-relations-team-captain",
     "ageSet": "8-12",
     "subject": "relations",
     "title": "The new captain",
-    "opening": "It is sports week. Your teacher makes you captain of the kho-kho team. Kabir wanted to be captain. Ishaan and Meher are in your team too.",
+    "opening": "It is sports week! Your teacher makes you captain of the kho-kho team. Kabir wanted to be captain too. Ishaan and Meher are in your team.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "Kabir says, \"You only got it because Ma'am likes you.\" The others look at you.",
+        "text": "Kabir says, \"You are only captain because Ma'am likes you.\" Everyone looks at you.",
         "left": {
-          "label": "\"You're just jealous!\"",
-          "result": "You said that he was jealous. That was maybe true, and it made him angrier.",
+          "label": "\"You are just jealous!\"",
+          "result": "Maybe you were right. But now Kabir was more angry.",
           "next": "2a"
         },
         "right": {
           "label": "\"Did you want it a lot?\"",
-          "result": "You asked him. He looked at his shoes and said, \"Maybe.\"",
+          "result": "You asked him. He looked at his shoes. \"Maybe,\" he said.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Who will play? Ishaan came to every practice, but he is slow. Kabir is fast, but he missed two.",
+        "left": {
+          "label": "Only pick the fastest",
+          "result": "You picked the fastest. Ishaan had to sit and watch.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Everyone plays a bit",
+          "result": "You made a new plan. Everyone could play for some time.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "widen",
-        "text": "Kabir walks off and kicks a stone. He is your fastest runner. The match is on Friday.",
+        "text": "Kabir walks away. He kicks a stone. He is your fastest runner. The match is on Friday.",
         "left": {
           "label": "Go after him",
-          "result": "You went after him. You didn't have a plan, but you went.",
+          "result": "You went after him. You did not know what to say, but you went.",
           "next": "3"
         },
         "right": {
           "label": "Practise without him",
-          "result": "You practised without him. The team was slower, and everyone kept looking at the gate.",
+          "result": "You played without him. The team was slower. Everyone looked for him.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "weigh",
-        "text": "Kabir says, \"I know a trick for the match.\" You already have your own plan.",
+        "text": "Kabir says, \"I know a trick for the match.\" But you already have a plan.",
         "left": {
           "label": "Listen to his trick",
-          "result": "You listened. Half of it was good.",
+          "result": "You listened. Half of it was good!",
           "next": "3"
         },
         "right": {
           "label": "Keep your own plan",
-          "result": "You kept your plan. It was a fine plan, and Kabir stopped talking.",
+          "result": "You kept your plan. It was a good plan. But Kabir stopped talking.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "weigh",
-        "text": "You have to choose who plays. Ishaan trained every day, but he is slow. Kabir is fast, but he missed two trainings.",
-        "left": {
-          "label": "Only pick the fastest",
-          "result": "You picked the fastest. Ishaan sat on the bench with his shoes tied.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Let everyone play a bit",
-          "result": "You made a plan so that everyone could play for a while.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "It is the break. You are ahead. Ishaan asks, \"Can I play now?\" You might lose if he does.",
+        "text": "It is the break. Your team is winning! Ishaan asks, \"Can I play now?\" If he plays, you may lose.",
         "left": {
           "label": "Let him play now",
-          "result": "You let him play. He was slow, and he didn't stop once.",
+          "result": "You let him play. He was slow, but he never stopped.",
           "next": "ending-1"
         },
         "right": {
           "label": "\"Next time, I promise\"",
-          "result": "You said, \"Next time.\" Ishaan nodded and looked at his shoes.",
+          "result": "You said, \"Next time.\" Ishaan looked at his shoes.",
           "next": "ending-2"
         },
-        "pause": "What will you remember about this match next week?"
+        "pause": "What will you remember next week?"
       },
       "4b": {
         "skill": "check",
-        "text": "You are one point behind. Kabir says, \"It's because of your silly plan!\" Is it?",
+        "text": "You are one point behind. Kabir says, \"Your plan is silly!\" Is it?",
         "left": {
           "label": "Ask the team",
           "result": "You asked the team. Meher said, \"I like that we all play.\"",
@@ -1154,147 +1154,147 @@
         },
         "right": {
           "label": "Change the plan now",
-          "result": "You sent the fastest ones back in. It got very close.",
+          "result": "You sent in the fast players again. It got very close!",
           "next": "ending-4"
         },
-        "pause": "What did you all want from this match?"
+        "pause": "What does your team want?"
       }
     },
     "endings": {
       "ending-1": {
         "title": "Ishaan's point",
-        "text": "Everyone thinks Ishaan is too slow. So nobody watches him, and he gets the last point. Kabir lifts him up. You lose your voice from shouting."
+        "text": "The other team thinks Ishaan is too slow. No one looks at him. He gets the last point! Kabir lifts him up. You shout and shout!"
       },
       "ending-2": {
         "title": "The winners' photo",
-        "text": "You win. In the photo, everyone is laughing, and Ishaan stands at the side. On Monday, you tell the teacher that he should start the next match. It is a promise, after all."
+        "text": "Your team wins! In the photo, everyone laughs. But Ishaan stands at the side. On Monday, you tell your teacher, \"Next time, Ishaan plays first.\" You promised!"
       },
       "ending-3": {
         "title": "One point",
-        "text": "You lose by one point. The team shares a big bag of oranges. Kabir says, \"Next time, my trick AND your plan.\" You shake hands with sticky fingers."
+        "text": "You lose by one point. The team shares a big bag of oranges. Kabir says, \"Next time, we use my trick and your plan!\" You shake sticky hands."
       },
       "ending-4": {
         "title": "A very close match",
-        "text": "It ends in a draw. Half of the team is happy. The other half wanted to play for longer. Being a captain is harder than it looks. Kabir says so too."
+        "text": "No one wins. Both teams have the same points. Some of your team wanted to play more. It is hard to be captain. Kabir says so too."
       }
     },
-    "takeaway": "A captain thinks about the score and about the team."
+    "takeaway": "A good captain thinks about the points and the team."
   },
   {
     "id": "8-12-relations-mehers-secret",
     "ageSet": "8-12",
     "subject": "relations",
     "title": "Meher's secret",
-    "opening": "Meher has been quiet all week. At break, she takes your arm and says, \"Can you keep a secret?\"",
+    "opening": "Your friend Meher is very quiet this week. At break, she takes your arm. She asks, \"Can you keep a secret?\"",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "You really want to know. But you don't know yet what kind of secret it is.",
+        "text": "You really want to know. But what kind of secret is it?",
         "left": {
-          "label": "\"I promise!\"",
-          "result": "You promised before you knew what it was. Then it was hard to know what to do.",
+          "label": "\"Yes, I promise!\"",
+          "result": "You promised too soon. You did not know the secret yet.",
           "next": "2a"
         },
         "right": {
-          "label": "\"Unless you're in trouble\"",
-          "result": "You told her what you could promise. She thought about it, and she told you anyway.",
+          "label": "\"Yes, if you are safe\"",
+          "result": "You said what you could promise. She thought about it. Then she told you.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "widen",
+        "text": "Meher is hungry and scared. She says, \"If someone finds out, it will get worse.\"",
+        "left": {
+          "label": "Share your lunch",
+          "result": "You shared your lunch. She was not hungry now. But the big girls did not stop.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "Find a grown-up together",
+          "result": "You both found a grown-up you trust. It was Rekha Ma'am from the library.",
+          "next": "4b",
+          "safer": true
         }
       },
       "2a": {
         "skill": "notice",
-        "text": "Meher whispers, \"Two big girls take my lunch money. Every day. Don't tell anyone!\"",
+        "text": "Meher says very softly, \"Two big girls take my lunch money every day. Don't tell anyone!\"",
         "left": {
           "label": "Give her a hug",
-          "result": "You gave her a hug. She held on for a long time.",
+          "result": "You gave her a hug. She held you for a long time.",
           "next": "3"
         },
         "right": {
           "label": "\"Why don't you say no?\"",
-          "result": "You asked why she didn't say no. She had tried, and it hadn't worked.",
+          "result": "Meher said, \"I did say no. They did not stop.\"",
           "next": "3"
         }
       },
       "2b": {
         "skill": "check",
-        "text": "Meher whispers, \"Two big girls take my lunch money. Every day.\" Her hands are shaking.",
+        "text": "Meher says very softly, \"Two big girls take my lunch money every day.\" Her hands shake.",
         "left": {
           "label": "\"Since when?\"",
-          "result": "You asked since when. She said, \"Since Diwali.\" That was a long time.",
+          "result": "She said, \"Since Diwali.\" That is a long time.",
           "next": "3"
         },
         "right": {
-          "label": "\"What do they look like?\"",
-          "result": "You asked who they were. She pointed at the gate and pulled her hand back.",
+          "label": "\"Who are they?\"",
+          "result": "She pointed to the gate. Then she pulled her hand back.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "widen",
-        "text": "Meher is hungry. She is scared that it will get worse if someone finds out.",
-        "left": {
-          "label": "Give her half your lunch",
-          "result": "You shared your lunch. She was not hungry, but the big girls were still there.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "Find a grown-up together",
-          "result": "You looked for a grown-up you both trust. It was Rekha Ma'am, from the library.",
-          "next": "4b",
-          "safer": true
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "It is Friday. Now the big girls take her new pencil box too. Sharing your lunch did not stop them.",
+        "text": "You share your lunch every day. But on Friday, the big girls take her new pencil box too.",
         "left": {
           "label": "Tell a teacher now",
-          "result": "You told a teacher. Meher was cross with you for one afternoon.",
+          "result": "You told a teacher. Meher was angry with you, but only for one afternoon.",
           "next": "ending-1",
           "safer": true
         },
         "right": {
-          "label": "Go up to the girls",
-          "result": "You told the girls to stop. Your knees shook. They laughed, but a teacher heard it.",
+          "label": "Talk to the big girls",
+          "result": "You said, \"Stop!\" Your legs shook. The girls laughed. But a teacher heard you.",
           "next": "ending-2"
         },
-        "pause": "Is this secret keeping Meher safe?"
+        "pause": "Does this secret keep Meher safe?"
       },
       "4b": {
         "skill": "weigh",
-        "text": "Rekha Ma'am asks what happened. Meher looks at you. She can't get the words out.",
+        "text": "Rekha Ma'am asks, \"What happened?\" Meher looks at you. She can't say it.",
         "left": {
-          "label": "Tell it for her",
-          "result": "You told it for her. She nodded at every sentence.",
+          "label": "Say it for her",
+          "result": "You told Rekha Ma'am. Meher nodded.",
           "next": "ending-3"
         },
         "right": {
           "label": "Hold her hand and wait",
-          "result": "You held her hand and waited. It took a while, and then she said it herself.",
+          "result": "You held her hand and waited. Then she said it herself.",
           "next": "ending-4"
         },
-        "pause": "What does Meher need from you right now?"
+        "pause": "How can you help Meher now?"
       }
     },
     "endings": {
       "ending-1": {
-        "title": "One cross afternoon",
-        "text": "The teacher talks to the big girls and to their parents. Meher gets her pencil box back. On Monday, she shares her lunch with you. \"I'm not cross any more,\" she says."
+        "title": "Friends again",
+        "text": "The teacher talks to the big girls and their parents. Meher gets her pencil box back. On Monday, she shares her lunch with you. \"I'm not angry now,\" she says."
       },
       "ending-2": {
-        "title": "Someone heard",
-        "text": "The teacher asks you both to sit down and tell her everything. She takes care of it. \"You were brave,\" she says. \"Next time, come to me first. That is safer.\""
+        "title": "A teacher heard",
+        "text": "The teacher sits down with you both. You tell her everything. She makes it stop. \"You were brave,\" she says. \"Next time, come to me first. That is safer.\""
       },
       "ending-3": {
         "title": "Lunch in the library",
-        "text": "Rekha Ma'am listens to all of it. From that day, a teacher stands at the gate. Meher eats her own lunch. She gives you the biggest piece of her paratha."
+        "text": "Rekha Ma'am listens to everything. Now a teacher stands at the gate every day. Meher can eat her own lunch. She gives you the biggest piece!"
       },
       "ending-4": {
         "title": "Her own words",
-        "text": "Meher tells it all, very quietly. After that, she stands up a bit straighter. The big girls stop. \"I said it myself,\" she tells you, all the way home."
+        "text": "Meher tells everything in a soft voice. After that, the big girls stop. All the way home, Meher says, \"I said it myself!\""
       }
     },
-    "takeaway": "Some secrets are too heavy for children. Share them with a grown-up.",
+    "takeaway": "Does a secret feel bad or scary? Tell a grown-up you trust.",
     "help": [
       "child"
     ]
@@ -1304,25 +1304,39 @@
     "ageSet": "8-12",
     "subject": "relations",
     "title": "The broken volcano",
-    "opening": "Your group has built a paper volcano for science day. It took two weeks. You are alone with it in the classroom for a minute.",
+    "opening": "Your group made a paper volcano for science day. It took two weeks! Now you are alone with it in the classroom.",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "You only want to touch it. There is a crack, and the top falls off. Nobody has seen you.",
+        "text": "You only want to touch it. Crack! The top falls off. No one saw you.",
         "left": {
-          "label": "Walk away quickly",
-          "result": "You walked away. Your legs were fast, but your thoughts came with you.",
+          "label": "Walk away fast",
+          "result": "You walked away. But you kept thinking about it.",
           "next": "2a"
         },
         "right": {
           "label": "Stay and look at it",
-          "result": "You stayed. The top was off, and the rest was still fine.",
+          "result": "You stayed. The top was off. The rest was still fine.",
           "next": "2b"
+        }
+      },
+      "3": {
+        "skill": "weigh",
+        "text": "Now everyone looks at the volcano. Meher is almost crying. \"What happened?\" she asks.",
+        "left": {
+          "label": "\"I broke it. I'm sorry.\"",
+          "result": "You said it. It was only five words, and it was brave.",
+          "next": "4a"
+        },
+        "right": {
+          "label": "\"I don't know\"",
+          "result": "You said, \"I don't know.\" Then everyone began to guess.",
+          "next": "4b"
         }
       },
       "2a": {
         "skill": "notice",
-        "text": "Ishaan finds it. \"Who did this?\" he says. Kabir points at a boy from another class.",
+        "text": "Ishaan sees it. \"Who did this?\" he asks. Kabir points at a boy from another class.",
         "left": {
           "label": "Say nothing",
           "result": "You said nothing. The other boy looked very surprised.",
@@ -1330,85 +1344,71 @@
         },
         "right": {
           "label": "\"Maybe it just fell\"",
-          "result": "You said that maybe it just fell. It was a small lie, and it felt bigger.",
+          "result": "You said, \"Maybe it just fell.\" It was a small lie. It did not feel small.",
           "next": "3"
         }
       },
       "2b": {
         "skill": "widen",
-        "text": "You have ten minutes until the bell. There is glue in the cupboard. The others are outside.",
+        "text": "The bell rings in ten minutes. There is glue in the cupboard. Your friends are outside.",
         "left": {
           "label": "Try to glue it",
-          "result": "You tried to glue it. Now it was a volcano with a bit of a hat.",
+          "result": "You glued the top back on. It looked like a funny hat!",
           "next": "3"
         },
         "right": {
-          "label": "Get the others",
-          "result": "You went to get the others. It was a very long walk.",
+          "label": "Get your friends",
+          "result": "You went to get your friends. It felt like a very long walk.",
           "next": "3"
-        }
-      },
-      "3": {
-        "skill": "weigh",
-        "text": "Now everyone is standing around the volcano. Meher is almost crying. \"What happened?\" she asks.",
-        "left": {
-          "label": "\"I broke it. I'm sorry.\"",
-          "result": "You said it. It was only five words, and then it was out.",
-          "next": "4a"
-        },
-        "right": {
-          "label": "\"I don't know\"",
-          "result": "You said that you didn't know. Everyone started to guess.",
-          "next": "4b"
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "It is very quiet. Kabir says, \"Two weeks of work!\" He is really angry.",
+        "text": "No one talks. Then Kabir says, \"We worked for two weeks!\" He is very angry.",
         "left": {
-          "label": "Say how you'll help",
-          "result": "You said that you would stay after school to fix it. Meher said, \"I'll stay too.\"",
+          "label": "Say how you will help",
+          "result": "You said, \"I will stay after school and fix it.\" Meher said, \"I will stay too.\"",
           "next": "ending-1"
         },
         "right": {
-          "label": "Say it was an accident",
-          "result": "You said that it was an accident. That was true. Kabir needed a little more than that.",
+          "label": "Say you didn't mean to",
+          "result": "You said, \"I did not mean to do it.\" That was true. But Kabir was still angry.",
           "next": "ending-2"
         },
-        "pause": "What do they need to hear from you now?"
+        "pause": "What do your friends need to hear now?"
       },
       "4b": {
         "skill": "check",
-        "text": "Kabir tells the teacher that the boy from the other class did it. The boy says, \"I wasn't even here!\"",
+        "text": "Kabir tells the teacher, \"A boy from another class did it!\" The boy says, \"I was not even here!\"",
         "left": {
           "label": "Tell the truth now",
-          "result": "You told the truth in front of the teacher. Your voice was very small.",
+          "result": "You told the teacher the truth. Your voice was very small.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Tell Meher alone",
-          "result": "You told Meher first. She said, \"Come on. We'll tell them together.\"",
+          "label": "Tell Meher first",
+          "result": "You told Meher. She said, \"Come on. Let's tell them together.\"",
           "next": "ending-4"
         },
-        "pause": "How does the other boy feel right now?"
+        "pause": "How does that boy feel right now?"
       }
     },
     "endings": {
       "ending-1": {
         "title": "The best smoke",
-        "text": "You all fix it after school. Kabir has an idea: if the top is open, you can put real smoke in. On science day, your volcano is the only one that smokes."
+        "text": "You all fix it after school. Kabir has an idea. \"Let's leave the top open and put smoke in it!\" On science day, only your volcano has smoke!"
       },
       "ending-2": {
-        "title": "Still a bit angry",
-        "text": "Kabir is angry until lunch. Then you bring him the glue and ask, \"Will you show me how?\" He does. He is still a bit angry, but he does."
+        "title": "Still a little angry",
+        "text": "Kabir is angry until lunch. Then you bring him the glue. \"Can you show me how to fix it?\" you ask. He shows you. He is still a little angry, but he helps."
       },
       "ending-3": {
         "title": "Small voice, big step",
-        "text": "The teacher thanks you for telling the truth. You say sorry to the other boy. He helps you with the glue, because he is very good at paper. Now you know his name too."
+        "text": "The teacher says, \"Thank you for telling the truth.\" You say sorry to the other boy. He is very good with paper. He helps you fix it! Now you know his name too."
       },
       "ending-4": {
         "title": "Together",
-        "text": "Meher stands next to you when you say it. It is still hard, but it is less hard with two. The volcano gets a new top. It is a bit crooked, and you all like it."
+        "text": "Meher stands next to you. You tell everyone. It is still hard, but it is easier with a friend. The volcano gets a new top. It is not straight, and you all love it."
       }
     },
     "takeaway": "Say what happened. Then say how you will help."
