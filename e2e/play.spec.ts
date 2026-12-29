@@ -127,8 +127,8 @@ test('a reading voice is chosen by ear in the settings, and then used in the sto
   await page.getByRole('link', { name: 'Stories' }).click();
   await page.locator('.story-start').click();
   await button(page, 'Read aloud').click();
-  // A moment later, because a voice that was just stopped can swallow new words.
-  await expect.poll(last).toMatchObject({ lang: 'en-GB', text: expect.stringContaining('the ringing phone') });
+  // The first sentence, which this voice never ends. One of the openings asks "Ready, ...?" first.
+  await expect.poll(last).toMatchObject({ lang: 'en-GB', text: expect.stringMatching(/the ringing phone|^Ready, .+\?$/i) });
 });
 
 test('a voice on the device takes over when an online voice does not answer', async ({ page }) => {
