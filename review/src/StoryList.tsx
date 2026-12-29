@@ -190,7 +190,7 @@ export function StoryList({ language, route, state, me, children }: Props) {
               </a>
             )}
           </div>
-          {language === 'en' && view === 'you' && active === 0 && (admin ? <MonthLine state={state} /> : <TeaBreak {...{ state, me, age }} open={openStory} />)}
+          {language === 'en' && view === 'you' && active === 0 && (admin ? <MonthLine state={state} /> : <NextUp {...{ state, me, age }} open={openStory} />)}
           {months.map((m) => (
             <section key={m}>
               <h2>{monthName(state, m)}</h2>
@@ -293,21 +293,26 @@ function StoryRow({ row, language, state, link, waiting }: RowProps) {
   );
 }
 
-/** Three stories at a time, in one line. */
-function TeaBreak({ state, me, age, open }: { state: State; me: Person; age: Filters['age']; open: (id: string) => object }) {
+/** The one thing to do next. Three stories make a set, enough for a tea break. */
+function NextUp({ state, me, age, open }: { state: State; me: Person; age: Filters['age']; open: (id: string) => object }) {
   const set = useContext(Recognition).set(me, age);
-  const next = set.find((s) => !s.done);
+  const next = set.find((s) => !s.done)?.story;
   if (!next) return null;
   const done = set.filter((s) => s.done).length;
   return (
-    <p className="list-line">
-      <span>
-        Tea break: {done} of {set.length} done
+    <a className="next-up" {...open(next.id)}>
+      <span data-age={next.ageSet}>
+        <Picture age={next.ageSet} storyId={next.id} subject={next.subject} at="cover" />
       </span>
-      <a {...open(next.story.id)} aria-label={`Continue with ${textOf(state, next.story).title}`}>
-        {done ? 'Continue' : 'Start'}
-      </a>
-    </p>
+      <span>
+        <small>{done ? `Tea break: ${done} of ${set.length} done` : 'Next for you'}</small>
+        <strong>{typeset(textOf(state, next).title)}</strong>
+        <span className="main">
+          Review this story
+          <Icon name="right" />
+        </span>
+      </span>
+    </a>
   );
 }
 

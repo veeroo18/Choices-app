@@ -37,6 +37,10 @@ it('holds the story back when something must be fixed first', () => {
   expect(stepsFor(story.id, 1, [remarks[0]], false)).toMatchObject([{ verdict: 'changes', comment: 'Card 1: A shorter word' }]);
 });
 
+it('approves in one step when there is nothing to say', () => {
+  expect(stepsFor(story.id, 1, [], true)).toEqual([{ type: 'review', storyId: story.id, version: 1, verdict: 'approve' }]);
+});
+
 it('counts both answers the same', () => {
   const count = (s: State) => recognise(s, Date.parse('2026-12-26T12:00:00Z')).contribution(me).all;
   expect([count(after(true)), count(after(false))]).toEqual([1, 1]);

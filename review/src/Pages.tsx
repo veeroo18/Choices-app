@@ -116,9 +116,10 @@ export function Pages({ state, me, dispatch, seen, setSeen, shortcuts, account }
               me={me}
               dispatch={dispatch}
               seen={seen[seenKey] ?? []}
-              onSeen={(ending) => {
+              onSeen={(endings) => {
                 const before = seen[seenKey] ?? [];
-                if (!before.includes(ending)) setSeen({ ...seen, [seenKey]: [...before, ending] });
+                const more = endings.filter((e) => !before.includes(e));
+                if (more.length) setSeen({ ...seen, [seenKey]: [...before, ...more] });
               }}
               next={nextWaiting(story.id, 'en', (id) => waiting.has(id)) ?? [...waiting].find((id) => id !== story.id)}
             />

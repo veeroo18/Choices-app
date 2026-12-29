@@ -52,12 +52,6 @@ const Scene = ({ story, at }: { story: Problem; at: string }) => (
   </div>
 );
 
-const Note = ({ children }: { children: ReactNode }) => (
-  <div className="welcome-note" aria-hidden="true">
-    {children}
-  </div>
-);
-
 function expertSteps(role: Role, name: string, story: Problem, hasStories: boolean): Step[] {
   return [
     {
@@ -79,61 +73,28 @@ function expertSteps(role: Role, name: string, story: Problem, hasStories: boole
       picture: <Scene story={story} at="cover" />,
     },
     {
-      title: 'Play it like a player',
+      title: 'Two steps for each story',
       text: (
-        <>
-          <p>Read the opening, then swipe or tap your choice on each card. There is no right or wrong way to play.</p>
-          <p>
-            At the end, choose “Find another ending” and try the other choices. Your review counts once you have seen all of
-            them. The page shows how many are left.
-          </p>
-        </>
-      ),
-      picture: <Buttons labels={['Find another ending', 'How you got here']} />,
-    },
-    {
-      title: 'Say what you notice',
-      text: (
-        <>
-          <p>
-            After an ending, “Write a note” opens a small form for your thoughts, suggestions and corrections. Fill in only what
-            you want to say.
-          </p>
-          <p>“Read every path” shows the whole text. You can comment there on any card. Small remarks help too.</p>
-        </>
-      ),
-      picture: (
-        <Note>
-          <strong>Card 2a</strong>
-          <span>“A child of eight may not know this word.”</span>
-        </Note>
-      ),
-    },
-    {
-      title: 'Then decide',
-      text: (
-        <>
-          <p>
-            Once you have seen every ending, approve the story as it is, or give a suggestion and say if the story has to wait
-            for it. Both help equally and count the same.
-          </p>
-          <p>You can change your answer. If the text changes, the story comes back to you.</p>
-        </>
+        <ol className="two-steps">
+          <li>
+            <strong>Play it once</strong>, as a player does.
+          </li>
+          <li>
+            <strong>Read all of it, then answer.</strong> Approve it as it is, or suggest a change. Both help equally.
+          </li>
+        </ol>
       ),
       picture: <Buttons labels={['Approve as it is', 'Give a suggestion']} />,
     },
     {
-      title: 'Nothing depends on you alone',
+      title: 'You can’t break anything',
       text: (
         <>
-          <p>
-            You can’t break anything here. The admin makes the text changes and has the last word before a story goes out.
-          </p>
+          <p>You can change your answer. The admin makes the text changes and has the last word.</p>
           <p>
             Everyone on this site can read your name, reviews and comments. Players don’t see them. Please leave out names and
             details of real clients or patients.
           </p>
-          <p>You find these steps again under “How it works” in the menu.</p>
         </>
       ),
       picture: <Scene story={story} at="ending-1" />,
@@ -157,45 +118,29 @@ function languageSteps(name: string, story: Problem): Step[] {
       picture: <Scene story={story} at="cover" />,
     },
     {
-      title: 'Choose a language and a story',
+      title: 'Two steps for each story',
       text: (
-        <>
-          <p>The languages are at the top of the Stories page. Choose one, then a story that needs a check.</p>
-          <p>You see the English text beside the translation. You can also play the story in that language.</p>
-        </>
+        <ol className="two-steps">
+          <li>
+            <strong>Read it beside the English.</strong> Change words that sound wrong with “Correct the Marathi” or “Correct
+            the Hindi”.
+          </li>
+          <li>
+            <strong>Answer below it.</strong> Approve it, or ask for changes. Both count the same.
+          </li>
+        </ol>
       ),
-      picture: <Buttons labels={['Marathi', 'Hindi']} />,
+      picture: <Buttons labels={['Approve the Marathi', 'Ask for changes']} />,
     },
     {
-      title: 'Correct it yourself',
+      title: 'You can’t break anything',
       text: (
         <>
-          <p>
-            Choose “Correct the Marathi” or “Correct the Hindi” and change the words. The counter shows how many letters fit on
-            the screen.
-          </p>
           <p>Every save makes a new version, so nothing gets lost.</p>
+          <p>Everyone on this site can read your name and what you did. Players don’t see it.</p>
         </>
       ),
-      picture: (
-        <Note>
-          <strong>Card 2a</strong>
-          <span>21 of 28 letters</span>
-        </Note>
-      ),
-    },
-    {
-      title: 'Then decide',
-      text: (
-        <>
-          <p>Approve the translation, or ask for changes and say what has to change. Both count the same.</p>
-          <p>
-            Everyone on this site can read your name and what you did. You find these steps again under “How it works” on the
-            Stories page.
-          </p>
-        </>
-      ),
-      picture: <Buttons labels={['Approve', 'Ask for changes']} />,
+      picture: <Scene story={story} at="ending-1" />,
     },
   ];
 }
@@ -281,37 +226,5 @@ export function Welcome({ me, state, onDone }: { me: Person; state: State; onDon
         </div>
       </div>
     </main>
-  );
-}
-
-/** Where this reviewer is with one story. */
-export function ReviewSteps({ seen, endings, decided }: { seen: number; endings: number; decided: boolean }) {
-  const steps = [
-    { name: 'Play every ending', note: `${seen} of ${endings} seen`, done: seen >= endings },
-    { name: 'Write what you notice', note: 'If you want to', done: false },
-    { name: 'Decide', note: 'Approve as it is, or give a suggestion', done: decided },
-  ];
-  // On a phone the story itself comes first.
-  const [open] = useState(() => matchMedia('(min-width: 44rem)').matches);
-  return (
-    <details className="review-steps" open={open}>
-      <summary>
-        Steps of a review
-        <span className="note">
-          {seen} of {endings} endings seen
-        </span>
-      </summary>
-      <ol>
-        {steps.map(({ name, note, done }, i) => (
-          <li key={name} data-earned={done}>
-            <span className="check">{done ? <Icon name="tick" /> : i + 1}</span>
-            <span>
-              <strong>{name}</strong>
-              <span className="note">{note}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </details>
   );
 }

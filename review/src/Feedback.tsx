@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { typeset } from '../../src/content/typography';
 import { APP_QUESTIONS, textOf, type AppAnswers, type NoteKind, type Person, type State } from './rules';
 import type { Dispatch } from './server';
-import { Comments } from './StoryPage';
+import { Comments } from './Part';
 import { APP_QUESTION, NOTE, partName, when } from './words';
 
 const APP = 'https://choices.webio.in';
