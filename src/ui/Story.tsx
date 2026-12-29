@@ -2,8 +2,9 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import type { Language } from '../content/languages';
 import { HELPLINES, type AgeSet, type Problem } from '../content/problems';
 import { isWithdrawn, storyById, storyIn } from '../content/subjects';
-import { storyPoints, weekView, type Action, type Player, type Session } from '../game/progress';
+import { isFirstStory, storyPoints, weekView, type Action, type Player, type Session } from '../game/progress';
 import { follow, totalSwipes, type Position, type Side } from '../game/story';
+import { BuddySays } from './Buddy';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { Lens } from './Lens';
@@ -11,10 +12,12 @@ import { Medal } from './Medal';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { canSpeak, hush, say, useReadAloud, useSpeaking, type Listener } from './speech';
+import { Spoken } from './Spoken';
 import { StoryFeedback } from './StoryFeedback';
 import { badgeName, textIn, useText } from './text';
+import { anyOf, useNudge } from './useNudge';
 import { go } from './useRoute';
-import { useSounds } from './useSounds';
+import { useAppear, useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
 import { WeekMarks } from './WeekMarks';
 
@@ -65,7 +68,7 @@ export function Story(props: Props) {
 }
 
 /** The way out, the swipes made so far, and reading aloud. */
-function Bar({ age, player, problem, session, text }: Pick<StageProps, 'age' | 'player' | 'problem' | 'session'> & { text: string }) {
+function Bar({ age, player, problem, session, text }: Pick<StageProps, 'age' | 'player' | 'problem' | 'session'> & { text: string | string[] }) {
   const { strings } = useText();
   const total = totalSwipes(problem, session.swipes);
   const label = strings.swipeOf(Math.min(session.swipes.length + 1, total), total);
@@ -85,7 +88,7 @@ function Bar({ age, player, problem, session, text }: Pick<StageProps, 'age' | '
 }
 
 /** Reads the page aloud. A second tap stops it. */
-export function Speaker({ text, age, voice }: Omit<Listener, 'language'> & { text: string }) {
+export function Speaker({ text, age, voice }: Omit<Listener, 'language'> & { text: string | string[] }) {
   const { language, strings } = useText();
   const speaking = useSpeaking();
   if (!canSpeak) return null;
@@ -103,7 +106,11 @@ export function Speaker({ text, age, voice }: Omit<Listener, 'language'> & { tex
 
 function Opening({ age, player, problem, session, missingIn, dispatch }: StageProps) {
   const { byAge, strings } = useText();
-  const text = `${problem.title}. ${problem.opening}`;
+  const { talk } = byAge[age];
+  const [about] = useState(() => anyOf(talk.about));
+  const coach = isFirstStory(player) ? talk.coach.opening : '';
+  const text = [about(player.name, problem.title), problem.opening, coach].filter(Boolean);
+  useAppear('card', age, player);
   useReadAloud(text, age, player);
   return (
     <div className="play">
@@ -112,13 +119,16 @@ function Opening({ age, player, problem, session, missingIn, dispatch }: StagePr
       <div className="play-text" data-in>
         <p className="small topic">{byAge[age].subjects[problem.subject]}</p>
         <FocusedHeading className="title">{problem.title}</FocusedHeading>
-        <p>{problem.opening}</p>
+        <p>
+          <Spoken text={problem.opening} />
+        </p>
         {missingIn && (
           <p className="small" lang={missingIn}>
             {textIn(missingIn).strings.storyInEnglish}
           </p>
         )}
       </div>
+      {coach && <BuddySays line={coach} />}
       <button className="main" onClick={() => dispatch({ type: 'begin' })}>
         {strings.begin}
         <Icon name="right" />
@@ -160,9 +170,25 @@ function Decision({
     choose(side);
   };
 
-  const hint = again ? strings.againHint : isFirstThought ? strings.firstThoughtHint : byAge[age].swipeHint;
-  const text = `${card.pause ? `${hint} ` : ''}${card.text} ${strings.either(card.left.label, card.right.label)}`;
+  const { talk } = byAge[age];
+  const first = isFirstStory(player);
+  const { cards, first: firstCoach, again: againCoach } = talk.coach;
+  const coach = !first ? undefined : again ? againCoach : isFirstThought ? firstCoach : cards[session.swipes.length];
+  const hint = coach ?? (again ? strings.againHint : isFirstThought ? strings.firstThoughtHint : byAge[age].swipeHint);
+  // Other words on each card, and the same ones while a card is open.
+  const [[options, ask]] = useState(() => [anyOf(talk.options), anyOf(talk.ask)]);
+  const text = [
+    coach || card.pause ? hint : '',
+    // The same card came just before, so its words are not read twice.
+    again ? '' : card.text,
+    options,
+    sentences([card.left.label]),
+    sentences([`${talk.or} ${card.right.label}`]),
+    ask,
+  ].filter(Boolean);
+  useAppear('card', age, player);
   useReadAloud(text, age, player);
+  const nudge = useNudge(age, player);
 
   return (
     <div className="play">
@@ -171,13 +197,16 @@ function Decision({
         {!card.pause && <div className="card behind" aria-hidden="true" />}
         <article className="card" ref={ref} data-testid="card" {...handlers}>
           <Picture age={age} storyId={problem.id} subject={problem.subject} at={id} />
+          {first && session.swipes.length === 0 && <SwipeHand />}
           <div className="card-text">
             <p className="small topic">{problem.title}</p>
-            <FocusedHeading className="card-title">{card.text}</FocusedHeading>
+            <FocusedHeading className="card-title">
+              <Spoken text={card.text} />
+            </FocusedHeading>
           </div>
         </article>
       </div>
-      <p className="hint">{hint}</p>
+      <BuddySays line={nudge ?? hint} />
       <div className="choices">
         {(['left', 'right'] as const).map((side) => (
           <button key={side} data-side={side} onClick={onClick(side)}>
@@ -190,6 +219,15 @@ function Decision({
   );
 }
 
+/** Shows how a card is moved. It goes away when the card is touched. */
+export function SwipeHand() {
+  return (
+    <svg className="hand" aria-hidden="true" viewBox="0 0 48 56">
+      <path d="M18 30V9a5 5 0 0 1 10 0v17l11 3.5a6 6 0 0 1 4 7L40.5 47a8 8 0 0 1-8 6H24a9 9 0 0 1-7-3.3L6.5 37a4.5 4.5 0 0 1 6.5-6z" />
+    </svg>
+  );
+}
+
 /** A short wait between the first thought and the answer that counts. */
 function Pause({ age, player, problem, session, position, dispatch }: StageProps) {
   const { byAge, strings } = useText();
@@ -199,7 +237,8 @@ function Pause({ age, player, problem, session, position, dispatch }: StageProps
     return () => clearTimeout(timer);
   }, []);
   const card = position.card?.card;
-  const text = `${byAge[age].pauseTitle}. ${card?.pause ?? ''}`;
+  const coach = isFirstStory(player) ? byAge[age].talk.coach.pause : '';
+  const text = [byAge[age].pauseTitle, card?.pause ?? '', coach].filter(Boolean);
   useReadAloud(text, age, player);
   if (!card || !position.first) return null;
   return (
@@ -216,6 +255,7 @@ function Pause({ age, player, problem, session, position, dispatch }: StageProps
         </div>
         <p className="pause-question">{card.pause}</p>
       </div>
+      {coach && <BuddySays line={coach} />}
       <button className="main" disabled={waiting} onClick={() => dispatch({ type: 'show', stage: 'card' })}>
         {strings.chooseAgain}
         <Icon name="right" />
@@ -228,7 +268,9 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
   const { strings } = useText();
   const id = position.ending;
   const ending = id ? problem.endings[id] : undefined;
-  const text = ending ? `${ending.title}. ${ending.text} ${problem.takeaway}` : '';
+  const { talk } = useText().byAge[age];
+  const coach = isFirstStory(player) ? talk.coach.ending(Object.keys(problem.endings).length - 1) : '';
+  const text = ending ? [`${ending.title}.`, ending.text, talk.remember, problem.takeaway, coach].filter(Boolean) : [];
   useReadAloud(text, age, player);
   if (!id || !ending) return null;
   return (
@@ -242,12 +284,15 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
         </div>
       </div>
       <p className="play-text" data-in>
-        {ending.text}
+        <Spoken text={ending.text} />
       </p>
       <div className="takeaway" data-in>
         <Lens overlap={0.7} />
-        <strong>{problem.takeaway}</strong>
+        <strong>
+          <Spoken text={problem.takeaway} />
+        </strong>
       </div>
+      {coach && <BuddySays line={coach} />}
       <StoryFeedback age={age} problem={problem} />
       <button className="main" onClick={() => dispatch({ type: 'show', stage: 'path' })}>
         {strings.seePath}
@@ -261,12 +306,12 @@ function Ending({ age, player, problem, session, position, dispatch }: StageProp
 const sentences = (lines: string[]) =>
   lines
     .filter(Boolean)
-    .map((line) => (/[.!?।]$/.test(line) ? line : `${line}.`))
+    .map((line) => (/[.!?।]["”’]?$/.test(line) ? line : `${line}.`))
     .join(' ');
 
 /** What each choice led to. The road bends to the side of every swipe. */
 function Path({ age, player, problem, session, position, today, dispatch }: StageProps) {
-  const { strings } = useText();
+  const { byAge, strings } = useText();
   const sounds = useSounds(age, player);
   const onNext = () => {
     const { done, stories } = weekView(player, age, today);
@@ -284,6 +329,7 @@ function Path({ age, player, problem, session, position, today, dispatch }: Stag
     <div className="play">
       <Bar age={age} player={player} problem={problem} session={session} text={text} />
       <FocusedHeading className="center">{strings.pathTitle}</FocusedHeading>
+      {isFirstStory(player) && <BuddySays line={byAge[age].talk.coach.path} />}
       <ol className="panel path">
         {position.steps.map(({ cardId, side, choice, first }, i) => (
           <li key={cardId} data-in>

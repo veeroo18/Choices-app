@@ -1,15 +1,6 @@
-import { useState } from 'react';
 import type { AgeSet } from '../content/problems';
-import {
-  ALL_SUBJECTS,
-  INCLUDED_SUBJECT,
-  isOpen,
-  pickableSubjects,
-  picksNeeded,
-  type SubjectId,
-} from '../content/subjects';
+import { ALL_SUBJECTS, INCLUDED_SUBJECT, isOpen, type SubjectId } from '../content/subjects';
 import type { Action, Player } from '../game/progress';
-import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { SubjectIcon, SubjectPicture } from './Picture';
 import { useText } from './text';
@@ -18,44 +9,31 @@ interface Props {
   age: AgeSet;
   player: Player;
   dispatch: (action: Action) => void;
-  /** The first visit, where the player has not picked anything yet. */
-  first?: boolean;
 }
 
-export function Subjects({ age, player, dispatch, first = false }: Props) {
+/** Below the stories: each subject that is on brings one more story a week. */
+export function Subjects({ age, player: { picks }, dispatch }: Props) {
   const { byAge, strings } = useText();
-  const [picks, setPicks] = useState<SubjectId[]>(player.picks);
   const names = byAge[age].subjects;
-  const needed = picksNeeded(age);
-  const canSwap = pickableSubjects(age).length > needed;
-
-  const toggle = (subject: SubjectId) => {
-    const next = picks.includes(subject) ? picks.filter((s) => s !== subject) : [...picks, subject];
-    if (next.length > needed) return;
-    setPicks(next);
-    if (!first && next.length === needed) dispatch({ type: 'pickSubjects', picks: next });
-  };
-
   // Subjects with stories come first. The rest shows what is on its way.
-  const order = [...ALL_SUBJECTS].sort((a, b) => Number(isOpen(age, b)) - Number(isOpen(age, a)));
+  // Young children take every picture for a button, so they only see what they can use.
+  const shown = ALL_SUBJECTS.filter((s) => age !== '8-12' || isOpen(age, s));
+  const order = shown.sort((a, b) => Number(isOpen(age, b)) - Number(isOpen(age, a)));
+  const toggle = (subject: SubjectId) =>
+    dispatch({ type: 'pickSubjects', picks: picks.includes(subject) ? picks.filter((s) => s !== subject) : [...picks, subject] });
 
   return (
-    <div className="page">
-      <FocusedHeading>{first ? strings.pickTitle(needed) : strings.subjectsTitle}</FocusedHeading>
-      {first && <p>{strings.pickIntro(names[INCLUDED_SUBJECT])}</p>}
+    <section className="subject-section">
+      <h2 className="section-title">{strings.subjectsTitle}</h2>
+      <p>{strings.subjectsNote}</p>
       <ul className="subjects">
         {order.map((subject) => {
           const included = subject === INCLUDED_SUBJECT;
           const open = isOpen(age, subject);
           const on = included || picks.includes(subject);
-          const locked = included || !open || (!first && !canSwap) || (!on && picks.length >= needed);
-          const note = included
-            ? strings.subjectIncluded
-            : !open
-              ? strings.subjectSoon
-              : on
-                ? strings.subjectPicked
-                : strings.subjectPick;
+          // One other subject always stays on.
+          const locked = included || !open || (on && picks.length === 1);
+          const note = included ? strings.subjectIncluded : !open ? strings.subjectSoon : on ? strings.subjectPicked : strings.subjectPick;
           return (
             <li key={subject} data-in>
               <button
@@ -66,11 +44,7 @@ export function Subjects({ age, player, dispatch, first = false }: Props) {
                 aria-disabled={locked}
                 onClick={() => !locked && toggle(subject)}
               >
-                {age === '41-75' ? (
-                  <SubjectIcon age={age} subject={subject} />
-                ) : (
-                  <SubjectPicture age={age} subject={subject} />
-                )}
+                {age === '41-75' ? <SubjectIcon age={age} subject={subject} /> : <SubjectPicture age={age} subject={subject} />}
                 <span className="subject-text">
                   <strong>{names[subject]}</strong>
                   {/* The plus and the tick say the same to the eye. */}
@@ -86,23 +60,6 @@ export function Subjects({ age, player, dispatch, first = false }: Props) {
           );
         })}
       </ul>
-      {first ? (
-        <div className="bottom sticky">
-          <p role="status" className="small center">
-            {strings.picked(picks.length, needed)}
-          </p>
-          <button
-            className="main"
-            disabled={picks.length < needed}
-            onClick={() => dispatch({ type: 'pickSubjects', picks })}
-          >
-            {strings.pickContinue}
-            <Icon name="right" />
-          </button>
-        </div>
-      ) : (
-        <p className="small">{canSwap ? strings.subjectsSwap : strings.subjectsOnlyTwo}</p>
-      )}
-    </div>
+    </section>
   );
 }

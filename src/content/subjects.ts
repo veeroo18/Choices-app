@@ -40,7 +40,8 @@ export type SubjectId = (typeof ALL_SUBJECTS)[number];
 
 /** Included for everyone, next to the subjects the player picks. */
 export const INCLUDED_SUBJECT: SubjectId = 'cyber-security';
-export const FREE_PICKS = 2;
+/** How many others a new player starts with. They can add or take off subjects at any time. */
+const FIRST_PICKS = 2;
 
 /** The stories of one subject in play order: the first is for week 1, the second for week 2. */
 export function storiesOf(ageSet: AgeSet, subject: SubjectId): Problem[] {
@@ -53,8 +54,8 @@ export function pickableSubjects(ageSet: AgeSet): SubjectId[] {
   return ALL_SUBJECTS.filter((s) => s !== INCLUDED_SUBJECT && isOpen(ageSet, s));
 }
 
-/** How many subjects the player has to pick, which is fewer than two only if fewer have stories. */
-export const picksNeeded = (ageSet: AgeSet) => Math.min(FREE_PICKS, pickableSubjects(ageSet).length);
+/** What a new player starts with, so that the first story comes before any choice of subjects. */
+export const firstPicks = (ageSet: AgeSet) => pickableSubjects(ageSet).slice(0, FIRST_PICKS);
 
 export const storyById = (id: string) => byId.get(id);
 

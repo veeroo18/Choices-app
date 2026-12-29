@@ -31,25 +31,26 @@ async function open(page: Page, age: string) {
   await button(page, 'Continue in English').click();
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
-  const own = page.getByRole('textbox', { name: 'Or type your own pet name' });
+  const own = button(page, 'Type my own');
   await parent.or(own).waitFor();
   if (await parent.isVisible()) await parent.click();
-  await own.fill(PET_NAME);
+  await own.click();
+  await page.getByRole('textbox').fill(PET_NAME);
   await button(page, `Call me ${PET_NAME}`).click();
-  await button(page, 'Skip').click();
-  for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
-  await button(page, 'See my stories').click();
+  await button(page, /^(Let’s go!|Start my first story)$/).click();
+  await button(page, 'Leave the story').click();
+  await page.locator('.stories').or(asks(page)).first().waitFor();
 }
 
 async function playFirst(page: Page) {
   await page.locator('.story button').first().click();
-  await button(page, 'Begin').click();
+  await button(page, 'Start').click();
   for (let n = 1; n <= 5; n++) {
     await expect(page.getByRole('img', { name: `Swipe ${n} of 5` })).toBeVisible();
-    if (n === 5) await button(page, 'Choose again').click();
+    if (n === 5) await button(page, 'Pick again').click();
     await page.locator('.choices button').first().press('Enter');
   }
-  await button(page, 'See how you got here').click();
+  await button(page, 'See why').click();
 }
 
 /** Notes what is sent about one player. While `online` is false, the server can't be reached. */
@@ -85,11 +86,11 @@ for (const age of ['18 to 40', '41 to 75'])
     const paths = await listenToPaths(context);
     await open(page, age);
     await expect(asks(page)).toBeFocused();
-    await expect(button(page, 'Continue')).toBeDisabled();
+    await expect(button(page, 'Next')).toBeDisabled();
     await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
     expect(heard).toEqual({ counts: [], others: [] });
     for (const no of await button(page, 'No').all()) await no.click();
-    await button(page, 'Continue').click();
+    await button(page, 'Next').click();
     await playFirst(page);
     await expect.poll(() => heard.counts.map((c) => c.step)).toEqual(['visit', 'start', '1', '2', '3', '4', 'end']);
     for (const c of heard.counts) expect(Object.keys(c).sort()).toEqual(['age', c.step === 'visit' ? 'language' : 'story', 'step'].sort());
@@ -108,7 +109,7 @@ test('a yes loads only that company, and a later no removes it and its cookies',
   await page.getByRole('group', { name: 'May we use Google Analytics?' }).getByRole('button', { name: 'Yes' }).click();
   await page.getByRole('group', { name: 'Can we see your pet name' }).getByRole('button', { name: 'No' }).click();
   await page.getByRole('group', { name: 'May we use Meta Pixel?' }).getByRole('button', { name: 'No' }).click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
   // Google's script ignores its cookie settings unless they come before `config`.
   const calls = await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((c) => [c[0], c[1]?.cookie_prefix]));
@@ -134,7 +135,7 @@ test('Google learns the page and the step, never the choice or the pet name, and
   await page.addInitScript(() => Object.assign(navigator, { share: async () => {} }));
   await open(page, '18 to 40');
   await button(page, 'Yes').click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await playFirst(page);
   await page.goto('/#settings');
   await button(page, 'Share my path').click();
@@ -172,7 +173,7 @@ test('Google learns the page and the step, never the choice or the pet name, and
   expect(heard.others).toEqual([]);
   await expect.poll(() => context.cookies()).toEqual([]);
   await button(page, 'No').click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await expect(asks(page)).toHaveCount(0);
   expect(heard.others).toEqual([]);
 });
@@ -193,7 +194,7 @@ test('changing to an age under 18 takes Google out of the page', async ({ page, 
   const heard = await listen(context, { ...ALL, meta: null, path: false });
   await open(page, '18 to 40');
   await button(page, 'Yes').click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await expect.poll(() => heard.others.length).toBe(1);
   await page.getByRole('link', { name: 'Settings' }).click();
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Change', exact: true }).click()]);
@@ -215,11 +216,11 @@ test('totals stop when they are turned off, and a player from before is asked wh
   await settled;
   await expect(page.locator('.story button').first()).toBeVisible();
   await expect(asks(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await page.getByRole('link', { name: 'My progress', exact: true }).click();
   await expect(asks(page)).toBeVisible();
   await page.getByRole('switch', { name: /Anonymous totals/ }).click();
-  await button(page, 'Continue').click();
-  await page.getByRole('link', { name: 'Week' }).click();
+  await button(page, 'Next').click();
+  await page.getByRole('link', { name: 'Stories' }).click();
   await playFirst(page);
   expect(heard.counts).toEqual([]);
 });
@@ -234,21 +235,21 @@ test('an app that stayed open finds out about Google an hour later, and never as
   const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
   await page.clock.fastForward('30:00');
   await comeBack();
-  await page.getByRole('link', { name: 'Me', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'My page' })).toBeVisible();
-  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('link', { name: 'My progress', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My progress' })).toBeVisible();
+  await page.getByRole('link', { name: 'Stories' }).click();
 
   await page.locator('.story button').first().click();
   await page.clock.fastForward('31:00');
   const settled = page.waitForResponse('**/release/settings.json');
   await comeBack();
   await settled;
-  await button(page, 'Begin').click();
+  await button(page, 'Start').click();
   await expect(asks(page)).toHaveCount(0);
   await button(page, 'Leave the story').click();
   await expect(asks(page)).toBeVisible();
   await button(page, 'Yes').click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await expect.poll(() => heard.others).toEqual(['www.googletagmanager.com']);
 });
 
@@ -259,7 +260,7 @@ test('a yes shares the pet name and each step, and a no deletes it, also after b
   await open(page, '18 to 40');
   await expect(page.getByText('We never see what you choose.')).toBeVisible();
   await button(page, 'Yes').click();
-  await button(page, 'Continue').click();
+  await button(page, 'Next').click();
   await playFirst(page);
   await expect.poll(() => paths.map((p) => p.step)).toEqual(['visit', 'start', '1', '2', '3', '4', 'end']);
   const { id } = paths[0];
@@ -299,7 +300,7 @@ for (const age of ['8 to 12', '18 to 40'])
     await playFirst(page);
     await page.goto('/#week');
     await page.locator('.story-start').click();
-    await button(page, 'Begin').click();
+    await button(page, 'Start').click();
     await page.locator('.choices button').first().click();
     await expect(page.getByRole('img', { name: 'Swipe 2 of 5' })).toBeVisible();
     await button(page, 'Leave the story').click();

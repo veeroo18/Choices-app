@@ -25,25 +25,25 @@ async function playToTheEnd(page: Page, age: string, google = false) {
   await button(page, 'Continue in English').click();
   await button(page, age).click();
   const parent = button(page, 'I’m a parent or guardian');
-  const own = page.getByRole('textbox', { name: 'Or type your own pet name' });
+  const own = button(page, 'Type my own');
   await parent.or(own).waitFor();
   if (await parent.isVisible()) await parent.click();
-  await own.fill(PET_NAME);
+  await own.click();
+  await page.getByRole('textbox').fill(PET_NAME);
   await button(page, `Call me ${PET_NAME}`).click();
-  await button(page, 'Skip').click();
-  for (let i = 0; i < 2; i++) await button(page, /Tap to pick/).first().click();
-  await button(page, 'See my stories').click();
+  await button(page, /^(Let’s go!|Start my first story)$/).click();
+  await button(page, 'Leave the story').click();
   if (google) {
     await button(page, 'Yes').click();
-    await button(page, 'Continue').click();
+    await button(page, 'Next').click();
   }
   await page.locator('.story button').first().click();
-  await expect(button(page, 'Begin')).toBeVisible();
+  await expect(button(page, 'Start')).toBeVisible();
   const title = await page.getByRole('heading', { level: 1 }).textContent();
-  await button(page, 'Begin').click();
+  await button(page, 'Start').click();
   for (let n = 1; n <= 5; n++) {
     await expect(page.getByRole('img', { name: `Swipe ${n} of 5` })).toBeVisible();
-    if (n === 5) await button(page, 'Choose again').click();
+    if (n === 5) await button(page, 'Pick again').click();
     await page.locator('.choices button').first().press('Enter');
   }
   await button(page, 'Give feedback').click();
@@ -84,8 +84,8 @@ for (const age of ['18 to 40', '41 to 75'])
         note: 'The ending is too short.',
       },
     ]);
-    await button(page, 'See how you got here').click();
-    await expect(page.getByRole('heading', { name: 'How you got here' })).toBeVisible();
+    await button(page, 'See why').click();
+    await expect(page.getByRole('heading', { name: 'Why it ended this way' })).toBeVisible();
   });
 
 test('Google learns that feedback was sent, and nothing that it says', async ({ page, context }) => {

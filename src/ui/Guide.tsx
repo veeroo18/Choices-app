@@ -1,20 +1,24 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import type { AgeSet } from '../content/problems';
 import { INCLUDED_SUBJECT, pickableSubjects, storiesOf, storyIn } from '../content/subjects';
-import type { Action, Player } from '../game/progress';
+import { nextStory, type Action, type Player } from '../game/progress';
 import type { Side } from '../game/story';
+import { Buddy, BuddySays } from './Buddy';
+import { change } from './change';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { Lens } from './Lens';
 import { Picture, SubjectPicture } from './Picture';
 import { useReadAloud } from './speech';
-import { Speaker } from './Story';
+import { Speaker, SwipeHand } from './Story';
 import { useText } from './text';
 import { useFreshScreen } from './useFreshScreen';
-import { useSounds } from './useSounds';
+import { go } from './useRoute';
+import { useAppear, useSounds } from './useSounds';
 import { useSwipe } from './useSwipe';
 
-const STEPS = 5;
+/** For someone who opens the help again. A new player is only greeted, and learns in the first story. */
+const STEPS = [Why, WhatIsAStory, Try, Both, Endings];
 
 interface Props {
   age: AgeSet;
@@ -23,53 +27,116 @@ interface Props {
 }
 
 interface StepProps extends Props {
+  /** Which page this is, and of how many. */
+  step: number;
+  steps: number;
+  picked: Side;
+  onPick: (side: Side) => void;
   onBack: () => void;
   onNext: () => void;
+  onSkip: () => void;
 }
 
+const isAgain = ({ picks }: Player) => picks.length > 0;
+
 /** What the app is for and how it works, one idea on each page. The settings and the week open it again. */
-export function Guide(props: Props) {
+export function Guide({ today, ...props }: Props & { today: string }) {
+  const { player, dispatch } = props;
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<Side>('left');
   const ref = useFreshScreen(String(step));
-  const turn = { ...props, onBack: () => setStep(step - 1), onNext: () => setStep(step + 1) };
+  const turn = (to: number) => change(() => setStep(to));
+  const close = () => dispatch({ type: 'guide', open: false });
+  const onNext = () => (step === STEPS.length ? close() : turn(step + 1));
+  const Step = isAgain(player) && STEPS[step - 1];
   return (
     <section className="guide" ref={ref}>
-      {step === 1 && <Why {...turn} />}
-      {step === 2 && <WhatIsAStory {...turn} />}
-      {step === 3 && (
-        <Try
-          {...turn}
+      {Step ? (
+        <Step
+          {...props}
+          step={step}
+          steps={STEPS.length}
+          picked={picked}
+          onBack={() => turn(step - 1)}
+          onNext={onNext}
           onPick={(side) => {
             setPicked(side);
-            setStep(4);
+            onNext();
           }}
+          onSkip={close}
         />
+      ) : (
+        <Hello {...props} today={today} />
       )}
-      {step === 4 && <Both {...turn} picked={picked} />}
-      {step === 5 && <Endings {...turn} />}
     </section>
   );
 }
 
-function Bar({ age, player, dispatch, step, text, onBack }: Props & { step: number; text: string; onBack?: () => void }) {
+/** Greets a new player and leads straight into the first story, with no page in between. */
+function Hello({ age, player, today, dispatch }: Props & { today: string }) {
+  const { byAge, strings } = useText();
+  const { hello, helloNote, helloStart } = byAge[age];
+  const title = hello(player.name);
+  // What the app is for, in one line. Children find out by playing.
+  const why = age === '8-12' ? '' : strings.guideWhy.join(' ');
+  useAppear('hello', age, player);
+  useReadAloud([title, why, helloNote].filter(Boolean), age, player);
+  const start = () => {
+    const first = nextStory(player, age, today);
+    dispatch({ type: 'guide', open: false });
+    if (!first) return;
+    dispatch({ type: 'openStory', storyId: first.id });
+    go('story');
+  };
+  return (
+    <div className="page start hello-page">
+      <Confetti />
+      <div className="middle">
+        <Buddy />
+        <FocusedHeading className="center">{title}</FocusedHeading>
+        {why && <p className="center hello-note">{why}</p>}
+        <p className="center hello-note">{helloNote}</p>
+      </div>
+      <div className="bottom">
+        <button className="main" onClick={start}>
+          {helloStart}
+          <Icon name="right" />
+        </button>
+        {age !== '8-12' && <p className="small center">{strings.guideLater}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Paper in the colours of the age. Each piece falls its own way, the same every time. */
+function Confetti() {
+  return (
+    <div className="confetti" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, i) => (
+        <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 53) % 700}ms`, rotate: `${(i * 71) % 360}deg` }} />
+      ))}
+    </div>
+  );
+}
+
+function Bar({ age, player, step, steps, text, onBack, onSkip }: StepProps & { text: string }) {
   const { strings } = useText();
   useReadAloud(text, age, player);
   return (
     <header className="bar">
-      {onBack && (
+      {step > 1 && (
         <button className="icon-button" aria-label={strings.back} onClick={onBack}>
           <Icon name="left" />
         </button>
       )}
-      <div className="swipes" role="img" aria-label={strings.guideStep(step, STEPS)}>
-        {Array.from({ length: STEPS }, (_, i) => (
+      <div className="swipes" role="img" aria-label={strings.guideStep(step, steps)}>
+        {Array.from({ length: steps }, (_, i) => (
           <span key={i} data-done={i < step} />
         ))}
       </div>
       <Speaker text={text} age={age} voice={player.voice} />
-      {step < STEPS && (
-        <button className="quiet skip" onClick={() => dispatch({ type: 'guide', open: false })}>
+      {step < steps && (
+        <button className="quiet skip" onClick={onSkip}>
           {strings.guideSkip}
         </button>
       )}
@@ -78,28 +145,24 @@ function Bar({ age, player, dispatch, step, text, onBack }: Props & { step: numb
 }
 
 interface PageProps extends StepProps {
-  step: number;
   title: string;
   /** What is read aloud after the title. */
   text: string;
   children: ReactNode;
 }
 
-function Page({ step, title, text, children, onBack, onNext, ...props }: PageProps) {
+function Page({ title, text, children, ...props }: PageProps) {
   const { strings } = useText();
-  const last = step === STEPS;
-  // Someone who opened it again goes back to where they were.
-  const again = props.player.picks.length > 0;
+  const last = props.step === props.steps;
   return (
     <div className="play">
-      <Bar {...props} step={step} text={`${title}. ${text}`} onBack={step > 1 ? onBack : undefined} />
+      <Bar {...props} text={`${title}. ${text}`} />
       <FocusedHeading className="center">{title}</FocusedHeading>
       {children}
-      {last && !again && <p className="small center">{strings.guideLater}</p>}
       <div className="bottom sticky">
-        <button className="main" onClick={last ? () => props.dispatch({ type: 'guide', open: false }) : onNext}>
-          {!last ? strings.next : again ? strings.guideClose : strings.guideDone}
-          {!(last && again) && <Icon name="right" />}
+        <button className="main" onClick={props.onNext}>
+          {last ? strings.guideClose : strings.next}
+          {!last && <Icon name="right" />}
         </button>
       </div>
     </div>
@@ -112,7 +175,7 @@ function Why(props: StepProps) {
   const { byAge, strings } = useText();
   const { age } = props;
   return (
-    <Page {...props} step={1} title={strings.guideWhyTitle} text={[...strings.guideWhy, `${strings.guidePlan}.`].join(' ')}>
+    <Page {...props} title={strings.guideWhyTitle} text={[...strings.guideWhy, `${strings.guidePlan}.`].join(' ')}>
       <div className="panel guide-panel" data-in>
         <ul className="moments">
           {[INCLUDED_SUBJECT, ...pickableSubjects(age).slice(0, 2)].map((subject) => (
@@ -136,7 +199,7 @@ function WhatIsAStory(props: StepProps) {
   const shown = storyIn(story, language);
   const { title, opening } = shown ?? story;
   return (
-    <Page {...props} step={2} title={strings.guideStoryTitle} text={`${strings.guideExample}: ${opening} ${strings.guideStory}`}>
+    <Page {...props} title={strings.guideStoryTitle} text={`${strings.guideExample}: ${opening} ${strings.guideStory}`}>
       <div className="panel guide-story" data-in>
         <Picture age={props.age} storyId={story.id} subject={story.subject} at="cover" />
         <p className="small topic">{strings.guideExample}</p>
@@ -167,7 +230,8 @@ function DayPicture() {
   );
 }
 
-function Try({ age, player, dispatch, onBack, onPick }: StepProps & { onPick: (side: Side) => void }) {
+function Try(props: StepProps) {
+  const { age, player, onPick } = props;
   const { byAge, strings } = useText();
   const sounds = useSounds(age, player);
   const onLeave = (side: Side) => sounds(`swipe-${side}`);
@@ -180,20 +244,21 @@ function Try({ age, player, dispatch, onBack, onPick }: StepProps & { onPick: (s
   };
   const title = byAge[age].guideTry(player.name);
   const labels = { left: strings.guideLeft, right: strings.guideRight };
-  const text = `${title}. ${strings.guideCard} ${strings.either(labels.left, labels.right)}`;
+  const text = `${title}. ${byAge[age].talk.coach.cards[0]} ${strings.guideCard} ${strings.either(labels.left, labels.right)}`;
   return (
     <div className="play">
-      <Bar {...{ age, player, dispatch, onBack }} step={3} text={text} />
+      <Bar {...props} text={text} />
       <FocusedHeading className="center">{title}</FocusedHeading>
       <div className="deck">
         <article className="card" ref={ref} data-testid="card" {...handlers}>
           <DayPicture />
+          <SwipeHand />
           <div className="card-text">
             <h2 className="card-title">{strings.guideCard}</h2>
           </div>
         </article>
       </div>
-      <p className="hint">{byAge[age].swipeHint}</p>
+      <BuddySays line={byAge[age].talk.coach.cards[0]} />
       <div className="choices">
         {(['left', 'right'] as const).map((side) => (
           <button key={side} data-side={side} onClick={onClick(side)}>
@@ -206,17 +271,17 @@ function Try({ age, player, dispatch, onBack, onPick }: StepProps & { onPick: (s
   );
 }
 
-function Both({ picked, ...props }: StepProps & { picked: Side }) {
+function Both(props: StepProps) {
   const { byAge, strings } = useText();
   const { guideBoth } = byAge[props.age];
   return (
-    <Page {...props} step={4} title={strings.guideBothTitle} text={guideBoth.join(' ')}>
+    <Page {...props} title={strings.guideBothTitle} text={guideBoth.join(' ')}>
       <div className="panel guide-panel" data-in>
         <div className="pause-lens">
           <Lens overlap={1} tight core />
           <p>
             <span className="small">{strings.guidePick}</span>
-            <strong>{picked === 'left' ? strings.guideLeft : strings.guideRight}</strong>
+            <strong>{props.picked === 'left' ? strings.guideLeft : strings.guideRight}</strong>
           </p>
         </div>
         <Lines lines={guideBoth} />
@@ -246,7 +311,7 @@ function EndingsPicture() {
 function Endings(props: StepProps) {
   const { strings } = useText();
   return (
-    <Page {...props} step={5} title={strings.guideEndTitle} text={strings.guideEnd.join(' ')}>
+    <Page {...props} title={strings.guideEndTitle} text={strings.guideEnd.join(' ')}>
       <div className="panel guide-panel" data-in>
         <EndingsPicture />
         <Lines lines={strings.guideEnd} />

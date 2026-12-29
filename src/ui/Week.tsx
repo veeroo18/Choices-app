@@ -1,11 +1,12 @@
 import type { AgeSet, Problem } from '../content/problems';
 import { storyIn } from '../content/subjects';
-import { nextStory, storyPoints, unfinishedStories, WEEKS_KEPT, weekView, type Action, type Player } from '../game/progress';
+import { nextStory, storyPoints, unfinishedStories, weekView, type Action, type Player } from '../game/progress';
 import { FocusedHeading } from './FocusedHeading';
 import { Icon } from './icons';
 import { InstallOffer } from './Install';
 import { Footer } from './Nav';
 import { Picture } from './Picture';
+import { Subjects } from './Subjects';
 import { useText } from './text';
 import { go } from './useRoute';
 import { WeekMarks } from './WeekMarks';
@@ -45,7 +46,8 @@ export function Week({ age, player, today, dispatch }: Props) {
 
   // Until the first story is finished, the way to what the app is for stays at the top.
   const fresh = Object.keys(player.stories).length === 0;
-  const about = (
+  // Young children get no page to read. Their parents find it in the settings.
+  const about = age !== '8-12' && (
     <button className="outline" onClick={() => dispatch({ type: 'guide', open: true })}>
       {strings.guideLink}
     </button>
@@ -72,7 +74,7 @@ export function Week({ age, player, today, dispatch }: Props) {
       {fresh && about}
       <ol className="stories">{stories.map((s) => item(s))}</ol>
       <p className="small">
-        {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote(WEEKS_KEPT)}
+        {!stories.length ? strings.nothingNew : allDone ? strings.weekDoneNote : strings.weekNote}
       </p>
 
       <InstallOffer />
@@ -89,6 +91,8 @@ export function Week({ age, player, today, dispatch }: Props) {
           <ol className="stories plain">{finishedBefore.map((s) => item(s))}</ol>
         </details>
       )}
+
+      <Subjects age={age} player={player} dispatch={dispatch} />
 
       <section className="test-box">
         <strong>{strings.testVersion}</strong>

@@ -19,7 +19,7 @@ const AGES = {
   // Struck strings, like a santoor: warm, slower, kept in the range that stays easy to hear with age
   '41-75': { note: step(293.66, BRIGHT), tune: [2, 3, 4, 3, 5], end: [3, 4, 5], level: 0.5, decay: 1.05, partials: [[1, 1], [2.003, 0.42, 0.6], [3.01, 0.16, 0.4]], attack: 0.005, wave: 'sine', cut: 2400 },
 };
-export const SOUNDS = ['tap', 'swipe', 'pause', 'ending', 'skill', 'week'];
+export const SOUNDS = ['tap', 'press', 'appear', 'card', 'swipe', 'pause', 'hello', 'ending', 'skill', 'week'];
 
 /**
  * How a card and a button feel for each age. `slide`: the pitch the paper starts and ends at, its
@@ -27,7 +27,7 @@ export const SOUNDS = ['tap', 'swipe', 'pause', 'ending', 'skill', 'week'];
  */
 const TOUCH = {
   // Thick picture-book card on a wooden table
-  '8-12': { slide: [1100, 2500, 0.26, 1.05], tap: [820, 0.036, 0.4] },
+  '8-12': { slide: [1100, 2500, 0.26, 1.05], tap: [820, 0.045, 0.6] },
   // Short and dry
   '13-17': { slide: [1400, 3100, 0.21, 0.95], tap: [640, 0.022, 0.42] },
   // Quiet paper
@@ -71,7 +71,25 @@ function touch(ctx, out, age, name, at) {
     rub(ctx, out, { at, from: from * vary, to: to * vary, length, peak, attack: length * 0.3, q: 0.8 });
     return length + 0.03;
   }
+  if (name === 'card') {
+    // The same card coming to rest: the slide backwards and softer.
+    const [from, to, length, peak] = TOUCH[age].slide;
+    rub(ctx, out, { at, from: to * 0.8 * vary, to: from * 0.8 * vary, length: length * 0.8, peak: peak * 0.4, attack: length * 0.2, q: 0.8 });
+    return length + 0.03;
+  }
   const [pitch, ring, peak] = TOUCH[age].tap;
+  if (name === 'appear' || name === 'press') {
+    // A drop of water. It rises for something new, and falls for a large button that is pressed.
+    const up = name === 'appear', o = ctx.createOscillator(), g = ctx.createGain(), end = at + (up ? 0.13 : 0.11);
+    const low = pitch * 0.8 * vary, high = low * (up ? 1.7 : 1.45);
+    o.frequency.setValueAtTime(up ? low : high, at);
+    o.frequency.exponentialRampToValueAtTime(up ? high : low, at + 0.07);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak * (up ? 0.4 : 0.8), at + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(out); o.start(at); o.stop(end + 0.01);
+    return 0.15;
+  }
   // The fingertip, then the surface below it: two dull tones that stop almost at once.
   rub(ctx, out, { at, from: pitch * 3.5, to: pitch * 2, length: 0.012, peak: peak * 0.5, attack: 0.001, q: 0.7 });
   for (const [times, loud, long] of [[1, 1, 1], [2.42, 0.35, 0.55]]) {
@@ -91,6 +109,8 @@ function score(a, name) {
   const gap = a.decay * 0.26;
   switch (name) {
     case 'ending': return a.end.map((s, i) => [s, i * gap * 1.5, 0.8, 1.5]);
+    // A hello for a new player: up, and up again.
+    case 'hello': return [0, 2, 4, 5].map((s, i) => [s, i * gap * 1.2, 0.7, i === 3 ? 2 : 1]);
     case 'skill': return [[a.end[0], 0, 0.6, 1], [a.end[2], gap, 0.7, 1.6]];
     case 'week': return [...a.tune, a.end[2]].map((s, i) => [s, i * gap * 1.4, 0.7, i === 5 ? 2 : 1.1]);
     default: return [];
@@ -99,7 +119,7 @@ function score(a, name) {
 
 /** Put a sound into an audio graph. Returns its length in seconds. Exported so that tests can render it offline. */
 export function schedule(ctx, out, age, name, { side = 0, at = ctx.currentTime } = {}) {
-  const a = AGES[age], bus = ctx.createBiquadFilter(), touched = name === 'swipe' || name === 'tap';
+  const a = AGES[age], bus = ctx.createBiquadFilter(), touched = ['swipe', 'tap', 'press', 'appear', 'card'].includes(name);
   bus.type = 'lowpass'; bus.frequency.value = touched ? 9000 : a.cut;
   const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
   if (pan) { pan.pan.value = side * 0.35; bus.connect(pan); pan.connect(out); } else bus.connect(out);
@@ -158,7 +178,7 @@ export function createSounds({ age, sound = true, vibration = true } = {}) {
     play(name, { side = 0, quiet = false } = {}) {
       if (vibration && BUZZ[name] && globalThis.navigator?.vibrate) navigator.vibrate(BUZZ[name]);
       if (!sound || !AGES[age] || !start()) return;
-      out.gain.value = quiet ? 0.4 : 0.8;
+      out.gain.value = quiet ? 0.6 : 1.2;
       schedule(ctx, out, age, name, { side });
     },
   };

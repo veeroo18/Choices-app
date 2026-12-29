@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { change } from './change';
 
-export const TABS = ['week', 'subjects', 'growth', 'settings'] as const;
+/** In the order of the buttons at the bottom, with the stories in the middle. */
+export const TABS = ['growth', 'week', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
 /** A story, and the talk for two, fill the whole screen. */
 const FULL = ['story', 'talk'] as const;
@@ -15,7 +17,7 @@ const read = (): Route => {
 export function useRoute() {
   const [route, setRoute] = useState(read);
   useEffect(() => {
-    const onChange = () => setRoute(read());
+    const onChange = () => change(() => setRoute(read()));
     addEventListener('hashchange', onChange);
     return () => removeEventListener('hashchange', onChange);
   }, []);

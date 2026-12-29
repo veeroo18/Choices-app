@@ -10,10 +10,8 @@ async function openSettings(page: Page) {
   await page.locator('button.age[data-age="18-40"]').click();
   await page.locator('.name-ask').waitFor();
   await page.locator('.bottom .main').click();
-  await page.locator('.guide .skip').click();
-  await page.locator('.subjects').waitFor();
-  for (let i = 0; i < 2; i++) await page.locator('.subject[aria-pressed="false"][aria-disabled="false"]').first().click();
-  await page.locator('.bottom .main').click();
+  await page.locator('.hello-page .main').click();
+  await page.locator('.bar .icon-button').first().click();
   await page.locator('.stories').waitFor();
   await page.locator('nav a[href="#settings"]').click();
 }

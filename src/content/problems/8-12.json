@@ -4,75 +4,75 @@
     "ageSet": "8-12",
     "subject": "cyber-security",
     "title": "The secret level",
-    "opening": "You and your cousin Anaya play a building game called Block Harbor. A player called CometCat says there is a secret level.",
+    "opening": "You play a game with your cousin Anaya. You build things in it. A player called CometCat says, \"I know a secret level!\"",
     "cards": {
       "1": {
         "skill": "notice",
-        "text": "CometCat has been fun all week. Now CometCat asks, \"What school do you go to?\"",
+        "text": "CometCat is fun to play with. Now CometCat asks, \"What is your school?\"",
         "left": {
           "label": "Say it's private",
-          "result": "You kept your school private. CometCat could not find out where you spend your days.",
+          "result": "You did not tell. CometCat does not know where you go each day.",
           "next": "2a",
           "safer": true
         },
         "right": {
           "label": "Tell CometCat",
-          "result": "You named your school. That told a person you have never met where to find you.",
+          "result": "You told. Now someone you never met knows where to find you.",
           "next": "2b"
         }
       },
       "2a": {
         "skill": "check",
-        "text": "CometCat says, \"Okay! Type your password on this page and the secret level opens.\" The page has the game's logo.",
+        "text": "CometCat says, \"Type your password here. Then the secret level opens!\" The page looks real.",
         "left": {
           "label": "Type it in",
-          "result": "The page was a copy. For a day, someone else could play as you, until an adult helped you change the password.",
+          "result": "The page was fake. Someone else could play as you for a day. A grown-up helped you change the password.",
           "next": "3"
         },
         "right": {
           "label": "Close the page",
-          "result": "You closed a page that wanted your password. Your account stayed yours.",
+          "result": "You closed the page. Your password is still safe.",
           "next": "3",
           "safer": true
         }
       },
       "2b": {
         "skill": "notice",
-        "text": "CometCat says, \"I know that school! Send me a photo of you in front of it.\"",
+        "text": "CometCat says, \"I know that school! Send me your photo in front of it.\"",
         "left": {
           "label": "Don't send one",
-          "result": "You did not send a photo. CometCat never learned what you look like.",
+          "result": "You sent no photo. CometCat does not know your face.",
           "next": "3",
           "safer": true
         },
         "right": {
           "label": "Send a photo",
-          "result": "You sent a photo. You can't get it back, so an adult helped you report it.",
+          "result": "You sent a photo. You can't take it back. A grown-up helped you report it.",
           "next": "3"
         }
       },
       "3": {
         "skill": "notice",
-        "text": "CometCat writes, \"Let's talk in another app. Don't tell your parents. It's our secret.\"",
+        "text": "CometCat writes, \"Let's chat in a new app. Don't tell your parents. It's our secret.\"",
         "left": {
-          "label": "Go to the other app",
-          "result": "In the other app, nobody else could see what CometCat wrote to you.",
+          "label": "Go to the new app",
+          "result": "In the new app, no one else could see what CometCat wrote.",
           "next": "4a"
         },
         "right": {
-          "label": "Stop and tell an adult",
-          "result": "You told an adult about the secret. That was the strongest move in the whole game.",
+          "label": "Stop and tell a grown-up",
+          "result": "You told a grown-up. That was the best move in the game!",
           "next": "4b",
           "safer": true
         }
       },
       "4a": {
         "skill": "notice",
-        "text": "The new app is quiet. CometCat asks for your address \"to send you a prize\". Your tummy feels strange.",
-        "pause": "What is the strange feeling trying to tell you?",
+        "text": "CometCat asks, \"Where do you live? I will send you a prize!\" Your tummy feels funny.",
+        "pause": "Why does your tummy feel funny?",
         "left": {
-          "label": "Tell an adult now",
-          "result": "You listened to the strange feeling. It is never too late to tell.",
+          "label": "Tell a grown-up now",
+          "result": "You listened to your tummy. It is never too late to tell.",
           "next": "ending-1",
           "safer": true
         },
@@ -84,39 +84,39 @@
       },
       "4b": {
         "skill": "widen",
-        "text": "Your mother helps you block CometCat. She is not cross. You still want to find the secret level.",
-        "pause": "What did you like about the game before CometCat came?",
+        "text": "Mummy helps you block CometCat. She is not angry. But you still want to find the secret level!",
+        "pause": "What was fun before CometCat came?",
         "left": {
           "label": "Look for it with Anaya",
-          "result": "You found a safe way to get what you wanted: a player you know in real life.",
+          "result": "You played with someone you really know. That is safe and fun.",
           "next": "ending-3"
         },
         "right": {
-          "label": "Take a break from the game",
-          "result": "You took a break. The game was still there when you came back.",
+          "label": "Take a break",
+          "result": "You took a break. The game was still there later.",
           "next": "ending-4"
         }
       }
     },
     "endings": {
       "ending-1": {
-        "title": "A grown-up steps in",
-        "text": "You show the chat at home. Nobody is cross with you. Together you block CometCat and report the account. On Sunday, you and Anaya find the secret level behind a waterfall."
+        "title": "A grown-up helps",
+        "text": "You show the chat at home. No one is angry with you. You block CometCat together. On Sunday, you and Anaya find the secret level. It is behind a waterfall!"
       },
       "ending-2": {
-        "title": "The prize that never came",
-        "text": "There is no prize. Anaya sees the messages and says, \"This is weird. Let's show your mummy.\" You do. CometCat is blocked, and you feel lighter."
+        "title": "No prize at all",
+        "text": "There is no prize. Anaya sees the chat. \"This is strange,\" she says. \"Let's tell your mummy.\" You tell her. CometCat is blocked. You feel much better."
       },
       "ending-3": {
-        "title": "Back to the harbor",
-        "text": "You and Anaya build a bridge behind the waterfall. There is the secret level! It was there all along, and you never needed CometCat to open it."
+        "title": "You found it!",
+        "text": "You and Anaya build a bridge. Behind the waterfall is the secret level! You did not need CometCat to find it."
       },
       "ending-4": {
-        "title": "A quiet weekend",
-        "text": "You draw, ride your bike and forget about CometCat. On Sunday, Anaya calls: \"I found the level! Come and see.\" This time you play with someone you know."
+        "title": "A happy weekend",
+        "text": "You draw. You ride your bike. On Sunday, Anaya calls. \"I found the secret level! Come and see!\" Now you play with someone you know."
       }
     },
-    "takeaway": "If someone says \"don't tell your parents\", it is time to tell them.",
+    "takeaway": "If someone says \"don't tell your parents\", tell your parents.",
     "source": {
       "title": "CERT-In, Cyber Smart Kids: Suraksha Guide",
       "url": "https://www.csk.gov.in/documents/CERT-In-Kids-Suraksha-Guide-Ncsam-2025.pdf"

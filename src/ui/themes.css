@@ -19,11 +19,11 @@
   --on-overlap: #ffffff;
   --font-display: 'Baloo 2 Variable', var(--devanagari), 'Trebuchet MS', sans-serif;
   --tracking: -0.01em;
-  --size-body: 1.125rem;
-  --size-small: 1rem;
-  --size-title: 1.875rem;
-  --size-card: 1.625rem;
-  --size-button: 1.1875rem;
+  --size-body: 1.25rem;
+  --size-small: 1.0625rem;
+  --size-title: 2rem;
+  --size-card: 1.5rem;
+  --size-button: 1.3125rem;
   --button-height: 5.5rem;
 }
 
