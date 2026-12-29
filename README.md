@@ -48,7 +48,7 @@ Players choose English, Marathi or Hindi on the first page or in the settings. T
 
 Everything is read aloud through `say` in `src/ui/speech.ts`, with a voice of the device. Recorded stories would be played from there, with the device's voice for any text that has no recording. Chrome on Android lets a web page choose the accent only; the voice itself is picked in the phone's text-to-speech settings.
 
-A new player goes through language, age, a note for a parent (under 18), pet name, guide, subjects and, for adults, what is shared. Nothing is sent before that last page. `guided` and `languageChosen` in the progress keep people who already play out of it. The settings and the week page open the guide again. It says that every story has four endings, so change `guideEndTitle` if a story ever has more or fewer.
+A new player goes through language, age, a note for a parent (under 18), pet name and the guide, which leads straight into a first story. Adults are asked what they share after that story, and nothing is sent before that page. The app picks the first subjects itself (`firstPicks`), and the player can change them on the Stories page. `guided` and `languageChosen` in the progress keep people who already play out of it. The settings and the week page open the guide again. It says that every story has four endings, so change `guideEndTitle` if a story ever has more or fewer.
 
 The player's pet name is kept with the progress. It is sent only with `src/sharing/path.ts`, for adults who said yes. Never add it to the totals, fault reports, Google or Meta. It is not checked against other players, so two people can have the same one.
 
