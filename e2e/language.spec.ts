@@ -7,16 +7,14 @@ const goTo = (page: Page, tab: string) => page.locator(`nav a[href="#${tab}"]`).
 async function setUp(page: Page, age: string) {
   await page.locator(`button.age[data-age="${age}"]`).click();
   const parent = page.locator('.points');
-  const subjects = page.locator('.subjects');
   const name = page.locator('.name-ask');
   await parent.or(name).waitFor();
   if (await parent.isVisible()) await page.locator('.bottom .main').click();
   await name.waitFor();
   await page.locator('.bottom .main').click();
   await page.locator('.guide .skip').click();
-  await subjects.waitFor();
-  for (let i = 0; i < 2; i++) await page.locator('.subject[aria-pressed="false"][aria-disabled="false"]').first().click();
-  await page.locator('.bottom .main').click();
+  await page.locator('.hello-page .main').click();
+  await page.locator('.bar .icon-button').first().click();
   await page.locator('.stories').waitFor();
 }
 
@@ -25,7 +23,7 @@ test('the language is changed in the middle of a story, and nothing is lost', as
   await button(page, 'Continue in English').click();
   await setUp(page, '18-40');
   await button(page, 'A message from Neha').click();
-  await button(page, 'Begin').click();
+  await button(page, 'Start').click();
   await page.locator('.choices button').first().click();
   await expect(swipes(page)).toHaveCount(1);
   await button(page, 'Leave the story').click();
@@ -72,8 +70,8 @@ test('a story without a translation says so, and plays in English with an Englis
   await expect(page.getByText('ही गोष्ट सध्या फक्त इंग्रजीत आहे.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect.poll(last).toMatchObject({ lang: 'en-IN' });
-  await button(page, 'Begin').click();
-  await expect(page.getByText('Swipe or tap to choose')).toBeVisible();
+  await button(page, 'Start').click();
+  await expect(page.getByText('Push the card left or right. Or tap a button.')).toBeVisible();
   await button(page, 'Leave the story').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'mr');
 });
@@ -84,7 +82,7 @@ test.describe('on a phone set to Hindi', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'भाषा चुनें' })).toBeVisible();
     await button(page, 'हिन्दी').click();
-    await expect(page.getByRole('heading', { name: 'स्वागत है!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^हाय!/ })).toBeVisible();
     await setUp(page, '41-75');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);

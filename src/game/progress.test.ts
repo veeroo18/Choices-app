@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import type { AgeSet } from '../content/problems';
+import { storiesOf, type SubjectId } from '../content/subjects';
 import {
+  isFirstStory,
   NEW_PROGRESS,
   nextStory,
   parseBackup,
@@ -71,10 +73,40 @@ it('copes with weeks that have no stories yet', () => {
   expect(view).toMatchObject({ stories: [], done: 0, saved: [], moreWritten: false });
 });
 
-it('needs two subjects, and only takes ones that have stories', () => {
+it('takes any number of subjects that have stories, but at least one', () => {
   const p = start();
-  expect(reduce(p, { type: 'pickSubjects', picks: ['finances'] })).toEqual(p);
-  expect(reduce(p, { type: 'pickSubjects', picks: ['finances', 'mind-wellness'] })).toEqual(p);
+  const picks = (list: SubjectId[]) => reduce(p, { type: 'pickSubjects', picks: list }).players['18-40']!.picks;
+  expect(picks(['finances'])).toEqual(['finances']);
+  expect(picks(['finances', 'mind-wellness'])).toEqual(['finances']);
+  expect(picks([])).toEqual(p.players['18-40']!.picks);
+});
+
+it('gives a new player subjects at the end of the first pages, and keeps the ones of others', () => {
+  const fresh = reduce(NEW_PROGRESS, { type: 'pickAge', age: '8-12', today: '2026-12-28' });
+  const done = reduce(fresh, { type: 'guide', open: false });
+  expect(done.players['8-12']!.picks).toEqual(['finances', 'relations']);
+  const own = reduce(done, { type: 'pickSubjects', picks: ['relations'] });
+  expect(reduce(own, { type: 'guide', open: false }).players['8-12']!.picks).toEqual(['relations']);
+  // Closed the app at the page for subjects of an older version.
+  const stuck = { ...fresh, players: { '8-12': { ...fresh.players['8-12']!, guided: true } } };
+  expect(withDefaults(stuck).players['8-12']!.picks).toEqual(['finances', 'relations']);
+});
+
+it('helps in the first story until it is closed, and not in a replay', () => {
+  let p = start();
+  const first = () => isFirstStory(p.players['18-40']!);
+  const story = storiesOf('18-40', 'cyber-security')[0];
+  p = reduce(p, { type: 'openStory', storyId: story.id });
+  p = reduce(p, { type: 'begin' });
+  for (let i = 0; i < 5; i++) {
+    if (i === 4) p = reduce(p, { type: 'show', stage: 'card' });
+    p = reduce(p, { type: 'swipe', side: 'left' });
+  }
+  expect(p.players['18-40']!.session!.stage).toBe('ending');
+  expect(first()).toBe(true);
+  expect(isFirstStory(reduce(p, { type: 'replay' }).players['18-40']!)).toBe(false);
+  p = reduce(p, { type: 'closeStory' });
+  expect(first()).toBe(false);
 });
 
 it('starts a new week on Monday, whatever day the player began', () => {

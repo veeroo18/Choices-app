@@ -4,6 +4,30 @@ import type { Agreed, Shared } from '../sharing/settings';
 import { HELPLINES, type AgeSet, type Helpline } from './problems';
 import type { SubjectId } from './subjects';
 
+export interface Talk {
+  /** Before the story. */
+  about: ((name: string, title: string) => string)[];
+  /** Before and after the two answers. `or` goes between them. */
+  options: string[];
+  or: string;
+  ask: string[];
+  /** For someone who takes their time. Never hurries, and never says which answer is better. */
+  wait: string[];
+  /** Before the takeaway. */
+  remember: string;
+  /** Help in the first story. */
+  coach: {
+    opening: string;
+    /** On the cards before the first thought. */
+    cards: string[];
+    first: string;
+    pause: string;
+    again: string;
+    ending: (others: number) => string;
+    path: string;
+  };
+}
+
 /** Interface text that changes with the age of the player. */
 export interface AgeStrings {
   label: string;
@@ -12,9 +36,16 @@ export interface AgeStrings {
   week: string;
   weekDone: string;
   start: string;
-  /** The question about the pet name: what comes before the name, and after it with any space. */
+  /** The talk about the pet name. The second one is what comes before the name, and after it with any space. */
+  nameHello: string;
   nameAsk: [string, string];
   nameNote: string;
+  /** The greeting after the first pages. */
+  hello: (name: string) => string;
+  helloNote: string;
+  helloStart: string;
+  /** What the buddy says around a story, so that it feels like a talk. One of each list is picked. */
+  talk: Talk;
   /** The guide for new players. */
   guideTry: (name: string) => string;
   guideBoth: string[];
@@ -50,14 +81,90 @@ const SUBJECTS: Record<SubjectId, string> = {
   'social-communication': 'Social communication',
 };
 
+/** “about the secret level”, and “called Just in case” for a title that is not a thing. */
+const about = (title: string) =>
+  /^(The|An?) /.test(title) ? `about ${title[0].toLowerCase()}${title.slice(1)}` : `called ${title}`;
+
+const TALK_CHILD: Talk = {
+  about: [
+    (name, title) => `${name}, this story is ${about(title)}.`,
+    (name, title) => `Ready, ${name}? This story is ${about(title)}.`,
+    (name, title) => `Hey ${name}! Here is a story ${about(title)}.`,
+  ],
+  options: ['You have two choices.', 'You can do two things.', 'Here are your two choices.'],
+  or: 'Or:',
+  ask: ['What will you do?', 'What do you pick?', 'Which one is it?'],
+  wait: [
+    'No hurry. Take your time.',
+    'Think it over. I can wait.',
+    'It’s okay to think slowly.',
+    'Read it again if you like.',
+    'Hmm, not easy. Take a deep breath.',
+    'What would you really do?',
+  ],
+  remember: 'Remember this:',
+  coach: {
+    opening: 'This is your first story. I will help you. Tap Start!',
+    cards: [
+      'Push the card left or right. Or tap a button.',
+      'Well done! Your pick changes the story.',
+      'Pick what you would really do.',
+    ],
+    first: 'What do you feel first? You can change it soon.',
+    pause: 'Stop and think. Then pick again.',
+    again: 'Keep your pick, or change it. This one counts!',
+    ending: (n) => `Your picks made this ending. ${n} more are hiding!`,
+    path: 'Look! This is what each pick did.',
+  },
+};
+const TALK: Talk = {
+  about: [
+    (name, title) => `${name}, this story is ${about(title)}.`,
+    (name, title) => `Okay ${name}, here is a story ${about(title)}.`,
+    (name, title) => `Ready, ${name}? This one is ${about(title)}.`,
+  ],
+  options: ['You have two choices.', 'There are two ways to go.', 'Two choices now.'],
+  or: 'Or:',
+  ask: ['What will you do?', 'What do you choose?', 'Which one is it?'],
+  wait: [
+    'No hurry. Take your time.',
+    'Think it over. The story waits.',
+    'Not an easy one. That’s fine.',
+    'Read it again if you like.',
+    'What would you really do?',
+  ],
+  remember: 'One thing to remember:',
+  coach: {
+    opening: 'This is your first story. I’ll show you how it works.',
+    cards: [
+      'Swipe the card left or right. Or tap a button.',
+      'That’s it. Your choice changes the story.',
+      'Choose what you’d really do.',
+    ],
+    first: 'What do you feel first? You can change it soon.',
+    pause: 'Take a moment. Then choose again.',
+    again: 'Keep your choice, or change it. This one counts.',
+    ending: (n) => `Your choices led here. There are ${n} more endings to find.`,
+    path: 'This is what each choice led to.',
+  },
+};
+
 const GUIDE_CHILD = {
+  hello: (name: string) => `Yay! Hello, ${name}!`,
+  helloNote: 'Your first story is ready. Let’s play it together.',
+  helloStart: 'Let’s go!',
+  talk: TALK_CHILD,
   guideTry: (name: string) => `${name}, try a swipe!`,
   guideBoth: [
-    'Choose what you would really do.',
-    'Before the last choice, you get a moment to think again.',
+    'Pick what you would really do.',
+    'Before the last pick, you stop and think again.',
   ],
 };
 const GUIDE = {
+  hello: (name: string) => `Welcome, ${name}!`,
+  helloNote: 'Your first story is ready. I’ll play it with you.',
+  helloStart: 'Start my first story',
+  talk: TALK,
   guideTry: (name: string) => `${name}, try a swipe`,
   guideBoth: [
     'Choose what you’d really do.',
@@ -71,15 +178,16 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     tone: 'Picture stories, read aloud',
     week: 'Your 3 stories',
     weekDone: 'All done!',
-    start: 'Start the story',
-    nameAsk: ['Hey there! Can I call you', '?'],
+    start: 'Play',
+    nameHello: 'Hey there! What should I call you?',
+    nameAsk: ['May I call you', '?'],
     nameNote:
-      'Don’t worry, it stays only on this phone. Change it or delete everything anytime in Settings. Just don’t use your full name.',
+      'Only this phone knows it. Please don’t use your full name.',
     ...GUIDE_CHILD,
-    pauseTitle: 'Hold on a moment',
-    swipeHint: 'Swipe or tap to choose',
+    pauseTitle: 'Stop and think',
+    swipeHint: 'What will you do?',
     finish: 'All done',
-    otherEnding: 'Start again, try another way',
+    otherEnding: 'Play it again another way',
     me: {
       ask: 'Have you done this for real?',
       talk: 'Play with a grown-up',
@@ -106,12 +214,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done',
     start: 'Open the story',
-    nameAsk: ['Hey! Can I call you', '?'],
+    nameHello: 'Hey you! What should I call you?',
+    nameAsk: ['May I call you', '?'],
     nameNote:
-      'Don’t worry, it stays only on this phone. Change it or delete everything anytime in Settings. Just don’t use your full name.',
+      'Only this phone knows it. Please don’t use your full name.',
     ...GUIDE,
     pauseTitle: 'Leave it on read for a sec',
-    swipeHint: 'Swipe or tap to choose',
+    swipeHint: 'What will you do?',
     finish: 'Done for now',
     otherEnding: 'Start again for another ending',
     me: {
@@ -132,12 +241,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
-    nameAsk: ['Hey there! Can I call you', '?'],
+    nameHello: 'Hey, stranger! What should I call you?',
+    nameAsk: ['May I call you', '?'],
     nameNote:
-      'Don’t worry, it stays on this phone unless you say we can see it. Change it or delete everything anytime in Settings.',
+      'It stays on this phone unless you say we can see it. You can change it in Settings.',
     ...GUIDE,
     pauseTitle: 'Before you answer',
-    swipeHint: 'Swipe or tap to choose',
+    swipeHint: 'What will you do?',
     finish: 'Finish here',
     otherEnding: 'Start again for another ending',
     me: {
@@ -158,12 +268,13 @@ export const byAge: Record<AgeSet, AgeStrings> = {
     week: 'This week',
     weekDone: 'All done this week',
     start: 'Start',
-    nameAsk: ['Hello there! May I call you', '?'],
+    nameHello: 'Hello there! What should I call you?',
+    nameAsk: ['May I call you', '?'],
     nameNote:
-      'Don’t worry, it stays on this phone unless you say we can see it. Change it or delete everything anytime in Settings.',
+      'It stays on this phone unless you say we can see it. You can change it in Settings.',
     ...GUIDE,
     pauseTitle: 'Take your time',
-    swipeHint: 'Swipe the card, or press a button',
+    swipeHint: 'What will you do?',
     finish: 'Finish for today',
     otherEnding: 'Start again for another ending',
     me: {
@@ -206,10 +317,9 @@ export const strings = {
   onlyEnglish: 'In English for now',
   storyInEnglish: 'This story is only in English for now.',
 
-  welcome: 'Welcome!',
-  welcomeWhy: 'Short stories for tricky moments in real life.',
-  ageTitle: 'Who is playing?',
-  ageSubtitle: 'The stories, colours and text size change to fit.',
+  welcome: 'Hello!',
+  ageTitle: 'How old are you?',
+  ageSubtitle: 'The stories, colours and letters change to fit.',
   ageBack: 'Each age keeps its own progress.',
 
   parentTitle: 'For a parent or guardian',
@@ -227,8 +337,10 @@ export const strings = {
   grownUpSum: (a: number, b: number) => `What is ${a} × ${b}?`,
   grownUpMissed: 'That’s not it. Try this one.',
 
-  nameOther: 'Suggest another',
-  nameOwn: 'Or type your own pet name',
+  nameYes: 'Yes, sure!',
+  nameOther: 'Another name',
+  nameType: 'Type my own',
+  nameOwn: 'Type a name you like',
   nameUse: (name: string) => `Call me ${name}`,
   nameSetting: 'Your pet name',
   nameChange: 'Change your pet name',
@@ -238,15 +350,15 @@ export const strings = {
   guideStep: (n: number, total: number) => `Step ${n} of ${total}`,
   guideSkip: 'Skip',
   /** Why the app exists, and what a story is. */
-  guideWhyTitle: 'Practise here, choose better in real life',
+  guideWhyTitle: 'Play here. Choose well out there.',
   guideWhy: [
-    'Tricky moments come without warning.',
+    'Life brings tricky moments.',
     'Try them here first, as stories. Nothing goes wrong for real.',
   ],
-  guidePlan: '3 stories a week, about 3 minutes each',
-  guideStoryTitle: 'A story is a moment from real life',
+  guidePlan: '3 new stories every week',
+  guideStoryTitle: 'A story is like real life',
   guideExample: 'For example',
-  guideStory: 'You choose what happens next.',
+  guideStory: 'You pick what happens next.',
   /** The practice card. Neither answer may sound better than the other. */
   guideCard: 'Which do you like more?',
   guideLeft: 'Mornings',
@@ -255,46 +367,40 @@ export const strings = {
   guidePick: 'Your pick',
   guideEndTitle: 'Every story has 4 endings',
   guideEnd: [
-    'Your choices lead to one. Then you see why, and what was safer.',
+    'Your picks lead to one of them. Then you see why.',
     'Play again another way to find the others.',
     'Each story you finish gives 1 point.',
   ],
-  guideLater: 'Find this again in Settings.',
-  guideDone: 'Pick my subjects',
+  guideLater: 'You can see this help again in Settings.',
   guideClose: 'Done',
   guideSetting: 'What this app is for',
   guideLink: 'What is this app for?',
   guideShow: 'Show',
 
-  pickTitle: (n: number) => `Pick ${n} subjects`,
-  pickIntro: (included: string) => `${included} is always included. Each subject brings one new story a week.`,
-  picked: (n: number, needed: number) => `${n} of ${needed} picked`,
-  pickContinue: 'See my stories',
-  subjectsTitle: 'Your subjects',
-  subjectIncluded: 'Always included',
-  subjectPick: 'Tap to pick',
-  subjectPicked: 'Your pick',
+  subjectsTitle: 'Want more stories?',
+  subjectsNote: 'Each one brings a new story every week.',
+  subjectIncluded: 'Always on',
+  subjectPick: 'Tap to add',
+  subjectPicked: 'On',
   subjectSoon: 'Coming soon',
-  subjectsSwap: 'To swap, take one off and pick another. Finished stories stay finished.',
-  subjectsOnlyTwo: 'More subjects are on their way.',
 
-  nav: { week: 'Week', subjects: 'Subjects', growth: 'Me', settings: 'Settings' },
+  nav: { week: 'Stories', growth: 'My progress', settings: 'Settings' },
   main: 'Main',
   doneOf: (done: number, total: number) => `${done} of ${total} done this week`,
-  weekNote: (weeks: number) => `New stories every Monday. Unplayed ones are saved for ${weeks} weeks.`,
-  weekDoneNote: 'New stories come on Monday. Until then, replay these to find other endings.',
+  weekNote: 'New stories come every Monday.',
+  weekDoneNote: 'New stories come on Monday. Play these again to find more endings.',
   welcomeBack: 'Welcome back',
   welcomeBackNote: 'Everything is still here.',
   carryOn: 'Carry on',
-  partWay: 'Part way through',
-  carryOnNote: 'You stopped part way through. Your choices are saved.',
+  partWay: 'Not finished yet',
+  carryOnNote: 'Your story is waiting for you.',
   replay: 'Play again',
   endingsFound: (n: number, total: number) => `${n} of ${total} endings found`,
-  storyLength: '5 swipes, about 3 minutes',
+  storyLength: '5 swipes, 3 minutes',
   saved: (n: number) => `Saved stories (${n})`,
   finishedBefore: (n: number) => `Finished before (${n})`,
   hereUntil: (date: string) => `Here until ${dayAndMonth(date, 'en-IN')}`,
-  nothingNew: 'This week’s stories are still being written. You can replay finished ones.',
+  nothingNew: 'New stories are still being written. You can play old ones again.',
 
   testVersion: 'Test version',
   testNextWeek: 'Open next week now',
@@ -305,14 +411,14 @@ export const strings = {
   leave: 'Leave the story',
   readAloud: 'Read aloud',
   stopReading: 'Stop reading aloud',
-  begin: 'Begin',
+  begin: 'Start',
   swipeOf: (n: number, total: number) => `Swipe ${n} of ${total}`,
   /** How the two answers of a card are read aloud. */
   either: (left: string, right: string) => `${left}, or ${right}?`,
-  firstThoughtHint: 'What is your first thought?',
-  againHint: 'Now decide again. This one counts.',
-  yourFirstThought: 'Your first thought',
-  chooseAgain: 'Choose again',
+  firstThoughtHint: 'What do you feel first?',
+  againHint: 'Now pick again. This one counts.',
+  yourFirstThought: 'Your first pick',
+  chooseAgain: 'Pick again',
   ending: 'What happened',
   feedbackLink: 'Give feedback',
   feedbackTitle: 'How was this story?',
@@ -327,23 +433,23 @@ export const strings = {
   feedbackOn: (title: string) => `Feedback on “${title}”`,
   feedbackSent: 'Thank you! The people who check our stories can read it now.',
   feedbackFailed: 'This wasn’t sent. Check your internet and try again. Your words are still here.',
-  seePath: 'See how you got here',
-  pathTitle: 'How you got here',
-  sameThought: 'You stayed with your first thought.',
-  firstThought: (label: string) => `First thought: ${label}`,
+  seePath: 'See why',
+  pathTitle: 'Why it ended this way',
+  sameThought: 'You kept your first pick.',
+  firstThought: (label: string) => `First pick: ${label}`,
   safer: 'The safer choice',
-  next: 'Continue',
-  storyFinished: 'Story finished',
-  newEnding: 'You found a new ending',
-  allEndings: 'You’ve found every ending',
+  next: 'Next',
+  storyFinished: 'You finished the story!',
+  newEnding: 'You found a new ending!',
+  allEndings: 'You found every ending!',
   /** 1 for each finished story. */
   points: (n: number) => (n === 1 ? '1 point' : `${n} points`),
   pointEarned: (total: number) => (total === 1 ? '+1 point' : `+1 point, ${total} in all`),
   newBadge: 'New badge',
   helpTitle: 'If this happens for real',
-  factSource: 'Where the facts come from',
+  factSource: 'Where we learned this',
 
-  myPage: 'My page',
+  myPage: 'My progress',
   badgesTitle: 'Badges',
   /** Put before the name of a badge. The first rank has none. */
   ranks: ['', 'Expert', 'Master'],
@@ -398,6 +504,8 @@ export const strings = {
   voiceTitle: 'Reading voice',
   voiceBest: 'Best on this device',
   voiceListen: 'Listen',
+  voiceTry: 'Try the reading voice',
+  voiceSample: 'Hello! I will read the stories to you. Can you hear me?',
   voiceStop: 'Stop',
   voiceNone: 'No English voice on this device. Add one in its settings.',
   /** Marathi read by a Hindi voice. The other languages never borrow a voice. */

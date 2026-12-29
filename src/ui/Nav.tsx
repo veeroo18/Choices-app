@@ -7,7 +7,7 @@ export function Nav({ current }: { current: Tab }) {
   return (
     <nav aria-label={strings.main}>
       {TABS.map((tab) => (
-        <a key={tab} href={`#${tab}`} aria-current={tab === current ? 'page' : undefined}>
+        <a key={tab} data-tab={tab} href={`#${tab}`} aria-current={tab === current ? 'page' : undefined}>
           <Icon name={tab} />
           {strings.nav[tab]}
         </a>

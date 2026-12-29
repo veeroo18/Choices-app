@@ -409,8 +409,12 @@ nav {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  display: flex;
-  gap: 0.125rem;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: end;
+  gap: 0.375rem;
+  /* It stays where it is while one page gives way to another. */
+  view-transition-name: nav;
   margin: 1rem -1rem -1rem;
   padding: 0.375rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
   background: var(--ground);
@@ -427,7 +431,7 @@ nav a {
   min-height: 3.75rem;
   border-radius: var(--r-button);
   color: var(--soft);
-  /* Four labels have to fit side by side, also with larger text. */
+  /* Three labels have to fit side by side, also with larger text. */
   font-size: min(var(--size-small), 4.2vw, 1.0625rem);
   font-weight: 600;
   line-height: calc(1 + var(--tall));
@@ -440,7 +444,36 @@ nav a[aria-current] {
   font-weight: 700;
 }
 
-[data-age='41-75'] nav a {
+/* The stories are what the app is for, so their button is the largest. */
+nav a[data-tab='week'] {
+  min-height: 4.75rem;
+  margin-top: -1.25rem;
+  border-radius: calc(var(--r-button) * 1.1);
+  background: var(--mix);
+  color: var(--on-mix);
+  font-size: min(calc(var(--size-small) * 1.15), 5vw);
+  font-weight: 700;
+  box-shadow: 0 0 0 0.375rem var(--ground);
+}
+
+nav a[data-tab='week'] .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+nav a {
+  transition: transform 140ms var(--ease-out);
+}
+
+nav a:active {
+  transform: scale(0.95);
+}
+
+nav a[aria-current] .icon {
+  animation: pop 260ms var(--ease-out);
+}
+
+[data-age='41-75'] nav a:not([data-tab='week']) {
   font-size: min(var(--size-small), 5vw);
 }
 
@@ -456,7 +489,270 @@ nav a[aria-current] {
   color: inherit;
 }
 
+/* ---------- the buddy ---------- */
+
+.buddy {
+  display: block;
+  flex: none;
+  width: 4rem;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.buddy .core {
+  fill: var(--mix);
+}
+
+.buddy .eyes {
+  fill: #fff;
+  transform-origin: 60px 34px;
+  animation: blink 4.5s infinite;
+}
+
+.buddy .pupil {
+  fill: #14202b;
+}
+
+.buddy .smile {
+  fill: none;
+  stroke: var(--on-mix);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-origin: 60px 53px;
+}
+
+.buddy[data-speaking='true'] .smile {
+  fill: var(--on-mix);
+  animation: talk 320ms ease-in-out infinite alternate;
+}
+
+.buddy-says {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--paper);
+  font-weight: 600;
+  line-height: calc(1.25 + var(--tall));
+  transform-origin: 0 60%;
+  animation: pop 260ms var(--ease-out) 80ms backwards;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.4rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.buddy-says[data-large='true'] {
+  flex-direction: column;
+  gap: 1rem;
+  text-align: center;
+}
+
+.buddy-says[data-large='true'] .buddy {
+  width: 7.5rem;
+}
+
+.buddy-says[data-large='true'] .bubble {
+  flex: none;
+  max-width: 100%;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--r-card);
+  transform-origin: 50% 0;
+}
+
+.buddy-says[data-large='true'] .bubble::before {
+  top: -0.4rem;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* The sentence that is read aloud now. */
+.sentence {
+  border-radius: 0.25em;
+  transition: background-color 160ms ease;
+}
+
+.sentence[data-now] {
+  background: var(--mix-soft);
+  box-shadow: 0 0 0 0.15em var(--mix-soft);
+}
+
+.takeaway .sentence[data-now] {
+  background: var(--paper);
+  box-shadow: 0 0 0 0.15em var(--paper);
+}
+
+/* 8 to 12: one sentence on each line, in plain letters, for eyes that read slowly. */
+[data-age='8-12'] :is(.card-title, .play-text) .sentence {
+  display: block;
+  width: fit-content;
+}
+
+[data-age='8-12'] :is(.card-title, .play-text) .sentence + .sentence {
+  margin-top: 0.4em;
+}
+
+[data-age='8-12'] .card-title {
+  font-family: var(--font-text);
+  font-weight: 600;
+  line-height: calc(1.28 + var(--tall));
+  letter-spacing: 0;
+  word-spacing: 0.06em;
+}
+
+.hand {
+  position: absolute;
+  top: 24%;
+  left: calc(50% - 1.75rem);
+  z-index: 2;
+  width: 3.5rem;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: swipe-hand 2.6s var(--ease-in-out) 900ms 3 both;
+}
+
+.card:active .hand,
+.card[data-towards='left'] .hand,
+.card[data-towards='right'] .hand {
+  display: none;
+}
+
 /* ---------- first visit ---------- */
+
+/* What matters sits in the middle of the screen, and the way on at the bottom. */
+.start .middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.start .middle > :not(.buddy, .outline) {
+  width: 100%;
+}
+
+.start .middle > .buddy {
+  width: 8rem;
+}
+
+.start.ages {
+  justify-content: center;
+}
+
+.start.ages > p {
+  text-align: center;
+}
+
+.start .points {
+  text-align: left;
+}
+
+.start .bottom {
+  gap: 0.625rem;
+}
+
+.language-list,
+.age-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.language-list button,
+.age-list button {
+  width: 100%;
+}
+
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+p.name-ask {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1.5rem;
+}
+
+p.name-ask strong {
+  color: var(--mix);
+  font: var(--weight-display) var(--size-title) / calc(1.15 + var(--tall)) var(--font-display);
+  animation: pop 260ms var(--ease-out);
+}
+
+.hello-page {
+  position: relative;
+}
+
+.hello-page .middle > .buddy {
+  width: 12rem;
+  animation: hop 900ms var(--ease-out) 150ms both;
+}
+
+.hello-page h1 {
+  font-size: calc(var(--size-title) * 1.05);
+}
+
+.hello-page :is(h1, .hello-note) {
+  animation: rise 280ms var(--ease-out) 450ms backwards;
+}
+
+.hello-page .hello-note {
+  font-size: calc(var(--size-body) * 1.15);
+  animation-delay: 550ms;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -1.5rem;
+  width: 0.625rem;
+  height: 1.125rem;
+  border-radius: 0.2rem;
+  background: var(--a);
+  animation: fall 2.4s linear both;
+}
+
+.confetti i:nth-child(3n) {
+  background: var(--b);
+}
+
+.confetti i:nth-child(3n + 1) {
+  background: var(--mix);
+}
+
+.confetti i:nth-child(2n) {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
 
 .languages {
   display: grid;
@@ -539,10 +835,6 @@ label.field:focus-within {
   background: var(--ground);
   color: var(--ink);
   font: inherit;
-}
-
-.name-ask span {
-  color: var(--mix);
 }
 
 .path-summary {
@@ -813,6 +1105,18 @@ label.field:focus-within {
 }
 
 /* ---------- subjects ---------- */
+
+.subject-section {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.section-title {
+  font: var(--weight-display) calc(var(--size-body) * 1.4) / calc(1.15 + var(--tall)) var(--font-display);
+}
 
 .subjects {
   display: grid;
@@ -1400,6 +1704,19 @@ div.play-text {
     gap: 0.5rem;
   }
 
+  .play > .picture {
+    min-height: 6rem;
+  }
+
+  .buddy-says:not([data-large='true']) .buddy {
+    width: 3rem;
+  }
+
+  .bubble {
+    padding: 0.375rem 0.75rem;
+    font-size: var(--size-small);
+  }
+
   .choices button,
   [data-age='41-75'] .choices button {
     min-height: 3.5rem;
@@ -1825,6 +2142,96 @@ div.play-text {
   }
 }
 
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes talk {
+  from {
+    transform: scaleY(0.5);
+  }
+
+  to {
+    transform: scaleY(1.35);
+  }
+}
+
+@keyframes hop {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.92);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(-1.25rem) scale(1.02, 1.04);
+  }
+
+  60% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+
+  80% {
+    transform: translateY(-0.375rem);
+  }
+}
+
+@keyframes fall {
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(105vh) rotate(540deg);
+  }
+}
+
+/* Presses the card, takes it to one side and then to the other. */
+@keyframes swipe-hand {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  40% {
+    transform: translateX(-4.5rem) rotate(-10deg);
+  }
+
+  65% {
+    transform: translateX(4.5rem) rotate(10deg);
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -1847,6 +2254,39 @@ div.play-text {
 .deck .card:not(.behind),
 .pause {
   animation: rise 280ms var(--ease-out) backwards;
+}
+
+/* What has no place of its own in the order comes in just after the top of the page. */
+.page > :is(section, details, p):not([data-in], .small),
+.play > :is(.main, .panel, .takeaway, .buddy-says),
+.play > .choices,
+.start .bottom {
+  animation: rise 280ms var(--ease-out) 90ms backwards;
+}
+
+/* The old page goes out over the new one, which is already coming in. See change.ts. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: leave 150ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-group(nav) {
+  z-index: 2;
+  animation-duration: 150ms;
 }
 
 li:nth-child(2)[data-in] {
@@ -1899,6 +2339,19 @@ li:nth-child(n + 5)[data-in] {
   animation: fade 280ms var(--ease-out) backwards;
 }
 
+/* Things fade in where they are. Nothing hops, falls or blinks. */
+[data-calm='true'] :is(.bubble, .hello-page .buddy, .hello-page h1, .hello-note, .name-ask strong, .choices, .start .bottom, .page > *, .play > *) {
+  animation-name: fade;
+}
+
+[data-calm='true'] :is(.buddy .eyes, .buddy .smile, .confetti, .hand, nav .icon) {
+  animation: none;
+}
+
+[data-calm='true'] :is(.confetti, .guide .hand) {
+  display: none;
+}
+
 [data-calm='true'] .merging * {
   animation: none !important;
 }
@@ -1912,6 +2365,18 @@ li:nth-child(n + 5)[data-in] {
 
   .guide .deck .card {
     animation: fade 280ms var(--ease-out) backwards;
+  }
+
+  :is(.bubble, .hello-page .buddy, .hello-page h1, .hello-note, .name-ask strong, .choices, .start .bottom, .page > *, .play > *) {
+    animation-name: fade !important;
+  }
+
+  :is(.buddy .eyes, .buddy .smile, .hand, nav .icon) {
+    animation: none !important;
+  }
+
+  .confetti {
+    display: none;
   }
 
   .merging * {

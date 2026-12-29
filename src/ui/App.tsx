@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect } from 'react';
-import { picksNeeded, storyById, storyIn } from '../content/subjects';
+import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { storyById, storyIn } from '../content/subjects';
 import { useShownMode } from '../mode';
 import { useSharing } from '../sharing/useSharing';
 import type { ProgressStore } from '../storage/ProgressStore';
+import type { Action } from '../game/progress';
 import { useProgress } from '../storage/useProgress';
 import { useReleases } from '../storage/useReleases';
 import { AgePicker } from './AgePicker';
+import { change, turnsPage } from './change';
 import { Guide } from './Guide';
 import { LanguagePage } from './LanguagePage';
 import { MyPage } from './MyPage';
@@ -15,7 +17,6 @@ import { PetName } from './PetName';
 import { Settings } from './Settings';
 import { Sharing } from './Sharing';
 import { Story } from './Story';
-import { Subjects } from './Subjects';
 import { Talk } from './Talk';
 import { TextContext, textIn } from './text';
 import { useDevanagari } from './devanagari';
@@ -26,7 +27,13 @@ import { useToday } from './useToday';
 import { Week } from './Week';
 
 export function App({ store }: { store: ProgressStore }) {
-  const { progress, dispatch, saveFailed } = useProgress(store);
+  const { progress, dispatch: act, saveFailed } = useProgress(store);
+  // Someone who has a name already changes it in the settings, and stays there.
+  const named = Boolean(progress?.age && progress.players[progress.age]?.name);
+  const dispatch = useCallback(
+    (action: Action) => (turnsPage(action) && !(named && action.type === 'setName') ? change(() => act(action)) : act(action)),
+    [act, named],
+  );
   const route = useRoute();
   const today = useToday();
   const age = progress?.age ?? null;
@@ -89,13 +96,12 @@ export function App({ store }: { store: ProgressStore }) {
           dispatch={dispatch}
         />
       );
-    if (!player.parentAgreed) return <ParentNote dispatch={dispatch} />;
+    if (!player.parentAgreed) return <ParentNote age={age} player={player} dispatch={dispatch} />;
     // Someone who played before there were names finishes the open story first.
     if (!(route === 'story' && player.session)) {
-      if (!player.name) return <PetName key={age} age={age} dispatch={dispatch} />;
-      if (!player.guided) return <Guide key={age} age={age} player={player} dispatch={dispatch} />;
+      if (!player.name) return <PetName key={age} age={age} player={player} dispatch={dispatch} />;
+      if (!player.guided) return <Guide key={age} age={age} player={player} today={today} dispatch={dispatch} />;
     }
-    if (player.picks.length < picksNeeded(age)) return <Subjects key="first" age={age} player={player} dispatch={dispatch} first />;
     const props = { age, player, dispatch };
     if (route === 'story' && player.session) return <Story {...props} session={player.session} today={today} missingIn={shown === language ? null : language} />;
     if (unasked.length) return <Sharing player={player} shared={unasked} dispatch={dispatch} />;
@@ -104,7 +110,6 @@ export function App({ store }: { store: ProgressStore }) {
     return (
       <>
         {tab === 'week' && <Week {...props} today={today} />}
-        {tab === 'subjects' && <Subjects {...props} />}
         {tab === 'growth' && <MyPage {...props} today={today} />}
         {tab === 'settings' && <Settings {...props} progress={progress} shared={shared} />}
         <Nav current={tab} />

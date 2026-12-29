@@ -1,50 +1,73 @@
 import { useState, type FormEvent } from 'react';
 import { cleanName, NAME_LENGTH, suggestName } from '../content/names';
 import type { AgeSet } from '../content/problems';
-import type { Action } from '../game/progress';
+import type { Action, Player } from '../game/progress';
+import { BuddySays } from './Buddy';
 import { FocusedHeading } from './FocusedHeading';
+import { useReadAloud } from './speech';
 import { useText } from './text';
+import { useAppear } from './useSounds';
 
 interface Props {
   age: AgeSet;
   dispatch: (action: Action) => void;
 }
 
-/** Asked once for each age. A tap takes the suggestion, and anything typed goes before it. */
-export function PetName({ age, dispatch }: Props) {
+/** A short talk, asked once for each age. A tap takes the suggested name, and the player can type another. */
+export function PetName({ age, player, dispatch }: Props & { player: Player }) {
   const { byAge, strings, language } = useText();
   const [suggested, setSuggested] = useState(() => suggestName(age, language));
-  const [typed, setTyped] = useState('');
-  const { nameAsk, nameNote } = byAge[age];
-  const name = cleanName(typed) || suggested;
+  const [typed, setTyped] = useState<string | null>(null);
+  const { nameHello, nameAsk, nameNote } = byAge[age];
+  useAppear('appear', age, player);
+  const typing = typed !== null;
+  const question = `${nameAsk[0]} ${suggested}${nameAsk[1]}`;
+  useReadAloud(typing ? strings.nameOwn : [nameHello, question], age, player);
+  const name = typing ? cleanName(typed) : suggested;
   const save = (event: FormEvent) => {
     event.preventDefault();
-    dispatch({ type: 'setName', name });
+    if (name) dispatch({ type: 'setName', name });
   };
   return (
-    <form className="page" onSubmit={save}>
-      <FocusedHeading className="name-ask">
-        {nameAsk[0]} <br />
-        <span aria-live="polite">{suggested}</span>
-        {nameAsk[1]}
-      </FocusedHeading>
-      <button
-        type="button"
-        className="outline"
-        onClick={() => {
-          setSuggested(suggestName(age, language, suggested));
-          setTyped('');
-        }}
-      >
-        {strings.nameOther}
-      </button>
-      <label className="panel field">
-        <strong>{strings.nameOwn}</strong>
-        <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={NAME_LENGTH} autoComplete="off" />
-      </label>
-      <p>{nameNote}</p>
+    <form className="page start" onSubmit={save}>
+      <div className="middle">
+        <BuddySays large>
+          <FocusedHeading>{nameHello}</FocusedHeading>
+        </BuddySays>
+        {typing ? (
+          <label className="panel field name-ask">
+            <strong>{strings.nameOwn}</strong>
+            <input value={typed} onChange={(event) => setTyped(event.target.value)} maxLength={NAME_LENGTH} autoComplete="off" autoFocus />
+          </label>
+        ) : (
+          <p className="panel name-ask" aria-live="polite">
+            {nameAsk[0]}{' '}
+            <strong key={suggested}>
+              {suggested}
+              {nameAsk[1]}
+            </strong>
+          </p>
+        )}
+        <p className="small center">{nameNote}</p>
+      </div>
       <div className="bottom">
-        <button className="main">{strings.nameUse(name)}</button>
+        <button className="main" disabled={!name}>
+          {typing ? strings.nameUse(name || '…') : strings.nameYes}
+        </button>
+        {typing ? (
+          <button type="button" className="quiet" onClick={() => setTyped(null)}>
+            {strings.back}
+          </button>
+        ) : (
+          <div className="pair">
+            <button type="button" className="outline" onClick={() => setSuggested(suggestName(age, language, suggested))}>
+              {strings.nameOther}
+            </button>
+            <button type="button" className="outline" onClick={() => setTyped('')}>
+              {strings.nameType}
+            </button>
+          </div>
+        )}
       </div>
     </form>
   );

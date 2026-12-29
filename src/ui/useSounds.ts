@@ -17,6 +17,17 @@ export function useSounds(age: AgeSet, { sound, vibration, readAloud }: Player) 
   );
 }
 
+/**
+ * A sound for something large that comes onto the screen by itself. Browsers keep sound off until
+ * the first tap, so before that there is none.
+ */
+export function useAppear(name: SoundName, age: AgeSet, { sound = true, readAloud = false }: Partial<Player> = {}) {
+  useEffect(() => {
+    if (sound && navigator.userActivation?.hasBeenActive !== false) play(name, age, { quiet: readAloud });
+    // Only when it appears, not when a switch is changed.
+  }, [name, age]);
+}
+
 const PRESSED = 'button, a[href], summary, select, input[type=checkbox], input[type=radio]';
 
 /**
@@ -29,7 +40,7 @@ export function useTaps(age: AgeSet, player: Player | undefined) {
     if (!sound) return;
     const onClick = ({ target }: MouseEvent) => {
       const pressed = target instanceof Element && target.closest(PRESSED);
-      if (pressed && !pressed.matches('[aria-disabled=true]')) play('tap', age, { quiet: readAloud });
+      if (pressed && !pressed.matches('[aria-disabled=true]')) play(pressed.matches('.main, [aria-current]') ? 'press' : 'tap', age, { quiet: readAloud });
     };
     // Before the page answers, so that a switch still has its old setting and a closed page still plays.
     document.addEventListener('click', onClick, true);

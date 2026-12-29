@@ -3,9 +3,9 @@ import { cleanName } from '../content/names';
 import type { AgeSet, Problem } from '../content/problems';
 import {
   ALL_SUBJECTS,
+  firstPicks,
   INCLUDED_SUBJECT,
   isWithdrawn,
-  picksNeeded,
   pickableSubjects,
   storiesOf,
   storyById,
@@ -118,6 +118,8 @@ export type Action =
   | { type: 'restore'; progress: Progress }
   | { type: 'deleteAll' };
 
+const withPicks = (picks: SubjectId[], age: AgeSet) => (picks.length ? picks : firstPicks(age));
+
 const newPlayer = (age: AgeSet, today: string): Player => ({
   parentAgreed: !needsParent(age),
   name: '',
@@ -186,11 +188,11 @@ function reducePlayer(player: Player, age: AgeSet, action: PlayerAction): Player
     case 'setName':
       return { ...player, name: cleanName(action.name) || player.name };
     case 'guide':
-      return { ...player, guided: !action.open };
+      return { ...player, guided: !action.open, picks: action.open ? player.picks : withPicks(player.picks, age) };
     case 'pickSubjects': {
       const allowed = pickableSubjects(age);
       const picks = [...new Set(action.picks)].filter((s) => allowed.includes(s));
-      return picks.length === picksNeeded(age) ? { ...player, picks } : player;
+      return picks.length ? { ...player, picks } : player;
     }
     case 'openStory':
       return openStory(player, action.storyId);
@@ -360,15 +362,23 @@ export function nextStory(player: Player, age: AgeSet, today: string): Problem |
 /** 1 for each finished story, however often it is played. Counted from the stories, so none is ever lost. */
 export const storyPoints = ({ stories }: Pick<Player, 'stories'>) => Object.keys(stories).length;
 
+/** The first story is played with help. That lasts until the pages after its ending are closed. */
+export const isFirstStory = ({ stories, session }: Pick<Player, 'stories' | 'session'>) => {
+  const finished = Object.keys(stories);
+  return !finished.length || (finished.length === 1 && Boolean(session?.gained?.firstFinish));
+};
+
 /** Someone who played before there was a guide knows the app already. */
 const known = ({ picks }: Pick<Player, 'picks'>) => ({ guided: picks.length > 0 });
 
 /** Fills in settings that were added after a player was saved. */
 export function withDefaults(progress: Progress): Progress {
-  const players = Object.entries(progress.players).map(([age, player]) => [
-    age,
-    { ...newPlayer(age as AgeSet, player.startedOn), ...known(player), ...player },
-  ]);
+  const players = Object.entries(progress.players).map(([key, player]) => {
+    const age = key as AgeSet;
+    const full = { ...newPlayer(age, player.startedOn), ...known(player), ...player };
+    // Someone who closed the app at the page for subjects, which new players no longer get.
+    return [age, full.guided ? { ...full, picks: withPicks(full.picks, age) } : full];
+  });
   return {
     ...NEW_PROGRESS,
     ...progress,
@@ -389,7 +399,7 @@ const isPlayer = (saved: Record<string, unknown>, age: AgeSet): boolean => {
   const { picks, startedOn, stories } = saved;
   if (typeof startedOn !== 'string' || Number.isNaN(daysSince1970(startedOn)) || !isStories(stories)) return false;
   if (!Array.isArray(picks) || new Set(picks).size !== picks.length) return false;
-  if (picks.length > picksNeeded(age) || !picks.every((p) => pickableSubjects(age).includes(p))) return false;
+  if (!picks.every((p) => pickableSubjects(age).includes(p))) return false;
   return Object.entries(newPlayer(age, startedOn)).every(
     ([key, value]) =>
       !['boolean', 'number', 'string'].includes(typeof value) || !(key in saved) || typeof saved[key] === typeof value,

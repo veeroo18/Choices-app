@@ -33,8 +33,14 @@ function whenListed(next: () => void) {
   speechSynthesis.addEventListener?.('voiceschanged', go);
 }
 
+/** A short rest between two things that are said, as in a talk. */
+const REST_MS = 220;
+
+/** Chrome on Android can swallow words that come straight after others were stopped. */
+const AFTER_STOP_MS = 60;
+
 /** What is being read now. Anything that finishes or fails later than this is ignored. */
-let current: { words?: SpeechSynthesisUtterance } | null = null;
+let current: { words?: SpeechSynthesisUtterance; sentence?: string } | null = null;
 const listeners = new Set<() => void>();
 
 function setCurrent(reading: typeof current) {
@@ -48,24 +54,41 @@ export function hush() {
   speechSynthesis.cancel();
 }
 
-/** The only way anything is read aloud, so recorded stories can be added here. */
-export function say(text: string, listener: Listener) {
+/**
+ * The only way anything is read aloud, so recorded stories can be added here. Each part is said
+ * on its own, with a short rest after it.
+ */
+export function say(text: string | string[], listener: Listener) {
   if (!canSpeak) return;
+  const busy = speechSynthesis.speaking || speechSynthesis.pending;
   hush();
   const reading: NonNullable<typeof current> = {};
   setCurrent(reading);
-  whenListed(() => {
-    if (current === reading) read(text, listener, reading);
-  });
+  const start = () =>
+    whenListed(() => {
+      if (current === reading) read([text].flat(), listener, reading);
+    });
+  if (busy) setTimeout(start, AFTER_STOP_MS);
+  else start();
 }
 
-function read(text: string, { age, voice: chosen, language }: Listener, reading: NonNullable<typeof current>) {
+/** iPhones only let a page speak by itself once it has spoken in a tap. */
+if (canSpeak && 'standalone' in navigator)
+  document.addEventListener('click', () => current ?? speechSynthesis.speak(new SpeechSynthesisUtterance('')), { once: true, capture: true });
+
+function read(parts: string[], { age, voice: chosen, language }: Listener, reading: NonNullable<typeof current>) {
   const all = speechSynthesis.getVoices();
   const voices = goodVoices(all, age, language);
+  const byPart = parts.map(sentencesOf);
+  const sentences = byPart.flat();
+  const total = sentences.length;
+  let count = 0;
+  const lastOfPart = new Set(byPart.map((p) => (count += p.length) - 1));
 
   const speak = ([part, ...rest]: string[], voice: SpeechSynthesisVoice | undefined) => {
     if (part === undefined) return setCurrent(null);
-    const words = new SpeechSynthesisUtterance(part);
+    setSentence(reading, part);
+    const words = new SpeechSynthesisUtterance(spokenText(part, language));
     // Chrome on Android looks only at the language, and other browsers at the voice.
     words.lang = voice ? languageOf(voice) : `${language}-IN`;
     if (voice) words.voice = voice;
@@ -85,10 +108,13 @@ function read(text: string, { age, voice: chosen, language }: Listener, reading:
       const local = voice?.localService === false && pickVoice(voices, chosen, false);
       if (!local) return setCurrent(null);
       speechSynthesis.cancel();
-      speak([[part, ...rest].join(' ')], local);
+      speak([part, ...rest], local);
     });
     words.onstart = () => clearTimeout(timer);
-    words.onend = finish(() => speak(rest, voice));
+    words.onend = finish(() => {
+      if (!lastOfPart.has(total - rest.length - 1)) return speak(rest, voice);
+      setTimeout(() => current === reading && speak(rest, voice), rest.length ? REST_MS : 0);
+    });
     words.onerror = fail;
     if (voice?.localService === false) timer = setTimeout(fail, ONLINE_WAIT_MS);
     // Some browsers drop the events of words that nothing holds on to.
@@ -100,9 +126,8 @@ function read(text: string, { age, voice: chosen, language }: Listener, reading:
   // Left to itself, the browser could use an online voice that nobody chose. Stay silent instead.
   // A browser that lists nothing at all hands the text to the phone's own speech engine.
   if (!voice && all.length) return setCurrent(null);
-  const words = spokenText(text, language);
-  // Online voices in Chrome stop after 15 seconds of speech, so they get one sentence at a time.
-  speak(voice?.localService === false ? sentencesOf(words) : [words], voice);
+  // One sentence at a time. The page can mark it, and online voices in Chrome stop after 15 seconds.
+  speak(sentences, voice);
 }
 
 function subscribe(listener: () => void) {
@@ -110,15 +135,24 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
+function setSentence(reading: NonNullable<typeof current>, sentence: string) {
+  reading.sentence = sentence;
+  listeners.forEach((listener) => listener());
+}
+
+/** The sentence that is being read now. */
+export const useSpokenSentence = () => useSyncExternalStore(subscribe, () => current?.sentence);
+
 export const useSpeaking = () => useSyncExternalStore(subscribe, () => current !== null);
 
 /** Speaks the text of a page when it opens, and stops when the player moves on. */
-export function useReadAloud(text: string, age: AgeSet, { readAloud, voice }: { readAloud: boolean; voice: string }) {
+export function useReadAloud(text: string | string[], age: AgeSet, { readAloud, voice }: { readAloud: boolean; voice: string }) {
   const { language } = useText();
+  const parts = [text].flat().join('\n');
   useEffect(() => {
-    if (readAloud) say(text, { age, voice, language });
+    if (readAloud) say(parts.split('\n'), { age, voice, language });
     return hush;
-  }, [text, readAloud, age, voice, language]);
+  }, [parts, readAloud, age, voice, language]);
 }
 
 // Browsers load the list in the background, and start when it is first asked for.

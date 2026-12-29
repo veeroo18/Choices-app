@@ -26,10 +26,10 @@ async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue in English' }).click();
   await page.getByRole('button', { name: '18 to 40' }).click();
-  await page.getByRole('button', { name: /^Call me / }).click();
+  await page.getByRole('button', { name: 'Yes, sure!' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /Tap to pick/ }).first().click();
-  await page.getByRole('button', { name: 'See my stories' }).click();
+  await page.getByRole('button', { name: 'Start my first story' }).click();
+  await page.getByRole('button', { name: 'Leave the story' }).click();
 }
 const named = (word: string) => ages.map((s) => ({ ...s, title: `${word} ${s.title}` }));
 
