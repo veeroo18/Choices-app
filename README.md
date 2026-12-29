@@ -84,6 +84,8 @@ What reviewers earn is worked out in `review/src/recognition.ts`. Thanks and the
 
 Translations are checked there too, each with its own versions and approval. A changed English story makes its translations out of date. One approval by someone who is not the admin is enough, a translation never holds a release up, and the approved ones go out in the `translations` field of the release. The first files come from `src/content/translations`.
 
+When texts in `src/content` change after the site has them, publish the site again. The admin's Release page then offers to send the new texts to the reviewers (`review/src/newer.ts`), as ordinary edits. A story that was edited on the site is left as it is.
+
 The admin's Analytics page (`review/src/Analytics.tsx`, `review/server/lib/Analytics.php`) sets what the app measures. The settings and totals are in tables of their own, not in the record, which every reviewer can read. The app reads `/release/settings.json` at each start, and again when it is opened after an hour. It follows these rules:
 
 - For the ages under 18 it sends nothing and loads nothing. The files of new stories are named after the age set and language, and every age asks for those.

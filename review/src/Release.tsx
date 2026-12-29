@@ -17,6 +17,7 @@ import {
   type Status,
 } from './rules';
 import { addressOf, monthName, needsAdmin } from './list';
+import { NewerTexts } from './NewerTexts';
 import { Recordings } from './Recordings';
 import { Server, type Dispatch } from './server';
 import { STATUS, when } from './words';
@@ -70,6 +71,8 @@ export function Release({ state, dispatch, children }: Props) {
             ? `${sizeOf(going.length, translated.length)} ready to go to the app.`
             : `${open} of ${newStories.length} stories still need work before month ${month + 1} can go out.`}
       </p>
+
+      {server && <NewerTexts state={state} dispatch={dispatch} />}
 
       {month >= 0 && <h2 className="flow-title">{monthName(state, month + 1)}</h2>}
       <ol className="flow">
