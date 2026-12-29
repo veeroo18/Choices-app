@@ -8,7 +8,7 @@ import type { Dispatch, PlayerNote } from './server';
 import { ROLE } from './words';
 
 /** The click-through version keeps everything in the browser. The real site keeps it on the server. */
-const KEY = 'story-review-demo-6';
+const KEY = 'story-review-demo-7';
 const DRAFTS = `${KEY}-drafts`;
 
 interface Saved {
@@ -19,7 +19,7 @@ interface Saved {
 
 const fresh = (): Saved => {
   const state = sampleState();
-  return { state, me: 'admin', seen: sampleSeen(state) };
+  return { state, me: 'example-counsel', seen: sampleSeen(state) };
 };
 
 function load(): Saved {
@@ -31,9 +31,6 @@ function load(): Saved {
   }
   return fresh();
 }
-
-// This version is about the reviewers, so it opens there.
-if (import.meta.env.MODE !== 'site' && !location.hash) location.replace('#reviewers');
 
 export function Demo() {
   const [saved, setSaved] = useState(load);

@@ -1,24 +1,24 @@
 import { useState } from 'react';
 import type { Problem } from '../../src/content/problems';
+import { typeset } from '../../src/content/typography';
 import { Icon } from '../../src/ui/icons';
-import { fieldsOf, partsOf, type Action } from './rules';
+import { partsOf, type Action } from './rules';
 import type { Dispatch } from './server';
 import { partName } from './words';
 
-const START = 40;
-const EMPTY = { part: 'story', text: '' };
-type Remark = typeof EMPTY;
+interface Remark {
+  part: string;
+  text: string;
+}
 
 /**
- * The steps for the record. A suggestion that can wait comes with an approval. One that can't wait
- * asks for changes, and the first remark on the whole story goes with that.
+ * The steps for the record. Remarks that can wait come with an approval. If one can't wait, the answer
+ * asks for changes, and the remark on the whole story goes with that.
  */
 export function stepsFor(storyId: string, version: number, remarks: Remark[], canWait: boolean): Action[] {
-  if (canWait)
-    return [
-      { type: 'notes', storyId, version, notes: remarks.map((r) => ({ kind: 'suggestion', ...r })) },
-      { type: 'review', storyId, version, verdict: 'approve' },
-    ];
+  const approve: Action = { type: 'review', storyId, version, verdict: 'approve' };
+  if (!remarks.length) return [approve];
+  if (canWait) return [{ type: 'notes', storyId, version, notes: remarks.map((r) => ({ kind: 'suggestion', ...r })) }, approve];
   const main = remarks.find((r) => r.part === 'story') ?? remarks[0];
   const comment = main.part === 'story' ? main.text : `${partName(main.part)}: ${main.text}`;
   return [
@@ -27,104 +27,174 @@ export function stepsFor(storyId: string, version: number, remarks: Remark[], ca
   ];
 }
 
-interface Props {
-  story: Problem;
+/** What a reviewer has written and not sent yet. It stays in this browser, so a closed page loses nothing. */
+interface Draft {
   version: number;
-  dispatch: Dispatch;
-  onBack: () => void;
+  /** By the part of the story, or "story" for the whole of it. */
+  remarks: Record<string, string>;
+  /** After a failure the next try goes on where this one stopped, so that nothing is saved twice. */
+  half?: { canWait: boolean; kept: number };
 }
 
-/** What a reviewer would change, and whether the story has to wait for it. */
-export function Suggest({ story, version, dispatch, onBack }: Props) {
-  const [remarks, setRemarks] = useState([EMPTY]);
-  const [canWait, setCanWait] = useState<boolean>();
-  const [sending, setSending] = useState(false);
-  const [kept, setKept] = useState(0);
-  const written = remarks.map((r) => ({ ...r, text: r.text.trim() })).filter((r) => r.text);
-  const change = (i: number, to: Partial<Remark>) => setRemarks(remarks.map((r, n) => (n === i ? { ...r, ...to } : r)));
+export type AnswerTools = ReturnType<typeof useAnswer>;
 
-  const send = async () => {
-    setSending(true);
-    // After a failure the next try goes on where this one stopped, so nothing is saved twice.
-    const steps = stepsFor(story.id, version, written, canWait!);
-    for (let i = kept; i < steps.length; i++) {
-      if (!(await dispatch(steps[i]))) {
-        setKept(i);
-        setSending(false);
-        return;
-      }
+export function useAnswer(by: string, story: Problem, version: number, dispatch: Dispatch) {
+  const key = `story-review-answer ${by} ${story.id}`;
+  const empty: Draft = { version, remarks: {} };
+  const [draft, setDraft] = useState<Draft>(() => {
+    try {
+      const saved: Draft | null = JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (saved?.remarks && !(saved.half && saved.version !== version)) return saved;
+    } catch {
+      // Storage can be blocked. The remarks are then gone after a reload.
+    }
+    return empty;
+  });
+  const [sending, setSending] = useState(false);
+  const keep = (next: Draft) => {
+    setDraft(next);
+    try {
+      if (Object.keys(next.remarks).length) localStorage.setItem(key, JSON.stringify(next));
+      else localStorage.removeItem(key);
+    } catch {
+      // See above.
     }
   };
+  const remarks = ['story', ...partsOf(story)]
+    .map((part) => ({ part, text: (draft.remarks[part] ?? '').trim() }))
+    .filter((r) => r.text);
+  return {
+    remarks,
+    sending,
+    half: draft.half,
+    textOf: (part: string) => draft.remarks[part] ?? '',
+    write(part: string, text: string) {
+      const { [part]: _, ...others } = draft.remarks;
+      keep({ version, remarks: text ? { ...others, [part]: text } : others });
+    },
+    async send(canWait: boolean) {
+      if (sending) return;
+      setSending(true);
+      const steps = stepsFor(story.id, version, remarks, canWait);
+      for (let i = draft.half?.kept ?? 0; i < steps.length; i++)
+        if (!(await dispatch(steps[i]))) {
+          if (i) keep({ ...draft, version, half: { canWait, kept: i } });
+          setSending(false);
+          return;
+        }
+      keep(empty);
+      setSending(false);
+    },
+  };
+}
+
+/** A remark on one part, right where it was read. */
+export function Suggest({ part, answer }: { part: string; answer: AnswerTools }) {
+  const [open, setOpen] = useState(false);
+  const text = answer.textOf(part);
+  const fixed = answer.sending || Boolean(answer.half);
+  if (open)
+    return (
+      <div className="form">
+        <label htmlFor={`suggest-${part}`}>What would you change here?</label>
+        <textarea
+          id={`suggest-${part}`}
+          autoFocus
+          rows={3}
+          maxLength={1900}
+          value={text}
+          onChange={(e) => answer.write(part, e.target.value)}
+        />
+        <button className="outline" onClick={() => setOpen(false)}>
+          {text.trim() ? 'Done' : 'Close'}
+        </button>
+      </div>
+    );
   return (
-    <form
-      className="form suggest"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (written.length && canWait !== undefined && !sending) void send();
-      }}
-    >
-      <fieldset disabled={sending || kept > 0}>
-        {remarks.map((r, i) => (
-          <div className="correction" key={i}>
-            <label htmlFor={`suggest-${i}`}>{i ? 'And what else?' : 'What would you change?'}</label>
-            <textarea
-              id={`suggest-${i}`}
-              ref={(box) => {
-                if (box && !box.dataset.met) {
-                  box.dataset.met = 'yes';
-                  box.focus({ preventScroll: i === 0 });
-                }
-              }}
-              rows={3}
-              maxLength={1900}
-              value={r.text}
-              onChange={(e) => change(i, { text: e.target.value })}
-            />
-            <label htmlFor={`suggest-place-${i}`}>Where is it?</label>
-            <select id={`suggest-place-${i}`} value={r.part} onChange={(e) => change(i, { part: e.target.value })}>
-              <option value="story">The whole story</option>
-              {partsOf(story).map((part) => {
-                const text = fieldsOf(story, part)[0].value;
-                return (
-                  <option key={part} value={part}>
-                    {partName(part)}: {text.length > START ? `${text.slice(0, START).trimEnd()}…` : text}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        ))}
-        {remarks.length < 20 && (
-          <button type="button" className="quiet" onClick={() => setRemarks([...remarks, EMPTY])}>
-            <Icon name="plus" />
-            Add another
-          </button>
-        )}
-        <fieldset className="can-wait">
-          <legend>Can the story go live as it is?</legend>
-          <label className="tick">
-            <input id="can-wait-yes" type="radio" name="can-wait" checked={canWait === true} onChange={() => setCanWait(true)} />
-            <span>
-              Yes
-              <span className="note">I approve it. This is an idea for later.</span>
-            </span>
-          </label>
-          <label className="tick">
-            <input id="can-wait-no" type="radio" name="can-wait" checked={canWait === false} onChange={() => setCanWait(false)} />
-            <span>
+    <>
+      {text.trim() && (
+        <div className="comment">
+          <p>{text}</p>
+          <p className="note">Your suggestion. It goes with your answer.</p>
+        </div>
+      )}
+      <button className="quiet" disabled={fixed} onClick={() => setOpen(true)}>
+        {!text.trim() && <Icon name="plus" />}
+        {text.trim() ? 'Change it' : 'Suggest a change'}
+      </button>
+    </>
+  );
+}
+
+/** The two answers, below everything there is to read. */
+export function Answer({ answer, onSend }: { answer: AnswerTools; onSend: () => void }) {
+  const { remarks, sending, half } = answer;
+  const send = (canWait: boolean) => {
+    onSend();
+    void answer.send(canWait);
+  };
+  const [asking, setAsking] = useState(false);
+  const whole = answer.textOf('story');
+  const elsewhere = remarks.filter((r) => r.part !== 'story');
+  return (
+    <div className="panel strong form" id="answer">
+      <h2>{remarks.length ? 'Can the story go live as it is?' : 'Your answer'}</h2>
+      {!remarks.length && (
+        <p>Approve it if it suits this age, harms nobody, shames nobody, and the advice is right as far as your field goes.</p>
+      )}
+      {elsewhere.length > 0 && (
+        <ul className="plain">
+          {elsewhere.map(({ part, text }) => (
+            <li key={part}>
+              <strong>{partName(part)}</strong>
+              {typeset(text)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {(asking || whole) && (
+        <>
+          <label htmlFor="suggest-story">What would you change?</label>
+          <textarea
+            id="suggest-story"
+            autoFocus={asking}
+            rows={3}
+            maxLength={1900}
+            disabled={sending || Boolean(half)}
+            value={whole}
+            onChange={(e) => answer.write('story', e.target.value)}
+          />
+        </>
+      )}
+      {half && <p className="notice">Your suggestions are saved, but your answer isn’t yet. Try again.</p>}
+      {remarks.length ? (
+        <>
+          {half?.canWait !== false && (
+            <button className="outline answer" disabled={sending} onClick={() => send(true)}>
+              Yes, approve it
+              <span>My suggestions can wait</span>
+            </button>
+          )}
+          {half?.canWait !== true && (
+            <button className="outline answer" disabled={sending} onClick={() => send(false)}>
               No, fix this first
-              <span className="note">It comes back to me when the text has changed.</span>
-            </span>
-          </label>
-        </fieldset>
-      </fieldset>
-      {kept > 0 && <p className="notice">Your suggestion is saved, but your answer isn’t yet. Try again.</p>}
-      <button className="main" disabled={!written.length || canWait === undefined || sending}>
-        {canWait ? 'Approve and send' : 'Send'}
-      </button>
-      <button type="button" className="outline" onClick={onBack} disabled={sending}>
-        Go back
-      </button>
-    </form>
+              <span>It comes back to me after the change</span>
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <button className="main" disabled={sending} onClick={() => send(true)}>
+            Approve as it is
+            <Icon name="tick" />
+          </button>
+          {!asking && (
+            <button className="outline" disabled={sending} onClick={() => setAsking(true)}>
+              Give a suggestion
+            </button>
+          )}
+        </>
+      )}
+    </div>
   );
 }

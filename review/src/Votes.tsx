@@ -11,7 +11,8 @@ export function Counted(props: { original: Problem; me: Person; seen: string[]; 
   if (!reviewed) return null;
   const endings = Object.keys(original.endings).length;
   if (!recognition.counts(me, original.id))
-    return (
+    // Between the answer and the step that says every ending was seen, there is nothing to tell yet.
+    return seen.length >= endings ? null : (
       <p className="notice">
         You have seen {seen.length} of {endings} endings. The review counts for your page once you have seen them all.
       </p>

@@ -76,7 +76,7 @@ A new rule must not make an old step illegal, because the site replays all of th
 
 The site stays light as stories grow. The browser gets the steps without the story texts (`/api/steps`), and the texts of a story when it opens (`/api/texts`). The server keeps the state between requests in the `kept_…` tables (`review/server/lib/Kept.php`), and `release_parts` holds the newest release cut up by age set and language. All of these are made from the record or the release, so they can be emptied together at any time.
 
-The story list keeps its filters in the address (`review/src/list.ts`), so Back returns to the same place. `review/src/Answer.tsx` holds the two answers of a reviewer. A suggestion that can wait is saved as a note with an approval, one that can't is a request for changes.
+The story list keeps its filters in the address (`review/src/list.ts`), so Back returns to the same place. A reviewer gets two steps (`review/src/Review.tsx`): play the story once, then read all of it and answer below the last line, which also records that every ending was seen. Suggestions are written beside the text and stay in the browser until the answer (`review/src/Answer.tsx`). A suggestion that can wait is saved as a note with an approval, one that can't is a request for changes. The admin and people from other fields get the whole page (`StoryPage.tsx`).
 
 To go back to an earlier version, deploy a zip that is built from it. The record has no new kinds of steps, and earlier versions leave the extra tables alone.
 

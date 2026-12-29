@@ -231,11 +231,8 @@ export function TranslationPage({ language, original, state, me, dispatch }: Pag
   );
 }
 
-const QUESTIONS = ['It says the same as the English.', 'It sounds natural for this age.', 'Nothing in it can be misunderstood.'];
-
 function Decide(props: PageProps & { status: TranslationStatus; version: number; next?: string }) {
   const { language, original, state, me, dispatch, status, version, next } = props;
-  const [ticks, setTicks] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState('');
   const latest = translationVerdicts(state, language, original.id);
@@ -287,21 +284,12 @@ function Decide(props: PageProps & { status: TranslationStatus; version: number;
           {mine && <GoOn next={next} language={language} />}
           {mine?.verdict !== 'approve' && (
             <>
-              <p className="note">Please approve only if you read {LANGUAGE[language]} well.</p>
-              {QUESTIONS.map((q, i) => (
-                <label key={q} className="tick">
-                  <input
-                    id={`check-${i}`}
-                    type="checkbox"
-                    checked={ticks.includes(q)}
-                    onChange={(e) => setTicks(e.target.checked ? [...ticks, q] : ticks.filter((t) => t !== q))}
-                  />
-                  {q}
-                </label>
-              ))}
+              <p>
+                Approve it if you read {LANGUAGE[language]} well, it says the same as the English, sounds natural for this age and
+                can’t be misunderstood.
+              </p>
               <button
                 className="main"
-                disabled={ticks.length < QUESTIONS.length}
                 onClick={() => dispatch({ ...review, verdict: 'approve' })}
               >
                 Approve the {LANGUAGE[language]}
